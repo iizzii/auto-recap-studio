@@ -507,6 +507,78 @@ def _poll_container_until_ready(
     )
 
 
+def _prepare_instagram_mp4(video_path: Path) -> tuple[Path, bool]:
+    """Transcode real MP4s (>100 KB) to strict Meta Reels API specs when ffmpeg is available.
+
+    Enforces: H.264 High 4.2, yuv420p, 30fps, closed GOP, AAC 48kHz stereo 128 kbps,
+    no MP4 edit lists (-use_editlist 0), moov atom at front (+faststart), compact bitrate
+    so rupload.facebook.com finishes well inside Meta's ingestion timeout.
+    """
+    if video_path.stat().st_size <= 100_000:
+        return video_path, False
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if not ffmpeg_bin:
+        return video_path, False
+
+    out_path = video_path.parent / f"{video_path.stem}_ig_reels.mp4"
+    cmd = [
+        ffmpeg_bin,
+        "-y",
+        "-i",
+        str(video_path),
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-profile:v",
+        "high",
+        "-level",
+        "4.2",
+        "-pix_fmt",
+        "yuv420p",
+        "-r",
+        "30",
+        "-g",
+        "60",
+        "-keyint_min",
+        "60",
+        "-sc_threshold",
+        "0",
+        "-flags",
+        "+cgop",
+        "-crf",
+        "23",
+        "-maxrate",
+        "3000k",
+        "-bufsize",
+        "6000k",
+        "-c:a",
+        "aac",
+        "-ar",
+        "48000",
+        "-ac",
+        "2",
+        "-b:a",
+        "128k",
+        "-use_editlist",
+        "0",
+        "-movflags",
+        "+faststart",
+        "-shortest",
+        str(out_path),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if res.returncode == 0 and out_path.is_file() and out_path.stat().st_size > 16:
+        log.info(
+            "Prepared Meta-strict Instagram Reels MP4: %.2f MB -> %.2f MB (128k AAC, closed GOP, no edit lists).",
+            video_path.stat().st_size / (1024 * 1024),
+            out_path.stat().st_size / (1024 * 1024),
+        )
+        return out_path, True
+    log.warning("Instagram FFmpeg pre-flight skipped/failed (rc=%s); uploading original MP4.", res.returncode)
+    return video_path, False
+
+
 def publish_instagram_reel(
     final_mp4: Path,
     meta: dict[str, Any],
@@ -519,6 +591,8 @@ def publish_instagram_reel(
     Uses direct binary upload to ``rupload.facebook.com`` by default (zero external R2/S3 hosting needed),
     with automatic fallback to ``video_url`` when using an ``r2_url`` + URL mode.
     """
+    import contextlib
+
     ig_user_id_raw = os.environ.get("IG_USER_ID", "").strip()
     token_raw = os.environ.get("IG_ACCESS_TOKEN", "").strip()
     if not ig_user_id_raw or not token_raw:
@@ -546,8 +620,10 @@ def publish_instagram_reel(
     api_host = str(token_status.get("api_host") or _detect_api_host(active_token))
     secrets = [active_token, os.environ.get("META_APP_SECRET", "").strip()]
 
-    # Step 1: Validate local MP4 & build Reels-native caption
-    file_size = _validate_mp4_file(final_mp4)
+    # Step 1: Validate local MP4, normalize to strict Meta Reels spec, and build Reels-native caption
+    _validate_mp4_file(final_mp4)
+    upload_mp4, is_temp_copy = _prepare_instagram_mp4(final_mp4)
+    file_size = _validate_mp4_file(upload_mp4)
     caption = build_instagram_caption(meta, config)
 
     # Determine upload mode: Resumable binary upload (default on graph.facebook.com) vs public video_url
@@ -558,7 +634,6 @@ def publish_instagram_reel(
     if api_host == "graph.instagram.com" and not r2_url and configured_mode == "resumable":
         log.info("Using Instagram Login token with resumable upload URI returned by Meta.")
 
-    # Step 2: Create Reel media container (credentials strictly in Authorization header)
     media_url = _validate_meta_url(f"https://{api_host}/{api_version}/{ig_user_id}/media")
     create_payload: dict[str, Any] = {
         "media_type": "REELS",
@@ -578,46 +653,73 @@ def publish_instagram_reel(
         create_payload["upload_type"] = "resumable"
         upload_mode = "resumable"
 
-    resp_create = requests.post(
-        media_url,
-        headers={"Authorization": f"Bearer {active_token}"},
-        data=create_payload,
-        timeout=60,
-    )
-    if resp_create.status_code >= 400:
-        raise RuntimeError(f"Instagram container creation failed: {_meta_error_detail(resp_create, secrets)}")
+    container_id = ""
+    try:
+        max_attempts = 2 if upload_mode == "resumable" else 1
+        mp4_bytes = upload_mp4.read_bytes() if upload_mode == "resumable" else b""
+        for attempt in range(1, max_attempts + 1):
+            # Step 2: Create Reel media container (credentials strictly in Authorization header)
+            resp_create = requests.post(
+                media_url,
+                headers={"Authorization": f"Bearer {active_token}"},
+                data=create_payload,
+                timeout=60,
+            )
+            if resp_create.status_code >= 400:
+                raise RuntimeError(
+                    f"Instagram container creation failed: {_meta_error_detail(resp_create, secrets)}"
+                )
 
-    create_json = resp_create.json()
-    container_id = str(create_json.get("id") or "").strip()
-    if not _CONTAINER_ID_RE.match(container_id):
-        raise RuntimeError("Instagram container creation returned invalid container id.")
+            create_json = resp_create.json()
+            container_id = str(create_json.get("id") or "").strip()
+            if not _CONTAINER_ID_RE.match(container_id):
+                raise RuntimeError("Instagram container creation returned invalid container id.")
 
-    # Step 3: Stream raw MP4 bytes to validated Meta rupload.facebook.com URI
-    if upload_mode == "resumable":
-        upload_uri = str(
-            create_json.get("uri")
-            or f"https://rupload.facebook.com/ig-api-upload/{api_version}/{container_id}"
-        ).strip()
-        _validate_meta_url(upload_uri)
-        log.info(
-            "Uploading %.2f MB Reel to Instagram resumable ingestion endpoint (container=%s)...",
-            file_size / (1024 * 1024),
-            container_id,
-        )
-        with final_mp4.open("rb") as fh:
+            if upload_mode != "resumable":
+                break
+
+            # Step 3: POST exact MP4 bytes (explicit Content-Length) to validated rupload.facebook.com URI
+            upload_uri = str(
+                create_json.get("uri")
+                or f"https://rupload.facebook.com/ig-api-upload/{api_version}/{container_id}"
+            ).strip()
+            _validate_meta_url(upload_uri)
+            log.info(
+                "Uploading %.2f MB Reel to %s (container=%s, attempt=%d/%d)...",
+                file_size / (1024 * 1024),
+                urlparse(upload_uri).hostname,
+                container_id,
+                attempt,
+                max_attempts,
+            )
             resp_up = requests.post(
                 upload_uri,
                 headers={
                     "Authorization": f"OAuth {active_token}",
                     "offset": "0",
                     "file_size": str(file_size),
-                    "Content-Type": "application/octet-stream",
+                    "Content-Type": "video/mp4",
                 },
-                data=fh,
+                data=mp4_bytes,
                 timeout=(30, 900),
             )
-        if resp_up.status_code >= 400:
-            raise RuntimeError(f"Instagram binary upload failed: {_meta_error_detail(resp_up, secrets)}")
+            if resp_up.status_code < 400:
+                break
+            err_detail = _meta_error_detail(resp_up, secrets)
+            if attempt < max_attempts:
+                log.warning(
+                    "Instagram binary upload attempt %d/%d failed (%s); retrying with fresh container...",
+                    attempt,
+                    max_attempts,
+                    err_detail,
+                )
+                time.sleep(5)
+            else:
+                raise RuntimeError(f"Instagram binary upload failed: {err_detail}")
+    finally:
+        if is_temp_copy:
+            with contextlib.suppress(OSError):
+                upload_mp4.unlink(missing_ok=True)
 
     # Step 4: Poll container processing until FINISHED
     _poll_container_until_ready(

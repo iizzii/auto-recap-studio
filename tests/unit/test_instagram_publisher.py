@@ -675,3 +675,42 @@ def test_viral_packager_omits_release_clock_time_and_never_overlays_over_kiko(tm
     assert "y=1216" not in joined_cmd
     assert "neon_progress_bar" not in joined_cmd
 
+
+def test_is_within_ist_publish_window_4pm_blocks_overnight_drift() -> None:
+    """4:00 PM IST window guard allows 14:55–20:00 IST and rejects 2:22 AM IST delayed crons."""
+    import datetime as dt
+
+    import yaml
+
+    cfg = yaml.safe_load(Path("config.yaml").read_text(encoding="utf-8"))
+    assert cfg["publishing"]["daily_publish_time_ist"] == "16:00"
+
+    # 20:52 UTC == 02:22 IST (delayed GitHub cron) -> MUST reject
+    t_2am = dt.datetime(2026, 11, 29, 20, 52, 0, tzinfo=dt.timezone.utc)
+    ok_2am, _ = publisher.is_within_ist_publish_window("16:00", now_utc=t_2am)
+    assert ok_2am is False
+
+    # 09:24 UTC == 14:54 IST (66 min early) -> reject; 09:25 UTC == 14:55 IST (65 min early) -> allow
+    t_too_early = dt.datetime(2026, 11, 30, 9, 24, 0, tzinfo=dt.timezone.utc)
+    t_edge_early = dt.datetime(2026, 11, 30, 9, 25, 0, tzinfo=dt.timezone.utc)
+    assert publisher.is_within_ist_publish_window("16:00", now_utc=t_too_early)[0] is False
+    assert publisher.is_within_ist_publish_window("16:00", now_utc=t_edge_early)[0] is True
+
+    # 09:43 UTC == 15:13 IST (primary cron) -> allowed & waits 46m45s (2805s) until 15:59:45 IST
+    t_primary = dt.datetime(2026, 11, 30, 9, 43, 0, tzinfo=dt.timezone.utc)
+    assert publisher.is_within_ist_publish_window("16:00", now_utc=t_primary)[0] is True
+    slept: list[float] = []
+    waited = publisher.wait_until_publish_time_ist("16:00", lead_sec=15, now_utc=t_primary, sleep_fn=slept.append)
+    assert waited == 2805.0
+    assert slept == [2805.0]
+
+    # 10:37 UTC == 16:07 IST (backup cron) -> allowed & publishes immediately
+    t_backup = dt.datetime(2026, 11, 30, 10, 37, 0, tzinfo=dt.timezone.utc)
+    assert publisher.is_within_ist_publish_window("16:00", now_utc=t_backup)[0] is True
+    assert publisher.wait_until_publish_time_ist("16:00", lead_sec=15, now_utc=t_backup, sleep_fn=slept.append) == 0.0
+
+    # 14:30 UTC == 20:00 IST (late boundary) -> allow; 14:31 UTC == 20:01 IST -> reject
+    t_edge_late = dt.datetime(2026, 11, 30, 14, 30, 0, tzinfo=dt.timezone.utc)
+    t_too_late = dt.datetime(2026, 11, 30, 14, 31, 0, tzinfo=dt.timezone.utc)
+    assert publisher.is_within_ist_publish_window("16:00", now_utc=t_edge_late)[0] is True
+    assert publisher.is_within_ist_publish_window("16:00", now_utc=t_too_late)[0] is False

@@ -2,10 +2,12 @@ name: Daily Publisher
 
 on:
   schedule:
-    # Fires daily at 12:40 UTC (6:10 PM IST) — 50 min early to absorb GitHub Actions
-    # cron jitter + video rendering, then waits to EXACTLY 13:30 UTC (7:00 PM IST)
-    # before publishing publicly to YouTube Shorts + Instagram Reels (@kikosreel).
-    - cron: "40 12 * * *"
+    # Primary: 09:43 UTC (3:13 PM IST) — off-beat minute to minimize GitHub Actions cron lag,
+    # 47 min early for live render + wait gate -> publishes right around 10:30 UTC (4:00 PM IST).
+    - cron: "43 9 * * *"
+    # Backup: 10:37 UTC (4:07 PM IST) — catches missed/delayed primary cron; instant no-op if
+    # today's reel was already published (1-part/IST-day cadence guard).
+    - cron: "37 10 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -26,11 +28,15 @@ on:
           - youtube_private
           - telegram
           - artifact_only
-      wait_for_7pm_ist:
-        description: "Hold publish until exactly 7:00 PM IST (always true on scheduled runs)"
+      wait_for_4pm_ist:
+        description: "Hold publish until ~4:00 PM IST (always true on scheduled runs)"
         required: false
         type: boolean
         default: false
+
+concurrency:
+  group: daily-publisher
+  cancel-in-progress: false
 
 jobs:
   daily-publish:
@@ -58,6 +64,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -95,19 +103,22 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Next Day Slot (Exact 7:00 PM IST Publish)
+      - name: Run Next Day Slot (Around 4:00 PM IST Publish)
         env:
           DRY_RUN: ${{ inputs.dry_run }}
           PUBLISH_TARGET: ${{ inputs.publish_target || 'all_socials' }}
-          WAIT_7PM: ${{ inputs.wait_for_7pm_ist }}
+          WAIT_4PM: ${{ inputs.wait_for_4pm_ist }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           ARGS=(run-next-day --publish-target "$PUBLISH_TARGET" --mode chapter_commentary)
           if [ "$DRY_RUN" = "true" ]; then
             ARGS+=(--dry-run)
           fi
-          if [ "$EVENT_NAME" = "schedule" ] || [ "$WAIT_7PM" = "true" ]; then
-            ARGS+=(--wait-ist "19:00")
+          if [ "$EVENT_NAME" = "schedule" ] || [ "$WAIT_4PM" = "true" ]; then
+            ARGS+=(--wait-ist "16:00")
+          fi
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            ARGS+=(--enforce-ist-window)
           fi
           python main.py "${ARGS[@]}"
 

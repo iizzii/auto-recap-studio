@@ -27,7 +27,7 @@ _YT_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,20}$")
 
 
 def wait_until_publish_time_ist(
-    target_hhmm: str = "19:00",
+    target_hhmm: str = "16:00",
     *,
     lead_sec: int = 15,
     max_wait_sec: int = 3900,
@@ -79,6 +79,46 @@ def wait_until_publish_time_ist(
     )
     (sleep_fn or time.sleep)(remaining)
     return remaining
+
+
+def is_within_ist_publish_window(
+    target_hhmm: str = "16:00",
+    *,
+    early_margin_min: int = 65,
+    late_margin_min: int = 240,
+    now_utc: dt.datetime | None = None,
+) -> tuple[bool, str]:
+    """Return ``(allowed, reason)`` for whether current IST time is inside the target publish window.
+
+    Prevents delayed GitHub Actions cron triggers (e.g. an 8-hour backlog firing at 2 AM IST)
+    from bypassing ``wait_until_publish_time_ist`` and publishing overnight.
+    """
+    raw = target_hhmm.strip()
+    if not raw or ":" not in raw:
+        return True, "no target IST time configured"
+    parts = raw.split(":", 1)
+    hour, minute = int(parts[0]), int(parts[1])
+    if not (0 <= hour <= 23 and 0 <= minute <= 59):
+        raise ValueError(f"Invalid IST time format: {target_hhmm!r} (expected HH:MM)")
+
+    cur_utc = now_utc or dt.datetime.now(dt.timezone.utc)
+    if cur_utc.tzinfo is None:
+        cur_utc = cur_utc.replace(tzinfo=dt.timezone.utc)
+    cur_ist = cur_utc.astimezone(_IST)
+
+    cur_min = cur_ist.hour * 60 + cur_ist.minute + cur_ist.second / 60.0
+    target_min = float(hour * 60 + minute)
+    # Shortest signed delta in minutes across midnight wrap: [-720, +720)
+    diff_min = (cur_min - target_min + 720.0) % 1440.0 - 720.0
+
+    start_min = int((target_min - early_margin_min) % 1440)
+    end_min = int((target_min + late_margin_min) % 1440)
+    win_str = f"{start_min // 60:02d}:{start_min % 60:02d}-{end_min // 60:02d}:{end_min % 60:02d} IST"
+    cur_str = cur_ist.strftime("%H:%M:%S IST")
+
+    if (-float(early_margin_min)) <= diff_min <= float(late_margin_min):
+        return True, f"{cur_str} is inside {win_str} (target {raw} IST)"
+    return False, f"{cur_str} is outside {win_str} (target {raw} IST)"
 
 
 def extract_thumbnail(source_path: Path, shots: list[Shot], out_jpg: Path) -> Path:
@@ -509,7 +549,7 @@ def _deliver_targets(
     else:
         targets = [publish_target]
 
-    # Precision daily publish gate (e.g. "19:00" IST -> holds right before going live)
+    # Precision daily publish gate (e.g. "16:00" IST -> holds right before going live)
     eff_wait = wait_ist_time.strip() or os.environ.get("PUBLISH_AT_IST", "").strip()
     if eff_wait and any(t in targets for t in ("youtube_public", "youtube_private", "instagram")):
         wait_until_publish_time_ist(eff_wait)

@@ -1522,7 +1522,7 @@ def publish_rendered_part_cmd(
     total_parts: int = typer.Option(3, "--total-parts", help="Total parts in series."),
     artifact_dir: Path = typer.Option(..., "--artifact-dir", help="Directory containing downloaded series artifact."),
     publish_target: str = typer.Option("all_socials", "--publish-target", help="Delivery target."),
-    wait_ist: str = typer.Option("", "--wait-ist", help="Optional IST HH:MM publish gate (e.g. 19:00)."),
+    wait_ist: str = typer.Option("", "--wait-ist", help="Optional IST HH:MM publish gate (e.g. 16:00)."),
     mark_calendar: bool = typer.Option(True, "--mark-calendar/--no-mark-calendar", help="Mark matching calendar slot published."),
     retire_youtube_id: str = typer.Option("", "--retire-youtube-id", help="Optional previous YouTube video ID to delete/private before republishing."),
     viral_enhance: bool = typer.Option(True, "--viral-enhance/--no-viral-enhance", help="Apply Viral Engine 3.0 spoken Kiko outro CTA, hook pill, comment badge & progress bar."),
@@ -1581,7 +1581,12 @@ def publish_rendered_part_cmd(
 def run_next_day(
     publish_target: str = typer.Option("all_socials", "--publish-target", help="Delivery target."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Select next slot without rendering."),
-    wait_ist: str = typer.Option("", "--wait-ist", help="Optional IST HH:MM publish gate (e.g. 19:00)."),
+    wait_ist: str = typer.Option("", "--wait-ist", help="Optional IST HH:MM publish gate (e.g. 16:00)."),
+    enforce_ist_window: bool = typer.Option(
+        False,
+        "--enforce-ist-window/--no-enforce-ist-window",
+        help="Skip publishing if current IST time is outside the allowed window around --wait-ist (prevents overnight cron drift).",
+    ),
     mode: str = typer.Option("chapter_commentary", "--mode", help="chapter_commentary | full_auto"),
     allow_multiple_today: bool = typer.Option(
         False,
@@ -1640,6 +1645,14 @@ def run_next_day(
             typer.echo(
                 f"Already published today ({today_str} IST): {', '.join(already_today)}; "
                 "skipping to enforce strict 1-part/day cadence."
+            )
+            return
+
+    if enforce_ist_window and wait_ist.strip() and publish_target != "artifact_only":
+        in_window, window_reason = publisher.is_within_ist_publish_window(wait_ist.strip())
+        if not in_window:
+            typer.echo(
+                f"Skipping off-hours scheduled run ({window_reason}) so reels only publish around {wait_ist.strip()} IST."
             )
             return
 

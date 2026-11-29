@@ -579,6 +579,62 @@ def _prepare_instagram_mp4(video_path: Path) -> tuple[Path, bool]:
     return video_path, False
 
 
+def _github_staging_available() -> tuple[str, str] | None:
+    """Return ``(repo, token)`` when running with GitHub CLI + write token for ephemeral Reel staging."""
+    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    token = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
+    if repo and token and _GH_REPO_RE.match(repo) and shutil.which("gh"):
+        return repo, token
+    return None
+
+
+def _create_github_release_stage(mp4_path: Path, repo: str, token: str) -> tuple[str, str]:
+    """Upload *mp4_path* to an ephemeral GitHub prerelease and return ``(tag, public_https_url)``."""
+    tag = f"ig-stage-{int(time.time())}-{os.getpid()}"
+    env = {**os.environ, "GH_TOKEN": token}
+    res = subprocess.run(
+        [
+            "gh",
+            "release",
+            "create",
+            tag,
+            str(mp4_path),
+            "--repo",
+            repo,
+            "--prerelease",
+            "--title",
+            f"Temporary IG Reel Stage ({tag})",
+            "--notes",
+            "Ephemeral staging asset for Instagram Graph API ingestion; auto-deleted immediately.",
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    if res.returncode != 0:
+        raise RuntimeError(f"Failed to stage MP4 via GitHub Release: {res.stderr.strip()[:300]}")
+    staged_url = f"https://github.com/{repo}/releases/download/{tag}/{mp4_path.name}"
+    log.info("Staged %.2f MB Reel at ephemeral GitHub Release URL (%s).", mp4_path.stat().st_size / (1024 * 1024), tag)
+    return tag, staged_url
+
+
+def _cleanup_github_release_stage(tag: str, repo: str, token: str) -> None:
+    """Delete ephemeral GitHub prerelease and its git tag immediately after Instagram ingestion."""
+    env = {**os.environ, "GH_TOKEN": token}
+    res = subprocess.run(
+        ["gh", "release", "delete", tag, "--repo", repo, "--cleanup-tag", "--yes"],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    if res.returncode == 0:
+        log.info("Cleaned up ephemeral GitHub Release staging tag '%s'.", tag)
+    else:
+        log.warning("Failed to clean up ephemeral staging tag '%s': %s", tag, res.stderr.strip()[:200])
+
+
 def publish_instagram_reel(
     final_mp4: Path,
     meta: dict[str, Any],
@@ -586,10 +642,14 @@ def publish_instagram_reel(
     *,
     r2_url: str | None = None,
 ) -> dict[str, Any]:
-    """Publish a 9:16 MP4 Reel to Instagram via official Meta Graph API (direct resumable or URL).
+    """Publish a 9:16 MP4 Reel to Instagram via official Meta Graph API.
 
-    Uses direct binary upload to ``rupload.facebook.com`` by default (zero external R2/S3 hosting needed),
-    with automatic fallback to ``video_url`` when using an ``r2_url`` + URL mode.
+    Supports:
+    - ``github_release``: Stages Meta-strict MP4 on an ephemeral GitHub Release URL for Meta async
+      pull (avoids Meta's 33s ``rupload`` timeout on 60-120s Reels) and auto-deletes the tag in ``finally``.
+    - ``url``: Uses caller-provided HTTPS ``r2_url``.
+    - ``resumable``: Direct binary upload to ``rupload.facebook.com`` (auto-falls back to ``github_release``
+      if available when ``rupload`` returns ``ProcessingFailedError``).
     """
     import contextlib
 
@@ -626,39 +686,52 @@ def publish_instagram_reel(
     file_size = _validate_mp4_file(upload_mp4)
     caption = build_instagram_caption(meta, config)
 
-    # Determine upload mode: Resumable binary upload (default on graph.facebook.com) vs public video_url
-    use_url_mode = bool(
-        r2_url
-        and (configured_mode == "url" or api_host == "graph.instagram.com")
-    )
-    if api_host == "graph.instagram.com" and not r2_url and configured_mode == "resumable":
-        log.info("Using Instagram Login token with resumable upload URI returned by Meta.")
-
     media_url = _validate_meta_url(f"https://{api_host}/{api_version}/{ig_user_id}/media")
-    create_payload: dict[str, Any] = {
+    base_payload: dict[str, Any] = {
         "media_type": "REELS",
         "caption": caption,
         "share_to_feed": "true" if share_to_feed else "false",
     }
     if thumb_offset_ms > 0:
-        create_payload["thumb_offset"] = str(thumb_offset_ms)
+        base_payload["thumb_offset"] = str(thumb_offset_ms)
 
-    if use_url_mode and r2_url:
-        parsed_r2 = urlparse(r2_url)
-        if parsed_r2.scheme != "https":
-            raise ValueError("Instagram video_url must use HTTPS.")
-        create_payload["video_url"] = r2_url
-        upload_mode = "url"
-    else:
-        create_payload["upload_type"] = "resumable"
-        upload_mode = "resumable"
+    gh_stage_creds = _github_staging_available()
+    use_r2_url = bool(r2_url and (configured_mode == "url" or api_host == "graph.instagram.com"))
+    use_gh_stage = bool(not use_r2_url and configured_mode == "github_release" and gh_stage_creds is not None)
 
+    staged_tag = ""
     container_id = ""
+    upload_mode = "resumable"
+
+    def _publish_via_video_url(video_https_url: str, mode_label: str) -> tuple[str, str]:
+        parsed_u = urlparse(video_https_url)
+        if parsed_u.scheme != "https":
+            raise ValueError("Instagram video_url must use HTTPS.")
+        payload = {**base_payload, "video_url": video_https_url}
+        resp_c = requests.post(
+            media_url,
+            headers={"Authorization": f"Bearer {active_token}"},
+            data=payload,
+            timeout=60,
+        )
+        if resp_c.status_code >= 400:
+            raise RuntimeError(f"Instagram container creation failed: {_meta_error_detail(resp_c, secrets)}")
+        cid = str(resp_c.json().get("id") or "").strip()
+        if not _CONTAINER_ID_RE.match(cid):
+            raise RuntimeError("Instagram container creation returned invalid container id.")
+        return cid, mode_label
+
     try:
-        max_attempts = 2 if upload_mode == "resumable" else 1
-        mp4_bytes = upload_mp4.read_bytes() if upload_mode == "resumable" else b""
-        for attempt in range(1, max_attempts + 1):
-            # Step 2: Create Reel media container (credentials strictly in Authorization header)
+        if use_r2_url and r2_url:
+            container_id, upload_mode = _publish_via_video_url(r2_url, "url")
+        elif use_gh_stage and gh_stage_creds is not None:
+            gh_repo, gh_tok = gh_stage_creds
+            staged_tag, staged_url = _create_github_release_stage(upload_mp4, gh_repo, gh_tok)
+            container_id, upload_mode = _publish_via_video_url(staged_url, "github_release_url")
+        else:
+            upload_mode = "resumable"
+            create_payload = {**base_payload, "upload_type": "resumable"}
+            mp4_bytes = upload_mp4.read_bytes()
             resp_create = requests.post(
                 media_url,
                 headers={"Authorization": f"Bearer {active_token}"},
@@ -669,28 +742,21 @@ def publish_instagram_reel(
                 raise RuntimeError(
                     f"Instagram container creation failed: {_meta_error_detail(resp_create, secrets)}"
                 )
-
             create_json = resp_create.json()
             container_id = str(create_json.get("id") or "").strip()
             if not _CONTAINER_ID_RE.match(container_id):
                 raise RuntimeError("Instagram container creation returned invalid container id.")
 
-            if upload_mode != "resumable":
-                break
-
-            # Step 3: POST exact MP4 bytes (explicit Content-Length) to validated rupload.facebook.com URI
             upload_uri = str(
                 create_json.get("uri")
                 or f"https://rupload.facebook.com/ig-api-upload/{api_version}/{container_id}"
             ).strip()
             _validate_meta_url(upload_uri)
             log.info(
-                "Uploading %.2f MB Reel to %s (container=%s, attempt=%d/%d)...",
+                "Uploading %.2f MB Reel to %s (container=%s)...",
                 file_size / (1024 * 1024),
                 urlparse(upload_uri).hostname,
                 container_id,
-                attempt,
-                max_attempts,
             )
             resp_up = requests.post(
                 upload_uri,
@@ -703,44 +769,45 @@ def publish_instagram_reel(
                 data=mp4_bytes,
                 timeout=(30, 900),
             )
-            if resp_up.status_code < 400:
-                break
-            err_detail = _meta_error_detail(resp_up, secrets)
-            if attempt < max_attempts:
-                log.warning(
-                    "Instagram binary upload attempt %d/%d failed (%s); retrying with fresh container...",
-                    attempt,
-                    max_attempts,
-                    err_detail,
-                )
-                time.sleep(5)
-            else:
-                raise RuntimeError(f"Instagram binary upload failed: {err_detail}")
+            if resp_up.status_code >= 400:
+                err_detail = _meta_error_detail(resp_up, secrets)
+                if gh_stage_creds is not None:
+                    log.warning(
+                        "rupload binary upload failed (%s); falling back to ephemeral GitHub Release video_url...",
+                        err_detail,
+                    )
+                    gh_repo, gh_tok = gh_stage_creds
+                    staged_tag, staged_url = _create_github_release_stage(upload_mp4, gh_repo, gh_tok)
+                    container_id, upload_mode = _publish_via_video_url(staged_url, "github_release_url")
+                else:
+                    raise RuntimeError(f"Instagram binary upload failed: {err_detail}")
+
+        # Step 4: Poll container processing until FINISHED (while staged URL stays live for Meta pull!)
+        _poll_container_until_ready(
+            container_id,
+            active_token,
+            api_host,
+            api_version,
+            poll_interval_sec=poll_interval,
+            poll_timeout_sec=poll_timeout,
+        )
+
+        # Step 5: Publish container to Reels feed
+        pub_url = _validate_meta_url(f"https://{api_host}/{api_version}/{ig_user_id}/media_publish")
+        resp_pub = requests.post(
+            pub_url,
+            headers={"Authorization": f"Bearer {active_token}"},
+            data={"creation_id": container_id},
+            timeout=60,
+        )
+        if resp_pub.status_code >= 400:
+            raise RuntimeError(f"Instagram media_publish failed: {_meta_error_detail(resp_pub, secrets)}")
     finally:
+        if staged_tag and gh_stage_creds is not None:
+            _cleanup_github_release_stage(staged_tag, gh_stage_creds[0], gh_stage_creds[1])
         if is_temp_copy:
             with contextlib.suppress(OSError):
                 upload_mp4.unlink(missing_ok=True)
-
-    # Step 4: Poll container processing until FINISHED
-    _poll_container_until_ready(
-        container_id,
-        active_token,
-        api_host,
-        api_version,
-        poll_interval_sec=poll_interval,
-        poll_timeout_sec=poll_timeout,
-    )
-
-    # Step 5: Publish container to Reels feed
-    pub_url = _validate_meta_url(f"https://{api_host}/{api_version}/{ig_user_id}/media_publish")
-    resp_pub = requests.post(
-        pub_url,
-        headers={"Authorization": f"Bearer {active_token}"},
-        data={"creation_id": container_id},
-        timeout=60,
-    )
-    if resp_pub.status_code >= 400:
-        raise RuntimeError(f"Instagram media_publish failed: {_meta_error_detail(resp_pub, secrets)}")
 
     media_id = str(resp_pub.json().get("id") or "").strip()
     permalink = ""

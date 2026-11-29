@@ -404,3 +404,60 @@ def test_run_next_day_multipart_selects_part2_after_part1_published(
     assert res.exit_code == 0
     assert "Selected Day 2: Sprite Fright (Part 2/3)" in res.stdout
 
+
+def test_github_release_staging_and_cleanup(tmp_path: Path) -> None:
+    """upload_mode=github_release stages MP4 via gh release, passes HTTPS video_url, and deletes tag in finally."""
+    mp4 = _make_valid_mp4(tmp_path / "part1_final_short.mp4")
+    sub_ok = MagicMock(returncode=0, stdout="", stderr="")
+    seen_posts: list[tuple[str, dict[str, Any]]] = []
+
+    def fake_get(url: str, **kwargs: Any) -> MagicMock:
+        if url.endswith("/17841400001234567"):
+            return _mock_response(200, {"id": "17841400001234567", "username": "kikosreel"})
+        if url.endswith("/17999900001111111"):
+            return _mock_response(200, {"id": "17999900001111111", "status_code": "FINISHED"})
+        if url.endswith("/18000000002222222"):
+            return _mock_response(200, {"permalink": "https://www.instagram.com/reel/StagedOk123/"})
+        raise AssertionError(f"Unexpected GET: {url}")
+
+    def fake_post(url: str, **kwargs: Any) -> MagicMock:
+        seen_posts.append((url, kwargs))
+        if url.endswith("/17841400001234567/media"):
+            assert kwargs["data"]["video_url"].startswith(
+                "https://github.com/iizzii/auto-recap-studio/releases/download/ig-stage-"
+            )
+            assert "upload_type" not in kwargs["data"]
+            return _mock_response(200, {"id": "17999900001111111"})
+        if url.endswith("/17841400001234567/media_publish"):
+            return _mock_response(200, {"id": "18000000002222222"})
+        raise AssertionError(f"Unexpected POST: {url}")
+
+    env = {
+        "IG_USER_ID": "17841400001234567",
+        "IG_ACCESS_TOKEN": "EAA_TEST_SYSTEM_USER_TOKEN_9999",
+        "META_APP_ID": "",
+        "META_APP_SECRET": "",
+        "GITHUB_REPOSITORY": "iizzii/auto-recap-studio",
+        "GH_TOKEN": "ghs_ephemeral_actions_token",
+    }
+    cfg = {"publishing": {"instagram": {"upload_mode": "github_release", "poll_interval_sec": 0.01}}}
+
+    with (
+        patch.dict(os.environ, env, clear=False),
+        patch("pipeline.instagram_publisher.shutil.which", return_value="/usr/bin/gh"),
+        patch("pipeline.instagram_publisher.subprocess.run", return_value=sub_ok) as mock_run,
+        patch("pipeline.instagram_publisher.requests.get", side_effect=fake_get),
+        patch("pipeline.instagram_publisher.requests.post", side_effect=fake_post),
+    ):
+        res = instagram_publisher.publish_instagram_reel(mp4, {"title": "Part 1", "description": "Desc"}, cfg)
+
+    assert res["status"] == "published"
+    assert res["upload_mode"] == "github_release_url"
+    assert res["permalink"] == "https://www.instagram.com/reel/StagedOk123/"
+    assert len(seen_posts) == 2
+    # Verify BOTH create and delete --cleanup-tag were executed
+    cmds = [call.args[0] for call in mock_run.call_args_list]
+    assert any(c[:3] == ["gh", "release", "create"] for c in cmds)
+    assert any(c[:3] == ["gh", "release", "delete"] and "--cleanup-tag" in c for c in cmds)
+
+

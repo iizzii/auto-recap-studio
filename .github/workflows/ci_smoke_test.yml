@@ -2,6 +2,8 @@ name: CI Smoke Test
 
 on:
   push:
+    tags-ignore:
+      - "ig-stage-*"
   pull_request:
   workflow_dispatch:
     inputs:

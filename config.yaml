@@ -212,7 +212,7 @@ publishing:
     presign_days: 7
   instagram:
     api_version: "v22.0"
-    upload_mode: "resumable"
+    upload_mode: "github_release"
     share_to_feed: true
     thumb_offset_ms: 1500
     refresh_threshold_days: 20

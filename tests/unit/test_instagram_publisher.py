@@ -576,5 +576,102 @@ def test_has_explicit_follow_cta_guard() -> None:
     old_p1_cues = [{"text": "Oh no, the forest just woke up and Ellie is trapped!"}]
     assert main_mod._has_explicit_follow_cta(old_p1_cues, part=1, total_parts=3) is False
 
-    new_p1_cues = [{"text": "The forest just woke up — hit follow for Part 2, dropping tomorrow at 7!"}]
+    new_p1_cues = [{"text": "The forest just woke up — hit follow for Part 2, dropping tomorrow!"}]
     assert main_mod._has_explicit_follow_cta(new_p1_cues, part=1, total_parts=3) is True
+
+
+def test_viral_packager_omits_release_clock_time_and_never_overlays_over_kiko(tmp_path: Path) -> None:
+    """Viral copy must ONLY say 'tomorrow' (never '7 PM' / 'IST'), protect Kiko headroom, and never overlay y=1216."""
+    import numpy as np
+    from PIL import Image
+
+    from pipeline import chapter_commentator, viral_packager
+
+    # 1. Sanitizer strips any release clock times while preserving story numbers
+    assert (
+        chapter_commentator.strip_release_clock_time(
+            "Hit follow right now for Part 3! The ultimate final showdown drops tomorrow at 7 PM IST!"
+        )
+        == "Hit follow right now for Part 3! The ultimate final showdown drops tomorrow!"
+    )
+    assert (
+        chapter_commentator.strip_release_clock_time("Hit follow for Part 2, dropping tomorrow at 7!")
+        == "Hit follow for Part 2, dropping tomorrow!"
+    )
+    assert (
+        chapter_commentator.strip_release_clock_time("He fought 7 mushrooms in 10 seconds!")
+        == "He fought 7 mushrooms in 10 seconds!"
+    )
+
+    # 2. Generated ViralPackage copy (mid-series & finale) never contains clock times
+    for part_no in (1, 2, 3):
+        pkg = viral_packager.generate_viral_package(
+            work_title="Sprite Fright",
+            part=part_no,
+            total_parts=3,
+            headline="THE CUTE MUSHROOMS JUST SNAPPED",
+            cliffhanger="The forest creatures swarm the bullies.",
+            cues_text="- Who packs a cricket bat for a hike?",
+            attribution_text="Sprite Fright (CC BY 4.0 Blender Studio)",
+            genre="horror_comedy",
+            config={},
+            mock_llm=True,
+        )
+        all_copy = "\n".join(
+            [
+                pkg.youtube_title,
+                pkg.youtube_description,
+                pkg.instagram_hook_line,
+                pkg.instagram_caption,
+                pkg.pinned_comment,
+                pkg.outro_spoken_cta,
+            ]
+        ).lower()
+        assert "7 pm" not in all_copy
+        assert "7pm" not in all_copy
+        assert "at 7" not in all_copy
+        assert "19:00" not in all_copy
+        assert " ist" not in all_copy
+        assert "tomorrow" in all_copy
+
+    # 3. CTA card dim stays strictly above Kiko's pop-out headroom (y >= 1110 must be transparent)
+    card_png = viral_packager._render_outro_cta_card_png(
+        2, 3, "horror_comedy", tmp_path / "cta.png", protect_kiko_headroom=True
+    )
+    arr = np.array(Image.open(card_png).convert("RGBA"))
+    assert int(arr[1110:, :, 3].max()) == 0
+
+    # 4. enhance_reel_for_virality never overlays y=1216 on top of the composed video
+    captured_cmds: list[list[str]] = []
+    pkg_p2 = viral_packager.generate_viral_package(
+        work_title="Sprite Fright",
+        part=2,
+        total_parts=3,
+        headline="THE CUTE MUSHROOMS JUST SNAPPED",
+        cliffhanger="The ambush escalates.",
+        cues_text="- Wild twist!",
+        attribution_text="CC BY",
+        genre="horror_comedy",
+        config={},
+        mock_llm=True,
+    )
+    with (
+        patch("pipeline.ffutil.duration", return_value=80.0),
+        patch("pipeline.ffutil.run", side_effect=lambda cmd: captured_cmds.append(cmd)),
+    ):
+        viral_packager.enhance_reel_for_virality(
+            tmp_path / "in.mp4",
+            tmp_path / "out.mp4",
+            tmp_path / "vw",
+            part=2,
+            total_parts=3,
+            genre="horror_comedy",
+            viral_pkg=pkg_p2,
+            config={},
+            append_spoken_outro=False,
+            mock_tts=True,
+        )
+    joined_cmd = " ".join(captured_cmds[-1])
+    assert "y=1216" not in joined_cmd
+    assert "neon_progress_bar" not in joined_cmd
+

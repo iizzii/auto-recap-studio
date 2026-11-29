@@ -370,7 +370,11 @@ def build_gemini_proxy_vf(
     if font:
         esc_font = str(font).replace("\\", "/").replace(":", "\\:")
         font_opt = f"fontfile='{esc_font}':"
-    tc_expr = "%{pts\\:hms}" if use_hms_fallback else "%{pts\\:gmtime\\:0\\:%M\\:%S}"
+    tc_expr = (
+        "%{pts\\:hms}"
+        if use_hms_fallback
+        else "%{pts\\:gmtime\\:0\\:%M\\:%S}.%{eif\\:mod(floor(t*10),10)\\:d}"
+    )
     font_sz = max(20, min(32, round(height * 0.058)))
     draw = (
         f"drawtext={font_opt}text='{tc_expr}':"
@@ -1494,6 +1498,53 @@ def assemble_condensed_chapter(
         default=max((float(d.get("end_sec", 0.0)) for d in mapped_dlg), default=0.0),
     )
 
+    # Detect visual scene cuts on assembled chapter_raw.mp4 (+ segment splice boundaries)
+    raw_cuts: list[float] = [
+        round(float(m["chapter_start_sec"]), 3)
+        for m in mappings
+        if float(m.get("chapter_start_sec", 0.0)) > 0.25
+    ]
+    if not mock_whisper and chapter_raw.exists() and assembled_dur > 1.0:
+        detected_ch_cuts = _detect_scene_cuts(
+            chapter_raw,
+            0.25,
+            max(0.5, assembled_dur - 0.25),
+            cache_path=work_dir / f"part_{act_plan.part_number}_scene_cuts.json",
+        )
+        raw_cuts.extend(detected_ch_cuts)
+    chapter_scene_cuts: list[float] = []
+    for ct in sorted(raw_cuts):
+        if not chapter_scene_cuts or (ct - chapter_scene_cuts[-1]) >= 0.25:
+            chapter_scene_cuts.append(round(ct, 3))
+
+    if chapter_scene_cuts:
+        # Interleave major SCENE_CUT markers (>= 1.2s apart) into Gemini's timeline map
+        shown_cuts: list[float] = []
+        for ct in chapter_scene_cuts:
+            if not shown_cuts or (ct - shown_cuts[-1]) >= 1.2:
+                shown_cuts.append(ct)
+        tl_events: list[tuple[float, str]] = [
+            (
+                item["start_sec"],
+                f"[{item['start_sec']:05.1f}s-{item['end_sec']:05.1f}s] BUSY_DIALOGUE: \"{item['text']}\"",
+            )
+            for item in mapped_dlg
+        ] + [
+            (
+                gap["start_sec"],
+                f"[{gap['start_sec']:05.1f}s-{gap['end_sec']:05.1f}s] OPEN_GAP ({gap['duration_sec']:.1f}s — ideal for normal commentary)",
+            )
+            for gap in open_gaps
+        ] + [
+            (
+                ct,
+                f"[{ct:05.1f}s] SCENE_CUT (new shot starts — react >= 0.5s AFTER this cut, NEVER before!)",
+            )
+            for ct in shown_cuts
+        ]
+        tl_events.sort(key=lambda x: x[0])
+        timeline_str = "\n".join(line for _, line in tl_events)
+
     ending_cov_pct: float | None = None
     if allowed_start is not None and allowed_end is not None and allowed_end > allowed_start and act_plan.segments:
         ending_cov_pct = compute_ending_coverage_pct([act_plan], allowed_start, allowed_end)
@@ -1506,6 +1557,7 @@ def assemble_condensed_chapter(
         "last_movie_word_end_sec": round(last_word_end, 3),
         "ending_coverage_pct": ending_cov_pct,
         "segments": mappings,
+        "scene_cuts": chapter_scene_cuts,
         "dialogue": mapped_dlg,
         "busy_intervals": busy_intervals,
         "chapter_words": chapter_words,

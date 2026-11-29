@@ -17,6 +17,7 @@ chapter_commentary:
   min_commentary_share: 0.28
   max_commentary_share: 0.65
   min_distinct_emotions: 5
+  reaction_lag_sec: 0.35
 
 host:
   enabled: true

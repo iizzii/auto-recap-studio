@@ -87,8 +87,8 @@ def _default_outro_cta(part: int, total_parts: int) -> str:
     if total_parts > 1 and part < total_parts:
         nxt = part + 1
         if nxt == total_parts:
-            return f"Nah, the finale twist is actually insane! Hit follow for Part {nxt}, dropping tomorrow at 7!"
-        return f"Hold up — you HAVE to see what happens next! Hit follow for Part {nxt}, dropping tomorrow at 7!"
+            return f"Nah, the finale twist is actually insane! Hit follow for Part {nxt}, dropping tomorrow!"
+        return f"Hold up — you HAVE to see what happens next! Hit follow for Part {nxt}, dropping tomorrow!"
     return "Wait — rate that crazy twist out of 10 in the comments and hit follow for tomorrow's film!"
 
 
@@ -121,14 +121,14 @@ def _build_fallback_viral_package(
         else "Be honest — what would YOU have done in that exact moment? 👀👇"
     )
     follow_line = (
-        f"🔔 Follow @kikosreel — Part {part + 1}/{total_parts} drops TOMORROW at 7 PM IST!"
+        f"🔔 Follow @kikosreel — Part {part + 1}/{total_parts} drops TOMORROW!"
         if total_parts > 1 and part < total_parts
-        else "🔔 Follow @kikosreel — a brand-new animated film commentary drops EVERY DAY at 7 PM IST!"
+        else "🔔 Follow @kikosreel — a brand-new animated film commentary drops EVERY DAY!"
     )
     sub_line = (
-        f"🔔 Subscribe to @kikosreel — Part {part + 1}/{total_parts} drops TOMORROW at 7 PM IST!"
+        f"🔔 Subscribe to @kikosreel — Part {part + 1}/{total_parts} drops TOMORROW!"
         if total_parts > 1 and part < total_parts
-        else "🔔 Subscribe to @kikosreel — new animated short film commentary EVERY DAY at 7 PM IST!"
+        else "🔔 Subscribe to @kikosreel — new animated short film commentary EVERY DAY!"
     )
     save_line = "💾 Save this so you don't lose the series & send it to a friend who loves wild plot twists!"
 
@@ -177,9 +177,9 @@ def _build_fallback_viral_package(
     pinned = (
         f"{debate_q} "
         + (
-            f"Part {part + 1}/{total_parts} drops tomorrow at 7 PM IST — hit follow/subscribe so it hits your feed! 🐱🔥"
+            f"Part {part + 1}/{total_parts} drops tomorrow — hit follow/subscribe so it hits your feed! 🐱🔥"
             if total_parts > 1 and part < total_parts
-            else "Drop your rating 1–10 below & follow for tomorrow's 7 PM IST film! 🐱🔥"
+            else "Drop your rating 1–10 below & follow for tomorrow's new film! 🐱🔥"
         )
     )
     mid_prompt = (
@@ -222,9 +222,9 @@ def generate_viral_package(
 
     part_desc = f"Part {part} of {total_parts}" if total_parts > 1 else "Standalone 1-part short"
     next_note = (
-        f"Part {part + 1}/{total_parts} drops tomorrow at 7 PM IST."
+        f"Part {part + 1}/{total_parts} drops tomorrow. NEVER mention any specific clock time or timezone (NO '7 PM', 'at 7', or 'IST')."
         if total_parts > 1 and part < total_parts
-        else "This is the finale; a brand-new film drops tomorrow at 7 PM IST."
+        else "This is the finale; a brand-new film drops tomorrow. NEVER mention any specific clock time or timezone."
     )
     prompt = f"""You are an elite viral growth strategist for YouTube Shorts and Instagram Reels (@kikosreel — a charismatic 3D orange cat host named Kiko reacting to indie 3D & classic animated short films).
 
@@ -242,11 +242,11 @@ STRICT VIRALITY RULES:
 2. instagram_hook_line: <= 88 chars! Must sit ABOVE Instagram's "...more" fold and trigger immediate intrigue/shock about the EXACT plot twist in this episode.
 3. debate_question: ONE razor-sharp, specific binary debate question tied directly to a character's dumb decision or wild moment in this episode so viewers flood the comments arguing! (Example: "Be honest — are you running back to the bus or fighting the mushroom grandpa? 👀🍄")
 4. seo_summary: 1-2 natural-language searchable sentences describing the animated short film & Kiko's commentary (helps Instagram Search & YouTube Search index the video).
-5. pinned_comment: Friendly, provocative 1-2 sentence first comment from Kiko asking the debate question + teasing tomorrow's 7 PM IST drop!
+5. pinned_comment: Friendly, provocative 1-2 sentence first comment from Kiko asking the debate question + teasing tomorrow's drop (STRICTLY NO specific clock time or timezone — only say "tomorrow")!
 6. mid_video_prompt: Ultra-short 3 to 5 ALL-CAPS words starting with "💬 " for a subtle on-screen comment badge (e.g. "💬 WOULD YOU RUN OR FIGHT?").
 7. outro_spoken_cta: 12 to 18 punchy words for Kiko to SPEAK aloud at the very end!
-   - If Part {part} < {total_parts}: MUST explicitly tell viewers to "hit follow for Part {part + 1}" and tease the cliffhanger + tomorrow at 7 PM!
-   - If final part: MUST ask viewers to rate the twist 1-10 in the comments AND hit follow for tomorrow's film!
+   - If Part {part} < {total_parts}: MUST explicitly tell viewers to "hit follow for Part {part + 1}" and tease the cliffhanger + "dropping tomorrow" (NEVER mention any specific clock time or timezone like "7 PM", "at 7", or "IST")!
+   - If final part: MUST ask viewers to rate the twist 1-10 in the comments AND hit follow for tomorrow's film (NEVER mention any clock time or timezone)!
 8. youtube_tags: 10-14 high-volume search tags (no # symbols).
 9. instagram_hashtags: EXACTLY 5 tight niche hashtags (NO generic spam like #fyp #viral #explorepage). Always include #KikosReel and #MovieRecap.
 
@@ -262,24 +262,24 @@ Return ONLY valid JSON matching the schema."""
         )
         wire = _GeminiViralWire(**raw)
 
-        yt_title = wire.youtube_title.strip()
+        yt_title = chapter_commentator.strip_release_clock_time(wire.youtube_title.strip())
         if "#shorts" not in yt_title.lower() and len(yt_title) <= 88:
             yt_title = f"{yt_title} #shorts"
         yt_title = yt_title[:98]
 
-        hook = wire.instagram_hook_line.strip()[:120]
-        debate = wire.debate_question.strip()
-        seo = wire.seo_summary.strip()
+        hook = chapter_commentator.strip_release_clock_time(wire.instagram_hook_line.strip())[:120]
+        debate = chapter_commentator.strip_release_clock_time(wire.debate_question.strip())
+        seo = chapter_commentator.strip_release_clock_time(wire.seo_summary.strip())
 
         follow_line = (
-            f"🔔 Follow @kikosreel — Part {part + 1}/{total_parts} drops TOMORROW at 7 PM IST!"
+            f"🔔 Follow @kikosreel — Part {part + 1}/{total_parts} drops TOMORROW!"
             if total_parts > 1 and part < total_parts
-            else "🔔 Follow @kikosreel — a new animated film drops EVERY DAY at 7 PM IST!"
+            else "🔔 Follow @kikosreel — a new animated film drops EVERY DAY!"
         )
         sub_line = (
-            f"🔔 Subscribe to @kikosreel — Part {part + 1}/{total_parts} drops TOMORROW at 7 PM IST!"
+            f"🔔 Subscribe to @kikosreel — Part {part + 1}/{total_parts} drops TOMORROW!"
             if total_parts > 1 and part < total_parts
-            else "🔔 Subscribe to @kikosreel — new animated short film commentary EVERY DAY at 7 PM IST!"
+            else "🔔 Subscribe to @kikosreel — new animated short film commentary EVERY DAY!"
         )
         save_line = "💾 Save this so you don't lose the series & send it to a friend who loves crazy twists!"
 
@@ -316,7 +316,7 @@ Return ONLY valid JSON matching the schema."""
         if not yt_tags:
             yt_tags = fallback.youtube_tags
 
-        outro_cta = wire.outro_spoken_cta.strip()
+        outro_cta = chapter_commentator.strip_release_clock_time(wire.outro_spoken_cta.strip())
         if total_parts > 1 and part < total_parts and "follow" not in outro_cta.lower():
             outro_cta = f"{outro_cta.rstrip('.!')} — hit follow for Part {part + 1}!"
         if len(outro_cta.split()) < 6 or len(outro_cta.split()) > 26:
@@ -326,6 +326,7 @@ Return ONLY valid JSON matching the schema."""
         if not mid_prompt:
             mid_prompt = fallback.mid_video_prompt
 
+        pinned_clean = chapter_commentator.strip_release_clock_time(wire.pinned_comment.strip()) or fallback.pinned_comment
         return ViralPackage(
             youtube_title=yt_title,
             youtube_description="\n\n".join(yt_desc_blocks),
@@ -333,7 +334,7 @@ Return ONLY valid JSON matching the schema."""
             instagram_hook_line=hook,
             instagram_caption="\n\n".join(ig_cap_blocks),
             instagram_hashtags=ig_tags,
-            pinned_comment=wire.pinned_comment.strip() or fallback.pinned_comment,
+            pinned_comment=pinned_clean,
             mid_video_prompt=mid_prompt,
             outro_spoken_cta=outro_cta,
         )
@@ -469,7 +470,7 @@ def _write_outro_pop_ass(text: str, total_dur: float, out_ass: Path) -> Path:
         out_ass.write_text("", encoding="utf-8")
         return out_ass
 
-    highlight_words = {"FOLLOW", "PART", "2", "3", "TOMORROW", "7", "PM", "COMMENTS", "RATE", "INSANE", "NEXT"}
+    highlight_words = {"FOLLOW", "PART", "2", "3", "TOMORROW", "COMMENTS", "RATE", "INSANE", "NEXT"}
     start_t = 0.16
     usable_dur = max(0.8, total_dur - 0.56)
     weights = [max(2, len(re.sub(r"[^A-Za-z0-9]", "", w))) for w in words]
@@ -521,6 +522,8 @@ def _render_outro_cta_card_png(
     total_parts: int,
     genre: str,
     out_png: Path,
+    *,
+    protect_kiko_headroom: bool = True,
 ) -> Path:
     """Render a sleek dark-glass 'FOLLOW FOR PART N' animated-feel CTA card over the upper movie world."""
     w, h = 1080, 1920
@@ -528,16 +531,21 @@ def _render_outro_cta_card_png(
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    # Subtle cinematic dim over upper movie world (y=0..1220) so the Follow card pops unmistakably
-    draw.rectangle([0, 0, w, 1220], fill=(8, 10, 18, 125))
+    # Subtle cinematic dim over upper movie stage (faded out above captions & Kiko's pop-out headroom!)
+    dim_end = 1020 if protect_kiko_headroom else 1220
+    draw.rectangle([0, 0, w, dim_end], fill=(8, 10, 18, 125))
+    if protect_kiko_headroom:
+        for dy in range(60):
+            a = int(round(125 * (1.0 - dy / 60.0)))
+            draw.line([(0, dim_end + dy), (w, dim_end + dy)], fill=(8, 10, 18, a))
 
     if total_parts > 1 and part < total_parts:
         nxt = part + 1
         main_txt = f"FOLLOW FOR PART {nxt}" + (" (FINALE)" if nxt == total_parts else "")
-        sub_txt = "@KIKOSREEL   •   DROPS TOMORROW 7 PM IST"
+        sub_txt = "@KIKOSREEL   •   DROPS TOMORROW"
     else:
         main_txt = "RATE THIS TWIST 1–10"
-        sub_txt = "FOLLOW @KIKOSREEL  •  NEW FILM DAILY 7 PM IST"
+        sub_txt = "FOLLOW @KIKOSREEL  •  NEW FILM DAILY"
 
     # Centered glowing dark-glass card at y=470..735 (well below top headline & well above Kiko's raised paws!)
     cx0, cy0, cx1, cy1 = 84, 470, w - 84, 735
@@ -654,18 +662,6 @@ def _render_mid_comment_badge_png(prompt_text: str, genre: str, out_png: Path) -
     return _render_top_pill_png(label, genre, out_png, accent_fill=False)
 
 
-def _render_progress_bar_png(genre: str, out_png: Path) -> Path:
-    """Render a 1080x6 glowing neon progress bar strip for horizontal slide-in overlay."""
-    accent = _GENRE_ACCENTS.get(genre, _GENRE_ACCENTS["comedy"])
-    bar = Image.new("RGBA", (1080, 6), (*accent, 245))
-    draw = ImageDraw.Draw(bar)
-    # Bright white-hot leading tip at the right edge (last 18px)
-    draw.rectangle([1062, 0, 1080, 6], fill=(255, 255, 255, 255))
-    out_png.parent.mkdir(parents=True, exist_ok=True)
-    bar.save(out_png, format="PNG")
-    return out_png
-
-
 def enhance_reel_for_virality(
     input_mp4: Path,
     out_mp4: Path,
@@ -679,7 +675,11 @@ def enhance_reel_for_virality(
     append_spoken_outro: bool = True,
     mock_tts: bool = False,
 ) -> Path:
-    """Upgrade a 1080x1920 30fps Reel with opening hook pill, Kiko spoken Follow-CTA Outro, progress bar & comment badge."""
+    """Upgrade a 1080x1920 30fps Reel with opening hook pill, Kiko spoken Follow-CTA Outro & comment badge.
+
+    NOTE: The neon completion progress bar is rendered strictly BEHIND Kiko inside ``host_animator.py``
+    so no horizontal line EVER draws across Kiko's head, ears, or raised paws!
+    """
     work_dir.mkdir(parents=True, exist_ok=True)
     main_dur = max(1.0, ffutil.duration(input_mp4))
     enc_flags = video_composer.select_h264_encoder(config, intermediate=False)
@@ -687,7 +687,7 @@ def enhance_reel_for_virality(
     outro_mp4: Path | None = None
     outro_dur = 0.0
     if append_spoken_outro:
-        # 1. Synthesize Kiko's hyped spoken "Hit follow for Part 2!" outro WAV
+        # 1. Synthesize Kiko's hyped spoken "Hit follow for Part N!" outro WAV
         outro_wav, outro_dur = _synth_outro_voice_wav(
             viral_pkg.outro_spoken_cta,
             work_dir / "outro_voice.wav",
@@ -705,7 +705,7 @@ def enhance_reel_for_virality(
                 str(last_frame_png),
             ]
         )
-        # 3. Render REAL animated lip-synced Kiko 2.0 (hyped -> smug) with 3D studio booth + alpha
+        # 3. Render REAL animated lip-synced Kiko 2.0 (hyped -> smug) with progress bar BEHIND Kiko
         switch_t = round(outro_dur * 0.62, 3)
         outro_timings = [
             {
@@ -735,9 +735,14 @@ def enhance_reel_for_virality(
             work_dir / "outro_host_booth.mp4",
             config,
             booth_height=700,
+            show_progress_bar=True,
+            progress_start_sec=1.0,
+            progress_total_sec=1.0,
         )
         outro_host_alpha = host_animator.host_alpha_path_for(outro_host_rgb)
-        outro_card_png = _render_outro_cta_card_png(part, total_parts, genre, work_dir / "outro_cta_card.png")
+        outro_card_png = _render_outro_cta_card_png(
+            part, total_parts, genre, work_dir / "outro_cta_card.png", protect_kiko_headroom=True
+        )
         outro_ass = _write_outro_pop_ass(viral_pkg.outro_spoken_cta, outro_dur, work_dir / "outro_pop.ass")
 
         # 4. Composite 1080x1920 30fps Kiko Outro Stinger (ease-out zoom freeze + CTA card + 3D pop-out Kiko + captions)
@@ -779,12 +784,11 @@ def enhance_reel_for_virality(
         )
         outro_dur = max(1.0, ffutil.duration(outro_mp4))
 
-    # 5. Assemble final Viral-Enhanced MP4: opening retention pill + mid-video comment badge + 6px neon progress bar
+    # 5. Assemble final Viral-Enhanced MP4: opening retention pill + mid-video comment badge (NO overlay across Kiko!)
     total_dur = main_dur + outro_dur
     hook_label = "WAIT FOR THE ENDING" if (total_parts > 1 and part < total_parts) else "WAIT FOR THE TWIST"
     hook_pill_png = _render_top_pill_png(hook_label, genre, work_dir / "opening_hook_pill.png", accent_fill=True)
     badge_png = _render_mid_comment_badge_png(viral_pkg.mid_video_prompt, genre, work_dir / "mid_comment_badge.png")
-    bar_png = _render_progress_bar_png(genre, work_dir / "neon_progress_bar.png")
 
     hook_end = round(min(3.1, max(1.5, main_dur * 0.25)), 2)
     badge_start = round(max(6.0, main_dur * 0.48), 2)
@@ -793,11 +797,11 @@ def enhance_reel_for_virality(
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     if outro_mp4 is not None and outro_mp4.is_file():
-        # Inputs: 0=main, 1=outro, 2=hook_pill, 3=badge_png, 4=bar_png
+        # Inputs: 0=main, 1=outro, 2=hook_pill, 3=badge_png
         badge_stage = (
-            f"[vh][3:v]overlay=0:0:enable='between(t,{badge_start:.2f},{badge_end:.2f})':shortest=1[vb];"
+            f"[vh][3:v]overlay=0:0:enable='between(t,{badge_start:.2f},{badge_end:.2f})':shortest=1[vfinal]"
             if show_badge
-            else "[vh]copy[vb];"
+            else "[vh]copy[vfinal]"
         )
         fc_final = (
             f"[0:v]fps=30,scale=1080:1920,setsar=1,setpts=PTS-STARTPTS[v0];"
@@ -807,7 +811,6 @@ def enhance_reel_for_virality(
             f"[v0][a0][v1][a1]concat=n=2:v=1:a=1[vcat][acat];"
             f"[vcat][2:v]overlay=0:0:enable='between(t,0.20,{hook_end:.2f})':shortest=1[vh];"
             f"{badge_stage}"
-            f"[vb][4:v]overlay=x='-1080+1080*min(1,t/{total_dur:.3f})':y=1216:shortest=1[vfinal]"
         )
         cmd_final = [
             "ffmpeg", "-y",
@@ -815,7 +818,6 @@ def enhance_reel_for_virality(
             "-i", str(outro_mp4),
             "-loop", "1", "-framerate", "30", "-t", f"{total_dur + 1.0:.3f}", "-i", str(hook_pill_png),
             "-loop", "1", "-framerate", "30", "-t", f"{total_dur + 1.0:.3f}", "-i", str(badge_png),
-            "-loop", "1", "-framerate", "30", "-t", f"{total_dur + 1.0:.3f}", "-i", str(bar_png),
             "-filter_complex", fc_final,
             "-map", "[vfinal]", "-map", "[acat]",
             *enc_flags,
@@ -825,8 +827,10 @@ def enhance_reel_for_virality(
             str(out_mp4),
         ]
     else:
-        # Already has spoken Follow-for-Part-N CTA: overlay opening hook pill + mid badge + visual CTA card + neon bar
-        cta_card_png = _render_outro_cta_card_png(part, total_parts, genre, work_dir / "end_cta_card.png")
+        # Already has spoken Follow-for-Part-N CTA: overlay opening hook pill + mid badge + visual CTA card (above Kiko!)
+        cta_card_png = _render_outro_cta_card_png(
+            part, total_parts, genre, work_dir / "end_cta_card.png", protect_kiko_headroom=True
+        )
         cta_start = round(max(0.0, main_dur - 3.2), 2)
         badge_stage = (
             f"[vh][2:v]overlay=0:0:enable='between(t,{badge_start:.2f},{badge_end:.2f})':shortest=1[vb];"
@@ -836,8 +840,7 @@ def enhance_reel_for_virality(
         fc_final = (
             f"[0:v][1:v]overlay=0:0:enable='between(t,0.20,{hook_end:.2f})':shortest=1[vh];"
             f"{badge_stage}"
-            f"[vb][3:v]overlay=0:0:enable='gte(t,{cta_start:.2f})':shortest=1[vc];"
-            f"[vc][4:v]overlay=x='-1080+1080*min(1,t/{main_dur:.3f})':y=1216:shortest=1[vfinal]"
+            f"[vb][3:v]overlay=0:0:enable='gte(t,{cta_start:.2f})':shortest=1[vfinal]"
         )
         cmd_final = [
             "ffmpeg", "-y",
@@ -845,7 +848,6 @@ def enhance_reel_for_virality(
             "-loop", "1", "-framerate", "30", "-t", f"{main_dur + 1.0:.3f}", "-i", str(hook_pill_png),
             "-loop", "1", "-framerate", "30", "-t", f"{main_dur + 1.0:.3f}", "-i", str(badge_png),
             "-loop", "1", "-framerate", "30", "-t", f"{main_dur + 1.0:.3f}", "-i", str(cta_card_png),
-            "-loop", "1", "-framerate", "30", "-t", f"{main_dur + 1.0:.3f}", "-i", str(bar_png),
             "-filter_complex", fc_final,
             "-map", "[vfinal]", "-map", "0:a:0",
             *enc_flags,

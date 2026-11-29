@@ -710,12 +710,15 @@ def render_host_booth_video(
     movie_path: Path | None = None,
     booth_height: int | None = None,
     freeze_events: list[dict[str, Any]] | None = None,
+    show_progress_bar: bool = True,
+    progress_start_sec: float = 0.0,
+    progress_total_sec: float | None = None,
 ) -> Path:
     """Render 1080x810 30fps Kiko 2.0 RGB + grayscale Alpha dual-pipe overlay for unclipped 3D pop-out.
 
     Geometry mapped to canvas y=1110..1920:
     - rel_y = 0..110  : transparent 3D pop-out headroom (raised paws/ears/FX cross y=1220 with >=8px top margin!)
-    - rel_y = 110     : glowing 4px genre-accent neon divider (drawn BEHIND Kiko!)
+    - rel_y = 110     : glowing 4px genre-accent neon divider + 6px completion progress bar (drawn STRICTLY BEHIND Kiko!)
     - rel_y = 138     : tiny gently pulsing red '● ON AIR' LED indicator (x=42, canvas y=1248)
     - rel_y = 110..810: opaque 1080x700 Studio 2.0 mini-cinema room + smooth 1.00x..1.14x punch-in
     - rel_y = 445..555: raised visible 3D walnut/charcoal studio desk (canvas y=1555..1665, above Shorts/Reels UI)
@@ -759,6 +762,10 @@ def render_host_booth_video(
 
     divider_half_glow = 10
     divider_strip = _build_neon_divider_strip(booth_w, genre, half_glow=divider_half_glow)
+    _, bar_accent = _GENRE_DESK_PALETTES.get(genre, _GENRE_DESK_PALETTES["comedy"])
+    progress_bar_h = 6
+    progress_bar_strip = Image.new("RGBA", (booth_w, progress_bar_h), (*bar_accent, 245))
+    progress_tip_strip = Image.new("RGBA", (18, progress_bar_h), (255, 255, 255, 255))
     fx_stamps = _build_comic_fx_stamps()
     on_air_stamps = _build_on_air_led_stamps(levels=16)
 
@@ -1001,6 +1008,22 @@ def render_host_booth_video(
 
         # 4. Assemble 1080x810 RGBA frame from pre-baked zoomed booth+divider cache
         frame = _get_base_canvas(cur_zoom)
+
+        # (b) Neon completion progress bar along divider seam y=1217..1223 (STRICTLY BEHIND Kiko!)
+        if show_progress_bar:
+            eff_total = max(0.1, float(progress_total_sec) if progress_total_sec is not None else float(duration_sec))
+            prog = max(0.0, min(1.0, (progress_start_sec + t) / eff_total))
+            bar_w = int(round(booth_w * prog))
+            if bar_w > 0:
+                bar_y = max(0, headroom - progress_bar_h // 2)
+                _paste_rgba_clipped(frame, progress_bar_strip.crop((0, 0, bar_w, progress_bar_h)), 0, bar_y)
+                tip_w = min(progress_tip_strip.width, bar_w)
+                _paste_rgba_clipped(
+                    frame,
+                    progress_tip_strip.crop((0, 0, tip_w, progress_bar_h)),
+                    bar_w - tip_w,
+                    bar_y,
+                )
 
         # (c) Tiny gently pulsing red '● ON AIR' studio LED indicator in upper-left booth (x=42, y=1248)
         led_lvl = int(round((0.5 + 0.5 * math.sin(2.0 * math.pi * t * 0.65)) * (len(on_air_stamps) - 1)))

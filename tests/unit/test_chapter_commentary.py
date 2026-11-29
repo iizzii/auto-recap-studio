@@ -874,3 +874,193 @@ def test_generate_host_assets_cli_booths_only_flag() -> None:
     assert ns.force is True
     ns_default = generate_host_assets_ai.parse_args([])
     assert ns_default.booths_only is False
+
+
+def test_narration_never_pulled_before_scene_and_snaps_after_scene_cut(tmp_path: Path) -> None:
+    """Mid-chapter cues must snap AFTER upcoming scene cuts and NEVER be pulled earlier than their scene."""
+    script = ChapterCommentaryScript(
+        genre="horror_comedy",
+        voice_name="en-US-ChristopherNeural",
+        voice_rate="+8%",
+        chapter_title="Sprite Fright Part 2",
+        top_headline="THE CUTE MUSHROOMS JUST SNAPPED",
+        cues=[
+            CommentaryCue(
+                cue_id=1,
+                start_sec=0.0,
+                max_duration_sec=2.5,
+                text="Hold up these campers still have zero survival instincts!",
+                emphasis_word="SURVIVAL",
+                emotion="smug",
+                pause_emotion="suspicious",
+            ),
+            CommentaryCue(
+                cue_id=2,
+                start_sec=14.2,
+                max_duration_sec=2.5,
+                text="Wait a second that tiny mushroom just pulled a full sneak attack!",
+                emphasis_word="SNEAK",
+                emotion="shocked",
+                pause_emotion="shocked",
+            ),
+            CommentaryCue(
+                cue_id=3,
+                start_sec=26.0,
+                max_duration_sec=2.5,
+                text="Why would anyone swing a cricket bat at glowing forest spirits?",
+                emphasis_word="SPIRITS",
+                emotion="laughing",
+                pause_emotion="smug",
+            ),
+        ],
+    )
+    busy = [(25.5, 27.0)]
+    gaps = [
+        {"start_sec": 0.0, "end_sec": 25.5, "duration_sec": 25.5},
+        {"start_sec": 27.0, "end_sec": 45.0, "duration_sec": 18.0},
+    ]
+    resolved = chapter_commentator.resolve_dialogue_collisions_and_cta(
+        script,
+        chapter_duration=45.0,
+        busy_intervals=busy,
+        open_gaps=gaps,
+        part_number=3,
+        total_parts=3,
+        scene_cuts=[14.7],
+        reaction_lag_sec=0.35,
+    )
+    # Cue 1 keeps instant 0.0s hook
+    assert resolved.cues[0].start_sec == 0.0
+    # Cue 2 (placed at 14.2s right before 14.7s scene cut) MUST snap AFTER 14.7 + 0.45 = 15.15s
+    assert resolved.cues[1].start_sec >= 15.15
+    # Cue 3 (placed at 26.0s inside busy 25.5..27.0) MUST move FORWARD (>= 27.0), NEVER pulled back to 24.5s!
+    assert resolved.cues[2].start_sec >= 27.0
+
+    # Also verify synthesize_timed_commentary NEVER pulls a cue earlier than its orig_start_sec
+    synth_script = ChapterCommentaryScript(
+        genre="horror_comedy",
+        voice_name="en-US-ChristopherNeural",
+        voice_rate="+8%",
+        chapter_title="Test",
+        top_headline="TEST HEADLINE HERE",
+        cues=[
+            CommentaryCue(
+                cue_id=1,
+                start_sec=0.0,
+                max_duration_sec=2.0,
+                text="Instant opening hook right at zero seconds!",
+                emphasis_word="HOOK",
+                emotion="smug",
+                pause_emotion="neutral",
+            ),
+            CommentaryCue(
+                cue_id=2,
+                start_sec=12.0,
+                max_duration_sec=2.5,
+                text="This cue collides right before dialogue and must never pull earlier!",
+                emphasis_word="NEVER",
+                emotion="shocked",
+                pause_emotion="shocked",
+            ),
+        ],
+    )
+    chapter_commentator.synthesize_timed_commentary(
+        synth_script, 30.0, tmp_path, {}, mock_tts=True, busy_intervals=[(12.3, 13.0)]
+    )
+    timings = json.loads((tmp_path / "03_cue_timings.json").read_text(encoding="utf-8"))
+    cue2_placed = [t for t in timings if t["cue_id"] == 2]
+    assert cue2_placed
+    assert float(cue2_placed[0]["placed_raw_sec"]) >= 12.0
+
+
+def test_progress_bar_renders_strictly_behind_kiko_head_pixels(tmp_path: Path) -> None:
+    """The cyan/blue neon progress bar along y=1220 must ALWAYS render behind Kiko's head pixels."""
+    import wave
+
+    # Create synthetic non-uniform dark studio booth (1080x700)
+    booths_dir = tmp_path / "booths"
+    sprites_dir = tmp_path / "sprites"
+    booths_dir.mkdir()
+    sprites_dir.mkdir()
+
+    booth_arr = np.zeros((700, 1080, 3), dtype=np.uint8)
+    grad = np.linspace(22, 48, 700, dtype=np.uint8)[:, None]
+    booth_arr[:, :, 0] = grad
+    booth_arr[:, :, 1] = grad
+    booth_arr[:, :, 2] = np.clip(grad + 10, 0, 255)
+    Image.fromarray(booth_arr, mode="RGB").save(booths_dir / "horror_comedy.png")
+
+    # Create synthetic solid bright-orange Kiko silhouette (415x415) whose head crosses headroom=110
+    spr = Image.new("RGBA", (415, 415), (0, 0, 0, 0))
+    ImageDraw.Draw(spr).rounded_rectangle([90, 20, 325, 415], radius=60, fill=(235, 140, 55, 255))
+    spr.save(sprites_dir / "neutral_closed.png")
+
+    # Create 0.2s silent WAV
+    wav_path = tmp_path / "voice.wav"
+    with wave.open(str(wav_path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(48000)
+        wf.writeframes(np.zeros(9600, dtype=np.int16).tobytes())
+
+    class _CapturePipe:
+        def __init__(self) -> None:
+            self.data = bytearray()
+
+        def write(self, b: bytes) -> int:
+            self.data.extend(b)
+            return len(b)
+
+        def close(self) -> None:
+            return None
+
+    class _FakeProc:
+        def __init__(self) -> None:
+            self.stdin = _CapturePipe()
+            self.returncode = 0
+
+        def wait(self) -> int:
+            return 0
+
+    rgb_proc = _FakeProc()
+    alpha_proc = _FakeProc()
+    cfg = {
+        "host": {
+            "fps": 10,
+            "booth_width": 1080,
+            "booth_height": 700,
+            "popout_headroom_px": 110,
+            "sprite_size": 415,
+            "character_x_ratio": 0.36,
+            "screen_glow_strength": 0.0,
+            "sprites_dir": str(sprites_dir),
+            "booths_dir": str(booths_dir),
+        }
+    }
+    with patch("subprocess.Popen", side_effect=[rgb_proc, alpha_proc]):
+        host_animator.render_host_booth_video(
+            wav_path,
+            [{"start_sec": 0.0, "end_sec": 0.2, "emotion": "neutral", "pause_emotion": "neutral"}],
+            "horror_comedy",
+            0.2,
+            tmp_path / "host.mp4",
+            cfg,
+            show_progress_bar=True,
+            progress_start_sec=1.0,
+            progress_total_sec=1.0,
+        )
+
+    raw_rgb = bytes(rgb_proc.stdin.data)
+    frame_bytes = 1080 * 810 * 3
+    assert len(raw_rgb) >= frame_bytes
+    frame0 = np.frombuffer(raw_rgb[:frame_bytes], dtype=np.uint8).reshape(810, 1080, 3)
+
+    # Outside Kiko's head (x=10) at seam rel_y=109: horror_comedy cyan progress bar (46, 230, 197) MUST be visible!
+    bg_px = frame0[109, 10]
+    assert int(bg_px[1]) > 180 and int(bg_px[2]) > 150 and int(bg_px[0]) < 100
+
+    # Directly across Kiko's head center (x=388) across seam rel_y=107..113: MUST be pure Kiko orange, ZERO cyan!
+    head_band = frame0[107:113, 388]
+    assert int(head_band[:, 0].min()) > 200
+    assert int(head_band[:, 2].max()) < 90
+

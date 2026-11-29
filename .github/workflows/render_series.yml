@@ -31,6 +31,21 @@ on:
           - instagram
           - youtube_and_instagram
           - all_socials
+      only_parts:
+        description: "Optional comma-separated part numbers to render (e.g. '2' or '2,3'); blank renders all parts"
+        required: false
+        type: string
+        default: ""
+      reuse_plan_run_id:
+        description: "Optional previous run ID to reuse three_act_plan.json from (keeps exact Act boundaries)"
+        required: false
+        type: string
+        default: ""
+      reuse_plan_artifact:
+        description: "Optional artifact name for reuse_plan_run_id (defaults to series-<slug>-reels)"
+        required: false
+        type: string
+        default: ""
 
 jobs:
   render-series:
@@ -38,6 +53,7 @@ jobs:
     timeout-minutes: 55
     permissions:
       contents: read
+      actions: read
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY1: ${{ secrets.GEMINI_API_KEY1 }}
@@ -52,6 +68,7 @@ jobs:
       META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
       IG_API_HOST: ${{ secrets.IG_API_HOST }}
       GH_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT }}
+      GH_TOKEN: ${{ github.token }}
       PYTHONUNBUFFERED: "1"
 
     steps:
@@ -104,28 +121,54 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
+      - name: Restore previous three_act_plan.json (if requested)
+        if: ${{ inputs.reuse_plan_run_id != '' }}
+        env:
+          SLUG: ${{ inputs.slug }}
+          PLAN_RUN_ID: ${{ inputs.reuse_plan_run_id }}
+          PLAN_ARTIFACT: ${{ inputs.reuse_plan_artifact || format('series-{0}-reels', inputs.slug) }}
+        run: |
+          mkdir -p /tmp/prev_plan "projects/$SLUG"
+          gh run download "$PLAN_RUN_ID" -n "$PLAN_ARTIFACT" -D /tmp/prev_plan
+          PLAN_FILE=$(find /tmp/prev_plan -name "three_act_plan.json" | head -n 1)
+          if [ -z "$PLAN_FILE" ]; then
+            echo "three_act_plan.json not found in artifact $PLAN_ARTIFACT (run $PLAN_RUN_ID)" >&2
+            exit 1
+          fi
+          cp "$PLAN_FILE" "projects/$SLUG/three_act_plan.json"
+          echo "Restored projects/$SLUG/three_act_plan.json from run $PLAN_RUN_ID!"
+          rm -rf /tmp/prev_plan
+
       - name: Render 3-Act Series (live Gemini + edge-tts + 3D Kiko)
         env:
           SLUG: ${{ inputs.slug }}
           PARTS: ${{ inputs.parts }}
           FORCE_REGENERATE: ${{ inputs.force_regenerate }}
           PUBLISH_TARGET: ${{ inputs.publish_target }}
+          ONLY_PARTS: ${{ inputs.only_parts }}
         run: |
           FORCE_FLAG="--force"
           if [ "$FORCE_REGENERATE" != "true" ]; then
             FORCE_FLAG="--no-force"
           fi
-          python main.py run-series \
-            --slug "$SLUG" \
-            --parts "$PARTS" \
-            --mode chapter_commentary \
-            --publish-target "$PUBLISH_TARGET" \
-            $FORCE_FLAG
+          ARGS=(
+            run-series
+            --slug "$SLUG"
+            --parts "$PARTS"
+            --mode chapter_commentary
+            --publish-target "$PUBLISH_TARGET"
+            "$FORCE_FLAG"
+          )
+          if [ -n "$ONLY_PARTS" ]; then
+            ARGS+=(--only-parts "$ONLY_PARTS")
+          fi
+          python main.py "${ARGS[@]}"
 
       - name: Assert all rendered parts passed QA Gate
         env:
           SLUG: ${{ inputs.slug }}
           PARTS: ${{ inputs.parts }}
+          ONLY_PARTS: ${{ inputs.only_parts }}
         run: |
           python - <<'PY'
           import json, os
@@ -133,6 +176,12 @@ jobs:
 
           slug = os.environ["SLUG"]
           parts = int(os.environ["PARTS"])
+          only_raw = os.environ.get("ONLY_PARTS", "").strip()
+          selected = (
+              [int(x.strip()) for x in only_raw.split(",") if x.strip()]
+              if only_raw
+              else list(range(1, parts + 1))
+          )
           out_dir = Path("/tmp/recap_work") / slug / "output"
           qa_path = out_dir / "qa_summary.json"
           plan_path = out_dir / "three_act_plan.json"
@@ -144,12 +193,12 @@ jobs:
           print(json.dumps(summary, indent=2))
           print("=== QA_SUMMARY_JSON_END ===")
           assert summary.get("all_passed") is True, f"QA failed: {summary}"
-          assert len(summary.get("parts", [])) == parts, f"Expected {parts} parts in qa_summary.json"
+          assert len(summary.get("parts", [])) == len(selected), f"Expected {len(selected)} parts in qa_summary.json"
 
-          for k in range(1, parts + 1):
+          for k in selected:
               mp4 = out_dir / f"part{k}_final_short.mp4"
               assert mp4.exists() and mp4.stat().st_size > 500_000, f"Invalid or missing {mp4}"
-          print(f"ALL {parts} PARTS PASSED QA GATE FOR {slug}!")
+          print(f"ALL {len(selected)} SELECTED PART(S) {selected} PASSED QA GATE FOR {slug}!")
           PY
 
       - name: Upload 3-part Reels, 3-Act plan & QA summary artifacts
@@ -163,6 +212,7 @@ jobs:
             /tmp/recap_work/${{ inputs.slug }}/output/qa_summary.json
             /tmp/recap_work/${{ inputs.slug }}/output/part*_qa_report.json
             /tmp/recap_work/${{ inputs.slug }}/output/part*_script.json
+            /tmp/recap_work/${{ inputs.slug }}/output/part*_viral_package.json
             projects/${{ inputs.slug }}/part_*_timeline_map.json
           if-no-files-found: warn
           retention-days: 7

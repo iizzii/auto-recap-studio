@@ -12,6 +12,11 @@ on:
         required: true
         type: string
         default: series-sprite_fright-reels
+      only_part:
+        description: "Optional single 1-indexed part number to deliver (e.g. '2'); blank delivers all parts"
+        required: false
+        type: string
+        default: ""
 
 jobs:
   deliver-telegram:
@@ -23,6 +28,7 @@ jobs:
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      ONLY_PART: ${{ inputs.only_part }}
       PYTHONUNBUFFERED: "1"
 
     steps:
@@ -34,16 +40,19 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: /tmp/tg_delivery
 
-      - name: Send all rendered parts to Telegram in order
+      - name: Send rendered part(s) to Telegram in order
         run: |
           python3 - <<'PY'
           import json
           import os
+          import re
           import subprocess
           from pathlib import Path
 
           token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
           chat_id = os.environ["TELEGRAM_CHAT_ID"].strip()
+          only_part_raw = os.environ.get("ONLY_PART", "").strip()
+          only_part = int(only_part_raw) if only_part_raw else None
           assert token and chat_id, "TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID secrets must be set."
 
           root = Path("/tmp/tg_delivery")
@@ -53,21 +62,31 @@ jobs:
           qa_files = list(root.rglob("qa_summary.json"))
           qa_by_part = {}
           slug = "series"
+          total = len(mp4s)
           if qa_files:
               summary = json.loads(qa_files[0].read_text(encoding="utf-8"))
               slug = summary.get("slug", slug)
+              total = int(summary.get("total_parts") or total)
               print("=== QA SUMMARY ===")
               print(json.dumps(summary, indent=2))
               for p in summary.get("parts", []):
                   qa_by_part[int(p["part_number"])] = p
 
-          total = len(mp4s)
-          for idx, mp4 in enumerate(mp4s, start=1):
+          selected_items = []
+          for mp4 in mp4s:
+              m = re.search(r"part(\d+)_final_short\.mp4$", mp4.name)
+              p_num = int(m.group(1)) if m else 1
+              if only_part is not None and p_num != only_part:
+                  continue
+              selected_items.append((p_num, mp4))
+          assert selected_items, f"No matching part MP4 found for only_part={only_part}"
+
+          for p_num, mp4 in selected_items:
               size_mb = mp4.stat().st_size / (1024 * 1024)
               upload_file = mp4
               if size_mb > 49.0:
                   print(f"{mp4.name} is {size_mb:.1f} MB (>49 MB); transcoding Telegram copy...")
-                  upload_file = Path(f"/tmp/tg_part{idx}.mp4")
+                  upload_file = Path(f"/tmp/tg_part{p_num}.mp4")
                   subprocess.run(
                       [
                           "ffmpeg", "-y", "-i", str(mp4),
@@ -79,7 +98,7 @@ jobs:
                   )
                   size_mb = upload_file.stat().st_size / (1024 * 1024)
 
-              part_info = qa_by_part.get(idx, {})
+              part_info = qa_by_part.get(p_num, {})
               m = part_info.get("metrics", {})
               headline = m.get("top_headline", "")
               dur = m.get("video_duration_sec", 0.0)
@@ -89,14 +108,15 @@ jobs:
               lufs = m.get("integrated_lufs", -14.0)
 
               caption = (
-                  f"🎬 {slug.replace('_', ' ').title()} — Part {idx}/{total}\n"
+                  f"🎬 [TEST VERIFY] {slug.replace('_', ' ').title()} — Part {p_num}/{total}\n"
                   f"🔥 {headline}\n\n"
                   f"⏱ {dur:.1f}s | 🎙 {share:.1f}% Kiko | ❄️ {freezes} Freeze Roasts | "
                   f"😺 {emotions} Emotions | 🔊 {lufs:.1f} LUFS\n"
-                  f"📦 {size_mb:.1f} MB (1080×1920 30fps)"
+                  f"📦 {size_mb:.1f} MB (1080×1920 30fps)\n"
+                  f"✅ Fixes: no release clock time, reaction-after-scene timing, progress line behind Kiko"
               ).strip()
 
-              print(f"Sending Part {idx}/{total}: {upload_file.name} ({size_mb:.1f} MB) -> Telegram...")
+              print(f"Sending Part {p_num}/{total}: {upload_file.name} ({size_mb:.1f} MB) -> Telegram...")
               res = subprocess.run(
                   [
                       "curl", "-fsSL", "-X", "POST",
@@ -115,7 +135,7 @@ jobs:
               payload = json.loads(res.stdout)
               assert payload.get("ok") is True, f"Telegram sendVideo failed: {payload}"
               msg_id = payload.get("result", {}).get("message_id")
-              print(f"SENT Part {idx}/{total} cleanly! Telegram message_id={msg_id}")
+              print(f"SENT Part {p_num}/{total} cleanly! Telegram message_id={msg_id}")
 
-          print(f"ALL {total} PARTS DELIVERED TO TELEGRAM!")
+          print(f"DELIVERED {len(selected_items)} PART(S) TO TELEGRAM!")
           PY

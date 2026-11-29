@@ -246,6 +246,9 @@ def run(
                 part_copy = out_dir / f"part{eff_part}_final_short.mp4"
                 if part_copy.exists():
                     shutil.copy2(final_mp4, part_copy)
+                (out_dir / f"part{eff_part}_viral_package.json").write_text(
+                    viral_pkg.model_dump_json(indent=2) + "\n", encoding="utf-8"
+                )
                 run_rep.stages_completed.append("viral_packager")
             except Exception as exc:
                 log.warning("Viral in-video enhancement failed (%s); publishing QA-passed base render.", exc)
@@ -784,6 +787,9 @@ def run_series(
         None, "--video-source", help="Video URL or local path (auto-resolved from rights/catalog if omitted)."
     ),
     parts: int = typer.Option(3, "--parts", help="Number of chronological parts."),
+    only_parts: str = typer.Option(
+        "", "--only-parts", help="Optional comma-separated 1-indexed part numbers to render (e.g. '2' or '2,3')."
+    ),
     mode: str = typer.Option("chapter_commentary", "--mode", help="chapter_commentary | full_auto"),
     srt_source: Optional[str] = typer.Option(None, "--srt-source", help="Optional subtitle URL."),
     style: str = typer.Option("commentary", "--style", help="commentary | recap"),
@@ -791,14 +797,21 @@ def run_series(
     force: bool = typer.Option(True, "--force/--no-force", help="Force regenerate 3-Act plan & scripts."),
     config: Path = typer.Option(Path("config.yaml"), "--config", help="Config YAML path."),
 ) -> None:
-    """Render an N-part chronological 3-Act series sequentially and assert QA on every part."""
+    """Render an N-part chronological 3-Act series sequentially and assert QA on every selected part."""
     resolved_source = _resolve_series_video_source(slug, video_source)
     cfg = _load_config(config)
     work_dir = Path(str(cfg.get("runtime", {}).get("work_dir", "/tmp/recap_work"))) / slug
     out_dir = work_dir / "output"
     project_dir = Path("projects") / slug
 
-    for k in range(1, parts + 1):
+    if only_parts.strip():
+        selected_parts = sorted({int(x.strip()) for x in only_parts.split(",") if x.strip()})
+        if not selected_parts or any(p < 1 or p > parts for p in selected_parts):
+            raise typer.BadParameter(f"--only-parts={only_parts!r} must contain integers in [1, {parts}].")
+    else:
+        selected_parts = list(range(1, parts + 1))
+
+    for k in selected_parts:
         typer.echo(f"Rendering {slug} Part {k}/{parts} (mode={mode})...")
         run(
             config=config,
@@ -826,7 +839,7 @@ def run_series(
 
     parts_summary: list[dict[str, Any]] = []
     all_passed = True
-    for k in range(1, parts + 1):
+    for k in selected_parts:
         mp4_p = out_dir / f"part{k}_final_short.mp4"
         qa_p = out_dir / f"part{k}_qa_report.json"
         if not mp4_p.exists() or not qa_p.exists():
@@ -851,6 +864,7 @@ def run_series(
     qa_summary = {
         "slug": slug,
         "total_parts": parts,
+        "selected_parts": selected_parts,
         "all_passed": all_passed,
         "parts": parts_summary,
     }
@@ -863,7 +877,7 @@ def run_series(
     if not all_passed:
         log.error("Series QA failed for one or more parts of '%s'.", slug)
         sys.exit(7)
-    typer.echo(f"All {parts} parts of '{slug}' rendered and passed QA!")
+    typer.echo(f"All {len(selected_parts)} selected part(s) {selected_parts} of '{slug}' rendered and passed QA!")
 
 
 def run_chapter_commentary(
@@ -992,6 +1006,7 @@ def run_chapter_commentary(
             dialogue_timeline=str(timeline_map.get("dialogue_timeline_text", "")),
             busy_intervals=busy_intervals,
             open_gaps=list(timeline_map.get("open_gaps", [])),
+            scene_cuts=list(timeline_map.get("scene_cuts", [])),
             last_movie_word_end=last_movie_word_end,
             previous_cliffhanger=prev_cliff,
             next_cliffhanger_goal=next_cliff,
@@ -1084,7 +1099,7 @@ def run_chapter_commentary(
         crop_box=crop_box,
     )
 
-    # 7. Render 1080x810 Kiko 2.0 reactive host overlay (RGB + grayscale Alpha dual-pipe for unclipped 3D pop-out)
+    # 7. Render 1080x810 Kiko 2.0 reactive host overlay (progress bar rendered STRICTLY BEHIND Kiko!)
     host_mp4 = host_animator.render_host_booth_video(
         full_wav,
         timings,
@@ -1095,6 +1110,9 @@ def run_chapter_commentary(
         movie_path=chapter_expanded,
         booth_height=layout["booth_h"],
         freeze_events=freeze_events,
+        show_progress_bar=True,
+        progress_start_sec=0.0,
+        progress_total_sec=expanded_dur,
     )
     host_alpha_mp4 = host_animator.host_alpha_path_for(host_mp4)
 
@@ -1358,9 +1376,72 @@ def _publish_rendered_part_files(
     project_dir = Path("projects") / slug
     strict = bool(cfg.get("rights", {}).get("strict_rights_check", True))
     rights_rec = rights_guard.validate_rights(slug, project_dir, strict=strict)
-    meta, viral_pkg, genre, has_follow_cta = _build_rendered_part_metadata(
-        slug, part, total_parts, artifact_dir, rights_rec, cfg, mock_llm=mock_llm
+
+    saved_pkg_path = next(
+        (
+            c
+            for c in (
+                artifact_dir / f"part{part}_viral_package.json",
+                artifact_dir / "output" / f"part{part}_viral_package.json",
+            )
+            if c.is_file() and c.stat().st_size > 20
+        ),
+        None,
     )
+    if saved_pkg_path is None:
+        saved_pkg_path = next(
+            (p for p in sorted(artifact_dir.rglob(f"part{part}_viral_package.json")) if p.is_file()),
+            None,
+        )
+    already_viral_enhanced = False
+    if saved_pkg_path is not None:
+        try:
+            raw_pkg = json.loads(saved_pkg_path.read_text(encoding="utf-8"))
+            for field in (
+                "youtube_title",
+                "youtube_description",
+                "instagram_hook_line",
+                "instagram_caption",
+                "pinned_comment",
+                "outro_spoken_cta",
+            ):
+                if isinstance(raw_pkg.get(field), str):
+                    raw_pkg[field] = chapter_commentator.strip_release_clock_time(raw_pkg[field])
+            viral_pkg = viral_packager.ViralPackage(**raw_pkg)
+            work_title = str(getattr(rights_rec, "work_title", "") or slug.replace("_", " ").title())
+            attribution = str(getattr(rights_rec, "attribution_text", "") or "").strip()
+            meta = {
+                "title": viral_pkg.youtube_title,
+                "description": viral_pkg.youtube_description,
+                "youtube_tags": viral_pkg.youtube_tags,
+                "instagram_hook_line": viral_pkg.instagram_hook_line,
+                "instagram_caption": viral_pkg.instagram_caption,
+                "instagram_hashtags": viral_pkg.instagram_hashtags,
+                "hashtags": viral_pkg.instagram_hashtags,
+                "pinned_comment": viral_pkg.pinned_comment,
+                "mid_video_prompt": viral_pkg.mid_video_prompt,
+                "outro_spoken_cta": viral_pkg.outro_spoken_cta,
+                "source_title": work_title,
+                "license": str(getattr(rights_rec, "license", "cc_by")),
+                "attribution_block": attribution,
+                "contains_synthetic_media": True,
+            }
+            genre = "horror_comedy"
+            has_follow_cta = True
+            already_viral_enhanced = True
+            log.info(
+                "Reusing saved Viral Engine 3.0 package %s for %s Part %d; skipping duplicate overlay pass.",
+                saved_pkg_path.name,
+                slug,
+                part,
+            )
+        except Exception as exc:
+            log.warning("Could not load %s (%s); regenerating viral package.", saved_pkg_path, exc)
+
+    if not already_viral_enhanced:
+        meta, viral_pkg, genre, has_follow_cta = _build_rendered_part_metadata(
+            slug, part, total_parts, artifact_dir, rights_rec, cfg, mock_llm=mock_llm
+        )
     out_dir = Path(str(cfg.get("runtime", {}).get("work_dir", "/tmp/recap_work"))) / slug / f"publish_p{part}"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "viral_package.json").write_text(
@@ -1368,7 +1449,7 @@ def _publish_rendered_part_files(
     )
 
     publish_mp4 = mp4
-    if viral_enhance:
+    if viral_enhance and not already_viral_enhanced:
         enhanced_mp4 = out_dir / f"part{part}_viral_short.mp4"
         publish_mp4 = viral_packager.enhance_reel_for_virality(
             mp4,
@@ -1404,7 +1485,7 @@ def _publish_rendered_part_files(
         "instagram_hook_line": viral_pkg.instagram_hook_line,
         "outro_spoken_cta": viral_pkg.outro_spoken_cta,
         "mid_video_prompt": viral_pkg.mid_video_prompt,
-        "appended_spoken_outro": (viral_enhance and not has_follow_cta),
+        "appended_spoken_outro": (viral_enhance and not already_viral_enhanced and not has_follow_cta),
     }
 
     hist_slug = f"{slug}_p{part}" if total_parts > 1 else slug

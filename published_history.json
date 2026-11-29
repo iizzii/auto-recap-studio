@@ -58,7 +58,7 @@
       "source_id": "",
       "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Sprite_Fright_-_Blender_Open_Movie-full_movie.webm",
       "source_sha256": "",
-      "status": "published_partial",
+      "status": "published_all",
       "platforms": {
         "youtube": {
           "published": true,
@@ -67,14 +67,14 @@
           "privacy": "public"
         },
         "instagram": {
-          "published": false,
-          "url": null,
-          "published_at": null,
+          "published": true,
+          "url": "https://www.instagram.com/reel/DgUhS8uT-my/",
+          "published_at": "2026-11-29T09:35:52+00:00",
           "privacy": null
         }
       },
       "created_at": "2026-11-29T09:24:09+00:00",
-      "updated_at": "2026-11-29T09:24:09+00:00"
+      "updated_at": "2026-11-29T09:35:52+00:00"
     }
   ]
 }

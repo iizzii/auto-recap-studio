@@ -28,7 +28,7 @@
       "pd_verified_by_human": true,
       "artifact_run_id": 46192836393,
       "artifact_name": "series-sprite_fright-reels",
-      "status": "scheduled"
+      "status": "published"
     },
     {
       "day_number": 2,
@@ -107,6 +107,8 @@
       "viral_hook_angle": "Big Buck Bunny Part 1/2",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -132,6 +134,8 @@
       "viral_hook_angle": "Big Buck Bunny Part 2/2",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -157,6 +161,8 @@
       "viral_hook_angle": "Wing It! — Full Short Commentary",
       "exclude_head_sec": 8.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -182,6 +188,8 @@
       "viral_hook_angle": "Charge — Cyberpunk Heist Commentary",
       "exclude_head_sec": 8.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -207,6 +215,8 @@
       "viral_hook_angle": "Spring Part 1/2",
       "exclude_head_sec": 10.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -232,6 +242,8 @@
       "viral_hook_angle": "Spring Part 2/2",
       "exclude_head_sec": 10.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -257,6 +269,8 @@
       "viral_hook_angle": "Elephants Dream Part 1/2",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -282,6 +296,8 @@
       "viral_hook_angle": "Elephants Dream Part 2/2",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -307,6 +323,8 @@
       "viral_hook_angle": "Cosmos Laundromat Part 1/2",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -332,6 +350,8 @@
       "viral_hook_angle": "Cosmos Laundromat Part 2/2",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -357,6 +377,8 @@
       "viral_hook_angle": "Sintel Part 1/3",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -382,6 +404,8 @@
       "viral_hook_angle": "Sintel Part 2/3",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -407,6 +431,8 @@
       "viral_hook_angle": "Sintel Part 3/3",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -432,6 +458,8 @@
       "viral_hook_angle": "Watch Sita Sings the Blues (1/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -457,6 +485,8 @@
       "viral_hook_angle": "Watch Sita Sings the Blues (2/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -482,6 +512,8 @@
       "viral_hook_angle": "Watch Sita Sings the Blues (3/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -507,6 +539,8 @@
       "viral_hook_angle": "Watch Sita Sings the Blues (4/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -532,6 +566,8 @@
       "viral_hook_angle": "Watch Sita Sings the Blues (5/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -557,6 +593,8 @@
       "viral_hook_angle": "Watch Sita Sings the Blues (6/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -582,6 +620,8 @@
       "viral_hook_angle": "Watch Sita Sings the Blues (7/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -607,6 +647,8 @@
       "viral_hook_angle": "Watch Sita Sings the Blues (8/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -632,6 +674,8 @@
       "viral_hook_angle": "Watch Sita Sings the Blues (9/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -657,6 +701,8 @@
       "viral_hook_angle": "Watch Sita Sings the Blues (10/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -682,6 +728,8 @@
       "viral_hook_angle": "Watch Sita Sings the Blues (11/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -707,6 +755,8 @@
       "viral_hook_angle": "Watch Sita Sings the Blues (12/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -732,6 +782,8 @@
       "viral_hook_angle": "Watch Gulliver's Travels (1/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -757,6 +809,8 @@
       "viral_hook_angle": "Watch Gulliver's Travels (2/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -782,6 +836,8 @@
       "viral_hook_angle": "Watch Gulliver's Travels (3/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -807,6 +863,8 @@
       "viral_hook_angle": "Watch Gulliver's Travels (4/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -832,6 +890,8 @@
       "viral_hook_angle": "Watch Gulliver's Travels (5/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -857,6 +917,8 @@
       "viral_hook_angle": "Watch Gulliver's Travels (6/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -882,6 +944,8 @@
       "viral_hook_angle": "Watch Gulliver's Travels (7/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -907,6 +971,8 @@
       "viral_hook_angle": "Watch Gulliver's Travels (8/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -932,6 +998,8 @@
       "viral_hook_angle": "Watch Gulliver's Travels (9/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -957,6 +1025,8 @@
       "viral_hook_angle": "Watch Gulliver's Travels (10/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -982,6 +1052,8 @@
       "viral_hook_angle": "Watch Gulliver's Travels (11/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1007,6 +1079,8 @@
       "viral_hook_angle": "Watch Gulliver's Travels (12/12)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1032,6 +1106,8 @@
       "viral_hook_angle": "Watch Destination Earth (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1057,6 +1133,8 @@
       "viral_hook_angle": "Watch Destination Earth (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1082,6 +1160,8 @@
       "viral_hook_angle": "Watch Balloon Land (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1107,6 +1187,8 @@
       "viral_hook_angle": "Watch The Headless Horseman (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1132,6 +1214,8 @@
       "viral_hook_angle": "Watch Aladdin and the Wonderful Lamp (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1157,6 +1241,8 @@
       "viral_hook_angle": "Watch Sinbad the Sailor (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1182,6 +1268,8 @@
       "viral_hook_angle": "Watch Ali Baba (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1207,6 +1295,8 @@
       "viral_hook_angle": "Watch Somewhere in Dreamland (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1232,6 +1322,8 @@
       "viral_hook_angle": "Watch Ants in the Plants (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1257,6 +1349,8 @@
       "viral_hook_angle": "Watch The Fresh Vegetable Mystery (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1282,6 +1376,8 @@
       "viral_hook_angle": "Watch Greedy Humpty Dumpty (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1307,6 +1403,8 @@
       "viral_hook_angle": "Watch The Valiant Tailor (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1332,6 +1430,8 @@
       "viral_hook_angle": "Watch Jack Frost (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1357,6 +1457,8 @@
       "viral_hook_angle": "Watch Small Fry (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1382,6 +1484,8 @@
       "viral_hook_angle": "Watch The Kids in the Shoe (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1407,6 +1511,8 @@
       "viral_hook_angle": "Watch Educated Fish (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1432,6 +1538,8 @@
       "viral_hook_angle": "Watch The Bremen Town Musicians (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1457,6 +1565,8 @@
       "viral_hook_angle": "Watch Tom Thumb (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1482,6 +1592,8 @@
       "viral_hook_angle": "Watch The Queen of Hearts (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1507,6 +1619,8 @@
       "viral_hook_angle": "Watch Don Quixote (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1532,6 +1646,8 @@
       "viral_hook_angle": "Watch Dick Whittington's Cat (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1557,6 +1673,8 @@
       "viral_hook_angle": "Watch The Playful Polar Bears (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1582,6 +1700,8 @@
       "viral_hook_angle": "Watch Hunky and Spunky (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1607,6 +1727,8 @@
       "viral_hook_angle": "Watch Little Dutch Mill (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1632,6 +1754,8 @@
       "viral_hook_angle": "Watch The Three Bears (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1657,6 +1781,8 @@
       "viral_hook_angle": "Watch Humpty Dumpty (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1682,6 +1808,8 @@
       "viral_hook_angle": "Watch Dancing on the Moon (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1707,6 +1835,8 @@
       "viral_hook_angle": "Watch Simple Simon (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1732,6 +1862,8 @@
       "viral_hook_angle": "Watch (NEW) How I Met My Baby Polar Bear- - SEALOOK - EP.109 (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1757,6 +1889,8 @@
       "viral_hook_angle": "Watch (NEW) How I Met My Baby Polar Bear- - SEALOOK - EP.109 (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1782,6 +1916,8 @@
       "viral_hook_angle": "Watch Arsenty Tcukanov - Antonio Rosettco (2024) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1807,6 +1943,8 @@
       "viral_hook_angle": "Watch Caminandes 3 - Llamigos - Blender Animated Short (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1832,6 +1970,8 @@
       "viral_hook_angle": "Watch Joshua Why - Requiem (2023) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1857,6 +1997,8 @@
       "viral_hook_angle": "Watch Joy & Heron - Animated CGI Spot by Passion Pictures (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1882,6 +2024,8 @@
       "viral_hook_angle": "Watch Nikolay Prodanov - My Moon (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1907,6 +2051,8 @@
       "viral_hook_angle": "Watch Oggy and the Cockroaches - THE MOVIE Oggy-Wan Kenoggy  (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1932,6 +2078,8 @@
       "viral_hook_angle": "Watch Samuel Mergenthaler - Sound Asleep (2021) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1957,6 +2105,8 @@
       "viral_hook_angle": "Watch Taylor Reynolds - Aki (2017) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -1982,6 +2132,8 @@
       "viral_hook_angle": "Watch (OO) - Animation Short Film (2017) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2007,6 +2159,8 @@
       "viral_hook_angle": "Watch Afternoon Class - Animation Short Film (2014) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2032,6 +2186,8 @@
       "viral_hook_angle": "Watch Alicja Janik - Kino i film (2023) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2057,6 +2213,8 @@
       "viral_hook_angle": "Watch Award Winning Animated Short Film - Koji (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2082,6 +2240,8 @@
       "viral_hook_angle": "Watch Emma Rose Marshall - Notre Jeu - Cave Flower, The (2024) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2107,6 +2267,8 @@
       "viral_hook_angle": "Watch Eni Talić - ACAB (2019) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2132,6 +2294,8 @@
       "viral_hook_angle": "Watch SINGULARITY - Painterly Space Adventure (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2157,6 +2321,8 @@
       "viral_hook_angle": "Watch WING IT! - Blender Open Movie (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2182,6 +2348,8 @@
       "viral_hook_angle": "Watch Hoang Nguyen and Giang Hoang - Dream (2021) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2207,6 +2375,8 @@
       "viral_hook_angle": "Watch Victoria Kociman - Blight (2018) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2232,6 +2402,8 @@
       "viral_hook_angle": "Watch Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2257,6 +2429,8 @@
       "viral_hook_angle": "Watch Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2282,6 +2456,8 @@
       "viral_hook_angle": "Watch Charge - Blender Open Movie (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2307,6 +2483,8 @@
       "viral_hook_angle": "Watch Isabel Waller - Poached (2018) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2332,6 +2510,8 @@
       "viral_hook_angle": "Watch Jona Melvin Grobe - No Need to Rush Life (2022) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2357,6 +2537,8 @@
       "viral_hook_angle": "Watch Destiny Zukevich et al. - Jeremy (2024) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2382,6 +2564,8 @@
       "viral_hook_angle": "Watch Sprite Fright - Open Movie by Blender Studio (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2407,6 +2591,8 @@
       "viral_hook_angle": "Watch Sprite Fright - Open Movie by Blender Studio (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2432,6 +2618,8 @@
       "viral_hook_angle": "Watch Spring - Blender Open Movie (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2457,6 +2645,8 @@
       "viral_hook_angle": "Watch Accordion Joe (1930) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2482,6 +2672,8 @@
       "viral_hook_angle": "Watch Caminandes 3: Llamigos - Funny 3D Animated Short (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2507,6 +2699,8 @@
       "viral_hook_angle": "Watch Glass Half - Blender animated cartoon (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2532,6 +2726,8 @@
       "viral_hook_angle": "Watch Tears of Steel - Blender VFX Open Movie (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2557,6 +2753,8 @@
       "viral_hook_angle": "Watch Tears of Steel - Blender VFX Open Movie (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2582,6 +2780,8 @@
       "viral_hook_angle": "Watch The Bandmaster (1931) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2607,6 +2807,8 @@
       "viral_hook_angle": "Watch Cinderella Laugh-O-Gram (1922) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2632,6 +2834,8 @@
       "viral_hook_angle": "Watch Sintel - Third Open Movie by Blender Foundation (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2657,6 +2861,8 @@
       "viral_hook_angle": "Watch Sintel - Third Open Movie by Blender Foundation (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2682,6 +2888,8 @@
       "viral_hook_angle": "Watch Coffee Run - Blender Open Movie (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2707,6 +2915,8 @@
       "viral_hook_angle": "Watch Cosmos Laundromat - First Cycle. Official Blender Foundation release. (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2732,6 +2942,8 @@
       "viral_hook_angle": "Watch Cosmos Laundromat - First Cycle. Official Blender Foundation release. (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2757,6 +2969,8 @@
       "viral_hook_angle": "Watch Barnacle Bill (1930) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2782,6 +2996,8 @@
       "viral_hook_angle": "Watch Elephants Dream (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2807,6 +3023,8 @@
       "viral_hook_angle": "Watch Elephants Dream (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2832,6 +3050,8 @@
       "viral_hook_angle": "Watch DNA replication - 3D (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2857,6 +3077,8 @@
       "viral_hook_angle": "Watch [PMV] FREE - HUNTR/X (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2882,6 +3104,8 @@
       "viral_hook_angle": "Watch The Mechanical Monsters (1941) (short cartoon by the Fleischer Brothers) (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2907,6 +3131,8 @@
       "viral_hook_angle": "Watch The Mechanical Monsters (1941) (short cartoon by the Fleischer Brothers) (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2932,6 +3158,8 @@
       "viral_hook_angle": "Watch HERO – Blender Grease Pencil Showcase (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2957,6 +3185,8 @@
       "viral_hook_angle": "Watch La Révolution des Crabes - Court métrage d'animation - de Arthur de Pins (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -2982,6 +3212,8 @@
       "viral_hook_angle": "Watch Lecteur 3D d'analyse cinématique : présentation longue (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3007,6 +3239,8 @@
       "viral_hook_angle": "Watch Krazy Kat: Bugologist (1916) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3032,6 +3266,8 @@
       "viral_hook_angle": "Watch EP14 Colony - Finale FanMade (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3057,6 +3293,8 @@
       "viral_hook_angle": "Watch Grandma Z: Clay Pencil Animation, an Official Blender Lab Project — BCON26 (1/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3082,6 +3320,8 @@
       "viral_hook_angle": "Watch Grandma Z: Clay Pencil Animation, an Official Blender Lab Project — BCON26 (2/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3107,6 +3347,8 @@
       "viral_hook_angle": "Watch Grandma Z: Clay Pencil Animation, an Official Blender Lab Project — BCON26 (3/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3132,6 +3374,8 @@
       "viral_hook_angle": "Watch Big Buck Bunny 1080p 60fps (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3157,6 +3401,8 @@
       "viral_hook_angle": "Watch Big Buck Bunny 1080p 60fps (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3182,6 +3428,8 @@
       "viral_hook_angle": "Watch Out of the Inkwell - Koko The Clown - A trip to Mars (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3207,6 +3455,8 @@
       "viral_hook_angle": "Watch why i swtich from 3d vtuber to a PNG (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3232,6 +3482,8 @@
       "viral_hook_angle": "Watch A Filly's Redemption - Draft 2 (2015) (Deleted Scene) (Fanfic Reading) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3257,6 +3509,8 @@
       "viral_hook_angle": "Watch Cicaré SVH4 captive helicopter trainer (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3282,6 +3536,8 @@
       "viral_hook_angle": "Watch Fun programming 63: Time for our first 3D animation (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3307,6 +3563,8 @@
       "viral_hook_angle": "Watch Doggone Tired (1949) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3332,6 +3590,8 @@
       "viral_hook_angle": "Watch SynBio SciFi Fair - Opening (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3357,6 +3617,8 @@
       "viral_hook_angle": "Watch SynBio SciFi Fair - Opening (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3382,6 +3644,8 @@
       "viral_hook_angle": "Watch Twin Islands | Court-métrage Animation 3D | RUBIKA Animation 2017 (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3407,6 +3671,8 @@
       "viral_hook_angle": "Watch Reading My Old Mini-Fics - Vol 2 (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3432,6 +3698,8 @@
       "viral_hook_angle": "Watch Reading My Old Mini-Fics - Vol 2 (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3457,6 +3725,8 @@
       "viral_hook_angle": "Watch EP15 Colony - Finale FanMade (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3482,6 +3752,8 @@
       "viral_hook_angle": "Watch Digital Life Project 3D Scanning Animation Sharing of Living Animals - Jeremy Bot (1/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3507,6 +3779,8 @@
       "viral_hook_angle": "Watch Digital Life Project 3D Scanning Animation Sharing of Living Animals - Jeremy Bot (2/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3532,6 +3806,8 @@
       "viral_hook_angle": "Watch Digital Life Project 3D Scanning Animation Sharing of Living Animals - Jeremy Bot (3/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3557,6 +3833,8 @@
       "viral_hook_angle": "Watch Windows 3.1 Presents: Yesterday Tomorrow, The Cartoon.  (1/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3582,6 +3860,8 @@
       "viral_hook_angle": "Watch Windows 3.1 Presents: Yesterday Tomorrow, The Cartoon.  (2/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3607,6 +3887,8 @@
       "viral_hook_angle": "Watch Windows 3.1 Presents: Yesterday Tomorrow, The Cartoon.  (3/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3632,6 +3914,8 @@
       "viral_hook_angle": "Watch Observers Episode 10 - AI - Flatscreen Version (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3657,6 +3941,8 @@
       "viral_hook_angle": "Watch 10 Real-Life Technologies That Science Fiction Predicted (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3682,6 +3968,8 @@
       "viral_hook_angle": "Watch REJECTED by DON HERTZFELDT (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3707,6 +3995,8 @@
       "viral_hook_angle": "Watch Reading My Old Mini-Fics - Vol 1 (Ft. The Blue Flame) (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3732,6 +4022,8 @@
       "viral_hook_angle": "Watch Reading My Old Mini-Fics - Vol 1 (Ft. The Blue Flame) (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3757,6 +4049,8 @@
       "viral_hook_angle": "Watch December 29 paper run (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3782,6 +4076,8 @@
       "viral_hook_angle": "Watch New Technologies, Old Fears (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3807,6 +4103,8 @@
       "viral_hook_angle": "Watch New Technologies, Old Fears (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3832,6 +4130,8 @@
       "viral_hook_angle": "Watch Moonbird (1959) (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3857,6 +4157,8 @@
       "viral_hook_angle": "Watch Moonbird (1959) (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3882,6 +4184,8 @@
       "viral_hook_angle": "Watch Observers Episode 12 - Money - Flatscreen version (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3907,6 +4211,8 @@
       "viral_hook_angle": "Watch Everspace 2 - Zoomin' an' Zappin' Space Hecks (1/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3932,6 +4238,8 @@
       "viral_hook_angle": "Watch Everspace 2 - Zoomin' an' Zappin' Space Hecks (2/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3957,6 +4265,8 @@
       "viral_hook_angle": "Watch Everspace 2 - Zoomin' an' Zappin' Space Hecks (3/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -3982,6 +4292,8 @@
       "viral_hook_angle": "Watch Everspace 2 - I fly into everything on accident (and destroy myself) (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4007,6 +4319,8 @@
       "viral_hook_angle": "Watch Everspace 2 - I fly into everything on accident (and destroy myself) (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4032,6 +4346,8 @@
       "viral_hook_angle": "Watch Réparation de l’ADN par Excision Nucléotide (Animation 3D) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4057,6 +4373,8 @@
       "viral_hook_angle": "Watch Hugo Cabret: 3D-Animation Making-of von Pixomondo (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4082,6 +4400,8 @@
       "viral_hook_angle": "Watch Everspace 2 - High Risk Area (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4107,6 +4427,8 @@
       "viral_hook_angle": "Watch Big Buck Bunny (Blender Open Movie) (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4132,6 +4454,8 @@
       "viral_hook_angle": "Watch Big Buck Bunny (Blender Open Movie) (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4157,6 +4481,8 @@
       "viral_hook_angle": "Watch ► My Little Pony- S4 E4 - Daring Don't Musical Track Rescored (2014) (Reupload) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4182,6 +4508,8 @@
       "viral_hook_angle": "Watch How does sci-fi influence the real world? (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4207,6 +4535,8 @@
       "viral_hook_angle": "Watch Pourquoi le climat se réchauffe ? Tout comprendre en 6 minutes (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4232,6 +4562,8 @@
       "viral_hook_angle": "Watch Pony Hunter (2014) (Reupload) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4257,6 +4589,8 @@
       "viral_hook_angle": "Watch Big Buck Bunny 2160 60fps (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4282,6 +4616,8 @@
       "viral_hook_angle": "Watch Big Buck Bunny 2160 60fps (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4307,6 +4643,8 @@
       "viral_hook_angle": "Watch The Sand Castle (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4332,6 +4670,8 @@
       "viral_hook_angle": "Watch The Sand Castle (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4357,6 +4697,8 @@
       "viral_hook_angle": "Watch Distance between skew lines (intuition) ｜ 3D Geometry ｜ Grade 12 ｜ Math ｜ Khan Academy (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4382,6 +4724,8 @@
       "viral_hook_angle": "Watch jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasická sci-fi (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4407,6 +4751,8 @@
       "viral_hook_angle": "Watch jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasická sci-fi (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4432,6 +4778,8 @@
       "viral_hook_angle": "Watch jOpenSpace 2023 - Martin Talpa - Life 3.0 po 3 letech (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4457,6 +4805,8 @@
       "viral_hook_angle": "Watch jOpenSpace 2023 - Martin Talpa - Life 3.0 po 3 letech (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4482,6 +4832,8 @@
       "viral_hook_angle": "Watch Four predictions for the future of space ｜ The Royal Society (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4507,6 +4859,8 @@
       "viral_hook_angle": "Watch The Airship Destroyer (1909) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4532,6 +4886,8 @@
       "viral_hook_angle": "Watch J-pop 3D animation film 4 (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4557,6 +4913,8 @@
       "viral_hook_angle": "Watch 2 Wet Crew: 3D Dream (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4582,6 +4940,8 @@
       "viral_hook_angle": "Watch Let's Play - Downwell (Part 18) Farscape Talk (1/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4607,6 +4967,8 @@
       "viral_hook_angle": "Watch Let's Play - Downwell (Part 18) Farscape Talk (2/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4632,6 +4994,8 @@
       "viral_hook_angle": "Watch Let's Play - Downwell (Part 18) Farscape Talk (3/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4657,6 +5021,8 @@
       "viral_hook_angle": "Watch FLAT v1.1 (an experimental sci-fi ice skating FPS) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4682,6 +5048,8 @@
       "viral_hook_angle": "Watch KIC 8462852 (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4707,6 +5075,8 @@
       "viral_hook_angle": "Watch J-pop 3D animation video 3 (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4732,6 +5102,8 @@
       "viral_hook_angle": "Watch \"LUCKY YOU\"  1956 COCA COLA CO. SPONSORED CHILD & HOME SAFETY FILM 46124 (1/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4757,6 +5129,8 @@
       "viral_hook_angle": "Watch \"LUCKY YOU\"  1956 COCA COLA CO. SPONSORED CHILD & HOME SAFETY FILM 46124 (2/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4782,6 +5156,8 @@
       "viral_hook_angle": "Watch \"LUCKY YOU\"  1956 COCA COLA CO. SPONSORED CHILD & HOME SAFETY FILM 46124 (3/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4807,6 +5183,8 @@
       "viral_hook_angle": "Watch WWII CHUCK JONES CARTOON  \"POINT RATIONING OF FOODS\"  77354 (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4832,6 +5210,8 @@
       "viral_hook_angle": "Watch “HERITAGE” 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094 (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4857,6 +5237,8 @@
       "viral_hook_angle": "Watch \" HOLLYWOOD CANTEEN \"  \" PRIVATE SNAFU IN THE CHOWHOUND \" WWII SHORT FILM & CARTOON 45624 (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4882,6 +5264,8 @@
       "viral_hook_angle": "Watch \" HOLLYWOOD CANTEEN \"  \" PRIVATE SNAFU IN THE CHOWHOUND \" WWII SHORT FILM & CARTOON 45624 (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     },
     {
@@ -4907,6 +5291,8 @@
       "viral_hook_angle": "Watch 1945 PRIVATE SNAFU WWII CARTOON  \" A FEW QUICK FACTS ABOUT FEAR \"  95904a (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
       "status": "scheduled"
     }
   ]

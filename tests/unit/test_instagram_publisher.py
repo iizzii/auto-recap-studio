@@ -271,10 +271,14 @@ def test_publisher_routes_instagram_and_all_socials(tmp_path: Path) -> None:
         verified_on="2026-11-29",
     )
     manifest = ProjectManifest(
-        slug="sprite_fright",
+        project_slug="sprite_fright",
+        style="commentary",
+        part_number=1,
         title="THESE TEENS WOKE UP THE FOREST",
+        banner_text="THESE TEENS WOKE UP",
         description="Kiko reacts live!",
         hashtags=["#SpriteFright", "#MovieRecap"],
+        source_title="Sprite Fright",
         attribution_block="Source: Sprite Fright (CC BY).",
         beats=[
             Beat(

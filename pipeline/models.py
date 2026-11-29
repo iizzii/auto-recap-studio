@@ -267,6 +267,8 @@ class CalendarSlot(BaseModel):
     viral_hook_angle: str
     exclude_head_sec: Optional[float] = None
     pd_verified_by_human: bool = False
+    artifact_run_id: Optional[int] = None
+    artifact_name: Optional[str] = None
     status: Literal["scheduled", "rendered", "published", "skipped", "awaiting_pd_verification"] = "scheduled"
 
 

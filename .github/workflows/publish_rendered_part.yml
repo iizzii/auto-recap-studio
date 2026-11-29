@@ -1,0 +1,120 @@
+name: Publish Rendered Series Part
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "GitHub Actions run ID containing the rendered series artifact"
+        required: true
+        type: string
+        default: "46192836393"
+      artifact_name:
+        description: "Artifact name to download (e.g. series-sprite_fright-reels)"
+        required: true
+        type: string
+        default: "series-sprite_fright-reels"
+      slug:
+        description: "Project slug (e.g. sprite_fright)"
+        required: true
+        type: string
+        default: "sprite_fright"
+      part:
+        description: "1-indexed part number to publish"
+        required: true
+        type: string
+        default: "1"
+      total_parts:
+        description: "Total parts in the series"
+        required: true
+        type: string
+        default: "3"
+      publish_target:
+        description: "Delivery target"
+        required: true
+        type: choice
+        default: all_socials
+        options:
+          - all_socials
+          - youtube_and_instagram
+          - instagram
+          - youtube_public
+          - youtube_private
+          - telegram
+      wait_ist:
+        description: "Optional IST HH:MM publish gate (leave blank to publish immediately)"
+        required: false
+        type: string
+        default: ""
+
+jobs:
+  publish-part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write
+      actions: read
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      META_APP_ID: ${{ secrets.META_APP_ID }}
+      META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+      IG_API_HOST: ${{ secrets.IG_API_HOST }}
+      GH_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download rendered series artifact
+        env:
+          IN_RUN_ID: ${{ inputs.run_id }}
+          IN_ARTIFACT: ${{ inputs.artifact_name }}
+        run: |
+          mkdir -p /tmp/rendered_artifact
+          gh run download "$IN_RUN_ID" -n "$IN_ARTIFACT" -D /tmp/rendered_artifact
+          ls -la /tmp/rendered_artifact
+
+      - name: Publish Part to YouTube Shorts + Instagram Reels + Telegram
+        env:
+          IN_SLUG: ${{ inputs.slug }}
+          IN_PART: ${{ inputs.part }}
+          IN_TOTAL: ${{ inputs.total_parts }}
+          IN_TARGET: ${{ inputs.publish_target }}
+          IN_WAIT_IST: ${{ inputs.wait_ist }}
+        run: |
+          ARGS=(
+            publish-rendered-part
+            --slug "$IN_SLUG"
+            --part "$IN_PART"
+            --total-parts "$IN_TOTAL"
+            --artifact-dir /tmp/rendered_artifact
+            --publish-target "$IN_TARGET"
+            --mark-calendar
+          )
+          if [ -n "$IN_WAIT_IST" ]; then
+            ARGS+=(--wait-ist "$IN_WAIT_IST")
+          fi
+          python main.py "${ARGS[@]}"
+
+      - name: Commit updated calendar and published history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release_calendar_365.json published_history.json || true
+          git diff --cached --quiet || (git commit -m "chore(publish): mark ${{ inputs.slug }} part ${{ inputs.part }} published [skip ci]" && git pull --rebase origin main && git push)

@@ -269,11 +269,17 @@ def run(
         report.write_run_report(run_rep, project_dir, out_dir)
         report.write_github_summary(run_rep)
         h = history.load()
+        hist_slug = f"{slug}_p{split_part}" if (split_part > 0 and total_parts > 1) else slug
+        hist_title = (
+            f"{rights_rec.work_title} (Part {split_part}/{total_parts})"
+            if (split_part > 0 and total_parts > 1)
+            else rights_rec.work_title
+        )
         history.upsert_rendered(
-            h, slug=slug, work_title=rights_rec.work_title,
+            h, slug=hist_slug, work_title=hist_title,
             source_url=video_source, source_sha256=run_rep.source_sha256 or "",
         )
-        _record_publish_history(h, slug, pub_res)
+        _record_publish_history(h, hist_slug, pub_res)
         history.save(h)
         return
 
@@ -1111,12 +1117,229 @@ def build_calendar_cmd(
     typer.echo(f"Generated {cal.total_slots} calendar slots in release_calendar_365.json.")
 
 
+def _build_rendered_part_metadata(
+    slug: str,
+    part: int,
+    total_parts: int,
+    artifact_dir: Path,
+    rights_rec: Any,
+) -> dict[str, Any]:
+    """Assemble viral YouTube Shorts + Instagram Reels metadata from rendered part JSONs + rights.json."""
+    script_data: dict[str, Any] = {}
+    for cand in (
+        artifact_dir / f"part{part}_script.json",
+        artifact_dir / "output" / f"part{part}_script.json",
+        Path("projects") / slug / f"part{part}_script.json",
+    ):
+        if cand.exists():
+            try:
+                script_data = json.loads(cand.read_text(encoding="utf-8"))
+                break
+            except Exception:
+                pass
+
+    plan_part: dict[str, Any] = {}
+    for cand in (
+        artifact_dir / "three_act_plan.json",
+        artifact_dir / "output" / "three_act_plan.json",
+        Path("projects") / slug / "three_act_plan.json",
+    ):
+        if cand.exists():
+            try:
+                plan = json.loads(cand.read_text(encoding="utf-8"))
+                for p in plan.get("parts", []):
+                    if int(p.get("part_number", 0)) == part:
+                        plan_part = p
+                        break
+                if plan_part:
+                    break
+            except Exception:
+                pass
+
+    work_title = str(getattr(rights_rec, "work_title", "") or slug.replace("_", " ").title())
+    headline = str(
+        script_data.get("top_headline")
+        or plan_part.get("top_headline")
+        or script_data.get("chapter_title")
+        or f"{work_title} Explained"
+    ).strip()
+    cliff = str(
+        script_data.get("cliffhanger_summary")
+        or plan_part.get("cliffhanger_summary")
+        or ""
+    ).strip()
+
+    part_tag = f"Part {part}/{total_parts}" if total_parts > 1 else ""
+    if part_tag and part_tag.lower() not in headline.lower():
+        raw_title = f"{headline} | {work_title} ({part_tag}) #shorts"
+    else:
+        raw_title = f"{headline} | {work_title} #shorts"
+    title = raw_title[:98]
+
+    cta_line = (
+        f"Part {part + 1}/{total_parts} drops tomorrow at 7 PM IST! Follow & subscribe to @kikosreel so you don't miss it."
+        if total_parts > 1 and part < total_parts
+        else "New animated short film commentary every day at 7 PM IST! Follow & subscribe to @kikosreel."
+    )
+    slug_tag = "#" + "".join(ch for ch in work_title.title() if ch.isalnum())
+    hashtags = [slug_tag, "#MovieRecap", "#AnimatedShorts", "#Reels", "#KikosReel"]
+    attribution = str(getattr(rights_rec, "attribution_text", "") or "").strip()
+
+    desc_parts = [f"{headline} — {work_title} ({part_tag}) commentary with Kiko." if part_tag else f"{headline} — {work_title} commentary with Kiko."]
+    if cliff:
+        desc_parts.append(cliff)
+    desc_parts.append(cta_line)
+    if attribution:
+        desc_parts.append(attribution)
+    desc_parts.append("Narration generated with text-to-speech.")
+
+    return {
+        "title": title,
+        "description": "\n\n".join(desc_parts),
+        "hashtags": hashtags,
+        "source_title": work_title,
+        "license": str(getattr(rights_rec, "license", "cc_by")),
+        "attribution_block": attribution,
+        "contains_synthetic_media": True,
+    }
+
+
+def _find_part_mp4(artifact_dir: Path, part: int) -> Path | None:
+    """Locate ``part{part}_final_short.mp4`` (or ``final_short.mp4``) inside *artifact_dir*."""
+    candidates = [
+        artifact_dir / f"part{part}_final_short.mp4",
+        artifact_dir / "output" / f"part{part}_final_short.mp4",
+        artifact_dir / "final_short.mp4",
+    ]
+    for c in candidates:
+        if c.is_file() and c.stat().st_size > 100_000:
+            return c
+    for found in sorted(artifact_dir.rglob(f"part{part}_final_short.mp4")):
+        if found.is_file() and found.stat().st_size > 100_000:
+            return found
+    return None
+
+
+def _publish_rendered_part_files(
+    *,
+    slug: str,
+    part: int,
+    total_parts: int,
+    artifact_dir: Path,
+    publish_target: str,
+    cfg: dict[str, Any],
+    wait_ist: str = "",
+    mark_calendar: bool = True,
+) -> dict[str, Any]:
+    """Publish a pre-rendered series part MP4 to YouTube/Instagram/Telegram and update ledgers."""
+    from pipeline.models import ReleaseCalendar365
+
+    mp4 = _find_part_mp4(artifact_dir, part)
+    if mp4 is None:
+        raise FileNotFoundError(f"Could not locate part{part}_final_short.mp4 inside {artifact_dir}")
+
+    project_dir = Path("projects") / slug
+    rights_rec = rights_guard.validate_rights(project_dir, cfg)
+    meta = _build_rendered_part_metadata(slug, part, total_parts, artifact_dir, rights_rec)
+    out_dir = Path(str(cfg.get("runtime", {}).get("work_dir", "/tmp/recap_work"))) / slug / f"publish_p{part}"
+
+    pub_res = publisher.publish_existing_reel(
+        slug=slug,
+        publish_target=publish_target,
+        final_mp4=mp4,
+        meta=meta,
+        project_dir=project_dir,
+        out_dir=out_dir,
+        config=cfg,
+        wait_ist_time=wait_ist,
+    )
+
+    hist_slug = f"{slug}_p{part}" if total_parts > 1 else slug
+    hist_title = f"{rights_rec.work_title} (Part {part}/{total_parts})" if total_parts > 1 else rights_rec.work_title
+    h = history.load()
+    history.upsert_rendered(
+        h,
+        slug=hist_slug,
+        work_title=hist_title,
+        source_url=str(rights_rec.source_page_url or ""),
+    )
+    _record_publish_history(h, hist_slug, pub_res)
+    history.save(h)
+
+    if mark_calendar:
+        cal_path = Path("release_calendar_365.json")
+        if cal_path.exists():
+            cal = ReleaseCalendar365(**json.loads(cal_path.read_text(encoding="utf-8")))
+            changed = False
+            for slot in cal.slots:
+                if slot.base_slug == slug and slot.part_number == part:
+                    slot.status = "published"
+                    changed = True
+            if changed:
+                cal_path.write_text(cal.model_dump_json(indent=2) + "\n", encoding="utf-8")
+
+    return pub_res
+
+
+@app.command(name="publish-rendered-part")
+def publish_rendered_part_cmd(
+    slug: str = typer.Option(..., "--slug", help="Project slug (e.g. sprite_fright)."),
+    part: int = typer.Option(1, "--part", help="1-indexed part number to publish."),
+    total_parts: int = typer.Option(3, "--total-parts", help="Total parts in series."),
+    artifact_dir: Path = typer.Option(..., "--artifact-dir", help="Directory containing downloaded series artifact."),
+    publish_target: str = typer.Option("all_socials", "--publish-target", help="Delivery target."),
+    wait_ist: str = typer.Option("", "--wait-ist", help="Optional IST HH:MM publish gate (e.g. 19:00)."),
+    mark_calendar: bool = typer.Option(True, "--mark-calendar/--no-mark-calendar", help="Mark matching calendar slot published."),
+    config: Path = typer.Option(Path("config.yaml"), "--config", help="Config YAML path."),
+) -> None:
+    """Publish an already-rendered series part MP4 to YouTube Shorts, Instagram Reels, and Telegram."""
+    cfg = _load_config(config)
+    pub_res = _publish_rendered_part_files(
+        slug=slug,
+        part=part,
+        total_parts=total_parts,
+        artifact_dir=artifact_dir,
+        publish_target=publish_target,
+        cfg=cfg,
+        wait_ist=wait_ist,
+        mark_calendar=mark_calendar,
+    )
+    typer.echo(json.dumps(pub_res, indent=2))
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+    if summary_path:
+        yt_id = (pub_res.get("youtube") or {}).get("video_id", "")
+        yt_priv = (pub_res.get("youtube") or {}).get("privacy", "")
+        ig_perm = (pub_res.get("instagram") or {}).get("permalink", "")
+        lines = [
+            f"## Published `{slug}` Part {part}/{total_parts}",
+            "",
+            f"- **YouTube ({yt_priv or 'n/a'}):** {f'https://youtube.com/shorts/{yt_id}' if yt_id else 'n/a'}",
+            f"- **Instagram Reels:** {ig_perm or 'n/a'}",
+            f"- **Telegram:** {(pub_res.get('telegram') or {}).get('status', 'n/a')}",
+            "",
+        ]
+        with Path(summary_path).open("a", encoding="utf-8") as fh:
+            fh.write("\n".join(lines))
+
+    # Fail loudly if both requested social platforms failed when targeting all_socials
+    if publish_target in ("all_socials", "youtube_and_instagram"):
+        yt_ok = (pub_res.get("youtube") or {}).get("status") == "uploaded"
+        ig_ok = (pub_res.get("instagram") or {}).get("status") == "published"
+        if not (yt_ok and ig_ok):
+            log.error("Partial/failed dual publish: youtube_ok=%s instagram_ok=%s", yt_ok, ig_ok)
+            raise typer.Exit(code=1)
+
+
 @app.command(name="run-next-day")
 def run_next_day(
-    publish_target: str = typer.Option("artifact_only", "--publish-target", help="Delivery target."),
+    publish_target: str = typer.Option("all_socials", "--publish-target", help="Delivery target."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Select next slot without rendering."),
+    wait_ist: str = typer.Option("", "--wait-ist", help="Optional IST HH:MM publish gate (e.g. 19:00)."),
+    mode: str = typer.Option("chapter_commentary", "--mode", help="chapter_commentary | full_auto"),
 ) -> None:
-    """Pick the next scheduled day from release_calendar_365.json and render it."""
+    """Pick the next scheduled day from release_calendar_365.json, render (or load artifact), and publish."""
+    import subprocess
+
     from pipeline.models import ReleaseCalendar365, RightsRecord
 
     cal_path = Path("release_calendar_365.json")
@@ -1134,7 +1357,11 @@ def run_next_day(
             continue
         if is_gha and slot.runner_target != "github_actions":
             continue
-        rec = history.is_duplicate(h, slug=slot.base_slug, work_title=slot.work_title)
+        if slot.total_parts > 1:
+            part_slug = f"{slot.base_slug}_p{slot.part_number}"
+            rec = history.is_duplicate(h, slug=part_slug) or history.is_duplicate(h, slug=slot.slot_id)
+        else:
+            rec = history.is_duplicate(h, slug=slot.base_slug, work_title=slot.work_title)
         if rec is not None and history.is_published_anywhere(rec):
             slot.status = "published"
             continue
@@ -1174,24 +1401,80 @@ def run_next_day(
         )
         (proj_dir / "rights.json").write_text(rr.model_dump_json(indent=2) + "\n", encoding="utf-8")
 
-    run(
-        config=Path("config.yaml"),
-        slug=chosen.base_slug,
-        video_source=chosen.video_url,
-        srt_source=chosen.srt_url,
-        mode="full_auto",
-        style="commentary",
-        publish_target=publish_target,
-        mock_llm=False,
-        mock_tts=False,
-        mock_vision=False,
-        force=True,
-        split_part=0 if chosen.total_parts == 1 else chosen.part_number,
-        total_parts=chosen.total_parts,
-        max_duration=175,
-        allow_reproduce=True,
-    )
-    chosen.status = "rendered"
+    cfg = _load_config(Path("config.yaml"))
+
+    # Fast path: reuse pre-rendered QA-passed artifact if attached to this calendar slot
+    if chosen.artifact_run_id and chosen.artifact_name and shutil.which("gh"):
+        dl_dir = Path("/tmp/recap_work") / chosen.base_slug / f"artifact_{chosen.artifact_run_id}"
+        dl_dir.mkdir(parents=True, exist_ok=True)
+        dl = subprocess.run(
+            [
+                "gh",
+                "run",
+                "download",
+                str(chosen.artifact_run_id),
+                "-n",
+                str(chosen.artifact_name),
+                "-D",
+                str(dl_dir),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if dl.returncode == 0 and _find_part_mp4(dl_dir, chosen.part_number) is not None:
+            typer.echo(
+                f"Using pre-rendered artifact '{chosen.artifact_name}' (run {chosen.artifact_run_id}) "
+                f"for {chosen.work_title} Part {chosen.part_number}/{chosen.total_parts}."
+            )
+            pub_res = _publish_rendered_part_files(
+                slug=chosen.base_slug,
+                part=chosen.part_number,
+                total_parts=chosen.total_parts,
+                artifact_dir=dl_dir,
+                publish_target=publish_target,
+                cfg=cfg,
+                wait_ist=wait_ist,
+                mark_calendar=False,
+            )
+            typer.echo(json.dumps(pub_res, indent=2))
+            chosen.status = "published" if publish_target != "artifact_only" else "rendered"
+            cal_path.write_text(cal.model_dump_json(indent=2) + "\n", encoding="utf-8")
+            return
+        log.warning(
+            "Pre-rendered artifact %s (run %s) unavailable; falling back to live render.",
+            chosen.artifact_name,
+            chosen.artifact_run_id,
+        )
+
+    prev_wait_env = os.environ.get("PUBLISH_AT_IST")
+    try:
+        if wait_ist.strip():
+            os.environ["PUBLISH_AT_IST"] = wait_ist.strip()
+        run(
+            config=Path("config.yaml"),
+            slug=chosen.base_slug,
+            video_source=chosen.video_url,
+            srt_source=chosen.srt_url,
+            mode=mode,
+            style="commentary",
+            publish_target=publish_target,
+            mock_llm=False,
+            mock_tts=False,
+            mock_vision=False,
+            force=True,
+            split_part=0 if chosen.total_parts == 1 else chosen.part_number,
+            total_parts=chosen.total_parts,
+            max_duration=175,
+            allow_reproduce=True,
+        )
+    finally:
+        if prev_wait_env is None:
+            os.environ.pop("PUBLISH_AT_IST", None)
+        else:
+            os.environ["PUBLISH_AT_IST"] = prev_wait_env
+
+    chosen.status = "published" if publish_target != "artifact_only" else "rendered"
     cal_path.write_text(cal.model_dump_json(indent=2) + "\n", encoding="utf-8")
 
 

@@ -317,3 +317,90 @@ def test_publisher_routes_instagram_and_all_socials(tmp_path: Path) -> None:
         assert res_all["youtube"]["status"] == "uploaded"
         assert res_all["telegram"]["status"] == "sent"
         assert mock_tg.call_count == 1
+
+
+def test_wait_until_publish_time_ist_precision() -> None:
+    """IST 19:00 publish gate sleeps exact remaining seconds within window and skips outside window."""
+    import datetime as dt
+
+    slept: list[float] = []
+    # 13:15:00 UTC == 18:45:00 IST -> 14m45s (885s) before 18:59:45 IST (lead_sec=15)
+    t_before = dt.datetime(2026, 11, 29, 13, 15, 0, tzinfo=dt.timezone.utc)
+    waited = publisher.wait_until_publish_time_ist("19:00", lead_sec=15, now_utc=t_before, sleep_fn=slept.append)
+    assert waited == 885.0
+    assert slept == [885.0]
+
+    # 13:31:00 UTC == 19:01:00 IST -> already past 19:00 IST, publish immediately
+    slept.clear()
+    t_after = dt.datetime(2026, 11, 29, 13, 31, 0, tzinfo=dt.timezone.utc)
+    assert publisher.wait_until_publish_time_ist("19:00", lead_sec=15, now_utc=t_after, sleep_fn=slept.append) == 0.0
+    assert slept == []
+
+    # 08:30:00 UTC == 14:00:00 IST -> 5h away (>65m cap), skip wait on ad-hoc run
+    t_early = dt.datetime(2026, 11, 29, 8, 30, 0, tzinfo=dt.timezone.utc)
+    assert publisher.wait_until_publish_time_ist("19:00", lead_sec=15, now_utc=t_early, sleep_fn=slept.append) == 0.0
+    assert slept == []
+
+
+def test_auto_approve_daily_allows_public_and_enforces_cap(tmp_path: Path) -> None:
+    """auto_approve_daily allows public YouTube without approval.json while enforcing weekly cap."""
+    proj_dir = tmp_path / "projects" / "sprite_fright"
+    proj_dir.mkdir(parents=True)
+    cfg: dict[str, Any] = {"publishing": {"auto_approve_daily": True, "max_public_uploads_per_week": 14}}
+    allowed, reason = publisher.check_public_approval(
+        proj_dir, cfg, projects_root=tmp_path / "projects", queue_path=tmp_path / "queue.json"
+    )
+    assert allowed is True
+    assert reason == "auto_approved"
+
+
+def test_run_next_day_multipart_selects_part2_after_part1_published(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Publishing sprite_fright_p1 must NOT skip Day 2 sprite_fright_p2."""
+    from typer.testing import CliRunner
+
+    import main as main_mod
+    from pipeline.models import CalendarSlot, HistoryRecord, PlatformStatus, PublishedHistory, ReleaseCalendar365
+
+    monkeypatch.chdir(tmp_path)
+    cal = ReleaseCalendar365(
+        generated_at="2026-11-29T00:00:00Z",
+        total_slots=2,
+        slots=[
+            CalendarSlot(
+                day_number=1, slot_id="day_001_sprite_fright_p1", base_slug="sprite_fright",
+                work_title="Sprite Fright", part_number=1, total_parts=3, source_provider="wikimedia_commons",
+                license="cc_by", license_url="https://creativecommons.org/licenses/by/4.0/",
+                source_page_url="https://example.com/sf.webm", video_url="https://example.com/sf.webm",
+                attribution_text="CC-BY", duration_sec=629.0, editorial_score=95.0,
+                viral_hook_angle="Part 1", pd_verified_by_human=True, status="published",
+            ),
+            CalendarSlot(
+                day_number=2, slot_id="day_002_sprite_fright_p2", base_slug="sprite_fright",
+                work_title="Sprite Fright", part_number=2, total_parts=3, source_provider="wikimedia_commons",
+                license="cc_by", license_url="https://creativecommons.org/licenses/by/4.0/",
+                source_page_url="https://example.com/sf.webm", video_url="https://example.com/sf.webm",
+                attribution_text="CC-BY", duration_sec=629.0, editorial_score=95.0,
+                viral_hook_angle="Part 2", pd_verified_by_human=True, status="scheduled",
+            ),
+        ],
+    )
+    (tmp_path / "release_calendar_365.json").write_text(cal.model_dump_json(), encoding="utf-8")
+    hist = PublishedHistory(
+        records=[
+            HistoryRecord(
+                slug="sprite_fright_p1",
+                work_title="Sprite Fright (Part 1/3)",
+                normalized_title="sprite fright part 1 3",
+                platforms={"youtube": PlatformStatus(published=True, url="https://youtube.com/shorts/abc")},
+            )
+        ]
+    )
+    (tmp_path / "published_history.json").write_text(hist.model_dump_json(), encoding="utf-8")
+
+    runner = CliRunner()
+    res = runner.invoke(main_mod.app, ["run-next-day", "--dry-run"])
+    assert res.exit_code == 0
+    assert "Selected Day 2: Sprite Fright (Part 2/3)" in res.stdout
+

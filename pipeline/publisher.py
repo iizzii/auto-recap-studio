@@ -7,6 +7,7 @@ import json
 import logging
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,62 @@ from pipeline.models import ApprovalRecord, ProjectManifest, QueueFile, RightsRe
 log = logging.getLogger(__name__)
 
 _EXIT_CODE_ALL_PUBLISH_FAILED = 9
+_IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+
+
+def wait_until_publish_time_ist(
+    target_hhmm: str = "19:00",
+    *,
+    lead_sec: int = 15,
+    max_wait_sec: int = 3900,
+    now_utc: dt.datetime | None = None,
+    sleep_fn: Any = None,
+) -> float:
+    """Sleep until *target_hhmm* IST (minus *lead_sec* upload buffer) if within *max_wait_sec*.
+
+    Returns the number of seconds slept. Never sleeps if already at/past the target
+    window or if the target is more than *max_wait_sec* away (e.g. ad-hoc daytime trigger).
+    """
+    raw = target_hhmm.strip()
+    if not raw or ":" not in raw:
+        return 0.0
+    parts = raw.split(":", 1)
+    hour, minute = int(parts[0]), int(parts[1])
+    if not (0 <= hour <= 23 and 0 <= minute <= 59):
+        raise ValueError(f"Invalid IST time format: {target_hhmm!r} (expected HH:MM)")
+
+    cur_utc = now_utc or dt.datetime.now(dt.timezone.utc)
+    if cur_utc.tzinfo is None:
+        cur_utc = cur_utc.replace(tzinfo=dt.timezone.utc)
+    cur_ist = cur_utc.astimezone(_IST)
+    target_ist = cur_ist.replace(hour=hour, minute=minute, second=0, microsecond=0) - dt.timedelta(
+        seconds=max(0, lead_sec)
+    )
+    remaining = (target_ist.astimezone(dt.timezone.utc) - cur_utc).total_seconds()
+    if remaining <= 0:
+        log.info(
+            "Publish gate: current IST time %s is already at/past target %s IST; publishing immediately.",
+            cur_ist.strftime("%H:%M:%S"),
+            raw,
+        )
+        return 0.0
+    if remaining > max_wait_sec:
+        log.info(
+            "Publish gate: target %s IST is %.1f min away (> %.1f min cap); skipping wait.",
+            raw,
+            remaining / 60.0,
+            max_wait_sec / 60.0,
+        )
+        return 0.0
+
+    log.info(
+        "Publish gate: waiting %.1fs until %s IST (lead=%ds) before going live...",
+        remaining,
+        raw,
+        lead_sec,
+    )
+    (sleep_fn or time.sleep)(remaining)
+    return remaining
 
 
 def extract_thumbnail(source_path: Path, shots: list[Shot], out_jpg: Path) -> Path:
@@ -83,18 +140,22 @@ def check_public_approval(
     queue_path: Path = Path("queue.json"),
 ) -> tuple[bool, str]:
     """Return ``(allowed, reason)`` for public YouTube publishing."""
-    approval_path = project_dir / "approval.json"
-    if not approval_path.exists():
-        return False, "approval.json missing"
-    approval = ApprovalRecord(**json.loads(approval_path.read_text(encoding="utf-8")))
-    if not approval.approved:
-        return False, "approval.json has approved=false"
+    pub_cfg = config.get("publishing", {})
+    auto_approve = bool(pub_cfg.get("auto_approve_daily", False))
 
-    max_per_week = int(config.get("publishing", {}).get("max_public_uploads_per_week", 3))
+    if not auto_approve:
+        approval_path = project_dir / "approval.json"
+        if not approval_path.exists():
+            return False, "approval.json missing"
+        approval = ApprovalRecord(**json.loads(approval_path.read_text(encoding="utf-8")))
+        if not approval.approved:
+            return False, "approval.json has approved=false"
+
+    max_per_week = int(pub_cfg.get("max_public_uploads_per_week", 3))
     recent = count_weekly_public_uploads(projects_root, queue_path)
     if recent >= max_per_week:
         return False, f"weekly public upload cap reached ({recent}/{max_per_week})"
-    return True, "approved"
+    return True, "auto_approved" if auto_approve else "approved"
 
 
 def build_metadata(
@@ -335,22 +396,33 @@ def _publish_youtube(
     }
 
 
-def publish_outputs(
+def _extract_frame_jpg(video_path: Path, out_jpg: Path, at_sec: float = 1.5) -> Path:
+    """Extract a crisp JPEG thumbnail frame from an already-rendered MP4."""
+    cap = cv2.VideoCapture(str(video_path))
+    try:
+        cap.set(cv2.CAP_PROP_POS_MSEC, max(0.0, at_sec) * 1000.0)
+        ret, frame = cap.read()
+        if ret:
+            cv2.imwrite(str(out_jpg), frame, [cv2.IMWRITE_JPEG_QUALITY, 90])
+            return out_jpg
+    finally:
+        cap.release()
+    out_jpg.write_bytes(b"")
+    return out_jpg
+
+
+def _deliver_targets(
     slug: str,
     publish_target: str,
     final_mp4: Path,
-    source_path: Path,
-    manifest: ProjectManifest,
-    rights: RightsRecord,
-    shots: list[Shot],
+    thumb_jpg: Path,
+    meta: dict[str, Any],
     project_dir: Path,
-    out_dir: Path,
     config: dict[str, Any],
+    *,
+    wait_ist_time: str = "",
 ) -> dict[str, Any]:
-    """Generate thumbnail/metadata and deliver to requested targets."""
-    thumb_jpg = extract_thumbnail(source_path, shots, out_dir / "thumbnail.jpg")
-    meta = build_metadata(manifest, rights, out_dir)
-
+    """Deliver a rendered MP4 + metadata to requested targets with optional IST time gate."""
     if publish_target == "artifact_only":
         return {"artifact": {"status": "ready", "path": str(final_mp4)}}
 
@@ -364,6 +436,11 @@ def publish_outputs(
     else:
         targets = [publish_target]
 
+    # Precision daily publish gate (e.g. "19:00" IST -> holds right before going live)
+    eff_wait = wait_ist_time.strip() or os.environ.get("PUBLISH_AT_IST", "").strip()
+    if eff_wait and any(t in targets for t in ("youtube_public", "youtube_private", "instagram")):
+        wait_until_publish_time_ist(eff_wait)
+
     results: dict[str, Any] = {}
     errors: list[str] = []
     r2_url: str | None = None
@@ -376,13 +453,6 @@ def publish_outputs(
         except Exception as exc:
             errors.append(f"r2_link: {exc}")
             results["r2_link"] = {"status": "failed", "error": str(exc)}
-
-    if "telegram" in targets:
-        try:
-            results["telegram"] = _publish_telegram(final_mp4, thumb_jpg, meta, config, r2_url)
-        except Exception as exc:
-            errors.append(f"telegram: {exc}")
-            results["telegram"] = {"status": "failed", "error": str(exc)}
 
     if "youtube_private" in targets or "youtube_public" in targets:
         privacy = "private"
@@ -408,8 +478,82 @@ def publish_outputs(
             errors.append(f"instagram: {exc}")
             results["instagram"] = {"status": "failed", "error": str(exc)}
 
+    if "telegram" in targets:
+        live_lines: list[str] = []
+        yt_res = results.get("youtube", {})
+        if yt_res.get("status") == "uploaded" and yt_res.get("video_id"):
+            live_lines.append(
+                f"YouTube ({yt_res.get('privacy', 'public')}): https://youtube.com/shorts/{yt_res['video_id']}"
+            )
+        ig_res = results.get("instagram", {})
+        if ig_res.get("status") == "published":
+            ig_link = ig_res.get("permalink") or f"media_id={ig_res.get('media_id', '')}"
+            live_lines.append(f"Instagram Reels: {ig_link}")
+        tg_meta = dict(meta)
+        if live_lines:
+            tg_meta["description"] = "\n".join(live_lines) + "\n\n" + str(meta.get("description", ""))
+        try:
+            results["telegram"] = _publish_telegram(final_mp4, thumb_jpg, tg_meta, config, r2_url)
+        except Exception as exc:
+            errors.append(f"telegram: {exc}")
+            results["telegram"] = {"status": "failed", "error": str(exc)}
+
     if len(errors) == len(targets) and targets:
         log.error("All requested publish targets failed: %s", errors)
         sys.exit(_EXIT_CODE_ALL_PUBLISH_FAILED)
 
     return results
+
+
+def publish_outputs(
+    slug: str,
+    publish_target: str,
+    final_mp4: Path,
+    source_path: Path,
+    manifest: ProjectManifest,
+    rights: RightsRecord,
+    shots: list[Shot],
+    project_dir: Path,
+    out_dir: Path,
+    config: dict[str, Any],
+) -> dict[str, Any]:
+    """Generate thumbnail/metadata and deliver to requested targets."""
+    thumb_jpg = extract_thumbnail(source_path, shots, out_dir / "thumbnail.jpg")
+    meta = build_metadata(manifest, rights, out_dir)
+    return _deliver_targets(
+        slug=slug,
+        publish_target=publish_target,
+        final_mp4=final_mp4,
+        thumb_jpg=thumb_jpg,
+        meta=meta,
+        project_dir=project_dir,
+        config=config,
+    )
+
+
+def publish_existing_reel(
+    slug: str,
+    publish_target: str,
+    final_mp4: Path,
+    meta: dict[str, Any],
+    project_dir: Path,
+    out_dir: Path,
+    config: dict[str, Any],
+    *,
+    wait_ist_time: str = "",
+) -> dict[str, Any]:
+    """Publish an already-rendered 9:16 MP4 Reel/Short to YouTube, Instagram, and/or Telegram."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    thumb_jpg = _extract_frame_jpg(final_mp4, out_dir / "thumbnail.jpg", at_sec=1.5)
+    (out_dir / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    return _deliver_targets(
+        slug=slug,
+        publish_target=publish_target,
+        final_mp4=final_mp4,
+        thumb_jpg=thumb_jpg,
+        meta=meta,
+        project_dir=project_dir,
+        config=config,
+        wait_ist_time=wait_ist_time,
+    )
+

@@ -1,10 +1,15 @@
 name: Daily Publisher
 
 on:
+  schedule:
+    # Fires daily at 12:40 UTC (6:10 PM IST) — 50 min early to absorb GitHub Actions
+    # cron jitter + video rendering, then waits to EXACTLY 13:30 UTC (7:00 PM IST)
+    # before publishing publicly to YouTube Shorts + Instagram Reels (@kikosreel).
+    - cron: "40 12 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Dry run without rendering"
+        description: "Dry run without rendering or publishing"
         required: false
         type: boolean
         default: false
@@ -12,25 +17,28 @@ on:
         description: "Delivery target"
         required: true
         type: choice
-        default: artifact_only
+        default: all_socials
         options:
-          - artifact_only
-          - telegram
-          - youtube_private
-          - youtube_public
-          - instagram
-          - youtube_and_instagram
           - all_socials
-  # Uncomment to enable daily 12:00 PM IST (06:30 UTC) automated publishing:
-  # schedule:
-  #   - cron: "30 6 * * *"
+          - youtube_and_instagram
+          - instagram
+          - youtube_public
+          - youtube_private
+          - telegram
+          - artifact_only
+      wait_for_7pm_ist:
+        description: "Hold publish until exactly 7:00 PM IST (always true on scheduled runs)"
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   daily-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 90
     permissions:
       contents: write
+      actions: read
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY1: ${{ secrets.GEMINI_API_KEY1 }}
@@ -45,6 +53,7 @@ jobs:
       META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
       IG_API_HOST: ${{ secrets.IG_API_HOST }}
       GH_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT }}
+      GH_TOKEN: ${{ github.token }}
       PYTHONUNBUFFERED: "1"
     steps:
       - name: Checkout repository
@@ -86,16 +95,21 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Next Day Slot
+      - name: Run Next Day Slot (Exact 7:00 PM IST Publish)
         env:
           DRY_RUN: ${{ inputs.dry_run }}
-          PUBLISH_TARGET: ${{ inputs.publish_target }}
+          PUBLISH_TARGET: ${{ inputs.publish_target || 'all_socials' }}
+          WAIT_7PM: ${{ inputs.wait_for_7pm_ist }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          DRY_FLAG=""
+          ARGS=(run-next-day --publish-target "$PUBLISH_TARGET" --mode chapter_commentary)
           if [ "$DRY_RUN" = "true" ]; then
-            DRY_FLAG="--dry-run"
+            ARGS+=(--dry-run)
           fi
-          python main.py run-next-day --publish-target "$PUBLISH_TARGET" $DRY_FLAG
+          if [ "$EVENT_NAME" = "schedule" ] || [ "$WAIT_7PM" = "true" ]; then
+            ARGS+=(--wait-ist "19:00")
+          fi
+          python main.py "${ARGS[@]}"
 
       - name: Upload daily video artifact
         uses: actions/upload-artifact@v4

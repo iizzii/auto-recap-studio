@@ -1030,7 +1030,7 @@ def test_progress_bar_renders_strictly_behind_kiko_head_pixels(tmp_path: Path) -
             "booth_width": 1080,
             "booth_height": 700,
             "popout_headroom_px": 110,
-            "sprite_size": 415,
+            "sprite_size": 480,
             "character_x_ratio": 0.36,
             "screen_glow_strength": 0.0,
             "sprites_dir": str(sprites_dir),
@@ -1040,7 +1040,7 @@ def test_progress_bar_renders_strictly_behind_kiko_head_pixels(tmp_path: Path) -
     with patch("subprocess.Popen", side_effect=[rgb_proc, alpha_proc]):
         host_animator.render_host_booth_video(
             wav_path,
-            [{"start_sec": 0.0, "end_sec": 0.2, "emotion": "neutral", "pause_emotion": "neutral"}],
+            [{"start_sec": 0.0, "end_sec": 0.2, "emotion": "shocked", "pause_emotion": "shocked"}],
             "horror_comedy",
             0.2,
             tmp_path / "host.mp4",

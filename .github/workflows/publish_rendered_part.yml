@@ -45,6 +45,11 @@ on:
         required: false
         type: string
         default: ""
+      retire_youtube_id:
+        description: "Optional previous YouTube video ID to delete/private before republishing"
+        required: false
+        type: string
+        default: ""
 
 jobs:
   publish-part:
@@ -54,6 +59,8 @@ jobs:
       contents: write
       actions: read
     env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY1: ${{ secrets.GEMINI_API_KEY1 }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -78,8 +85,29 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      - name: Ensure FFmpeg is available for Instagram Reels compliance
-        run: command -v ffmpeg >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Install FFmpeg and ASS font dependencies
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core libass9 fontconfig
+
+      - name: Cache Montserrat font
+        uses: actions/cache@v4
+        with:
+          path: assets/fonts
+          key: recap-fonts-v1
+
+      - name: Install Montserrat ExtraBold font
+        run: |
+          mkdir -p assets/fonts ~/.local/share/fonts
+          if [ ! -s assets/fonts/Montserrat-ExtraBold.ttf ] || [ "$(wc -c < assets/fonts/Montserrat-ExtraBold.ttf)" -lt 20000 ]; then
+            curl -fsSL -o assets/fonts/Montserrat-ExtraBold.ttf \
+              "https://cdn.jsdelivr.net/fontsource/fonts/montserrat@latest/latin-800-normal.ttf" \
+              || curl -fsSL -o assets/fonts/Montserrat-ExtraBold.ttf \
+                "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-ExtraBold.ttf" \
+              || echo "Montserrat download failed; falling back to DejaVu Sans Bold"
+          fi
+          if [ -s assets/fonts/Montserrat-ExtraBold.ttf ]; then
+            cp assets/fonts/Montserrat-ExtraBold.ttf ~/.local/share/fonts/Montserrat-ExtraBold.ttf
+            fc-cache -fv
+          fi
 
       - name: Install Python dependencies
         run: pip install -r requirements.txt
@@ -93,13 +121,14 @@ jobs:
           gh run download "$IN_RUN_ID" -n "$IN_ARTIFACT" -D /tmp/rendered_artifact
           ls -la /tmp/rendered_artifact
 
-      - name: Publish Part to YouTube Shorts + Instagram Reels + Telegram
+      - name: Upgrade with Viral Engine 3.0 & Publish to YouTube Shorts + Instagram Reels + Telegram
         env:
           IN_SLUG: ${{ inputs.slug }}
           IN_PART: ${{ inputs.part }}
           IN_TOTAL: ${{ inputs.total_parts }}
           IN_TARGET: ${{ inputs.publish_target }}
           IN_WAIT_IST: ${{ inputs.wait_ist }}
+          IN_RETIRE_YT: ${{ inputs.retire_youtube_id }}
         run: |
           ARGS=(
             publish-rendered-part
@@ -113,7 +142,23 @@ jobs:
           if [ -n "$IN_WAIT_IST" ]; then
             ARGS+=(--wait-ist "$IN_WAIT_IST")
           fi
+          if [ -n "$IN_RETIRE_YT" ]; then
+            ARGS+=(--retire-youtube-id "$IN_RETIRE_YT")
+          fi
           python main.py "${ARGS[@]}"
+
+      - name: Upload Viral Engine 3.0 enhanced artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: viral-enhanced-${{ inputs.slug }}-p${{ inputs.part }}
+          path: |
+            /tmp/recap_work/*/publish_p*/part*_viral_short.mp4
+            /tmp/recap_work/*/publish_p*/viral_package.json
+            /tmp/recap_work/*/publish_p*/metadata.json
+            /tmp/recap_work/*/publish_p*/thumbnail.jpg
+          if-no-files-found: ignore
+          retention-days: 5
 
       - name: Commit updated calendar and published history
         run: |

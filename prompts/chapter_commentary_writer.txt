@@ -36,14 +36,14 @@ STRICT REEL-READY COMMENTARY RULES:
      `"freeze_frame": true, "freeze_duration_sec": 2.4` (between 1.6 and 3.0 seconds).
    - At that exact 0.1s timestamp, the movie freezes with a punchy zoom + loud vinyl-scratch pop while Kiko zooms in and drops a razor-sharp 7–13 word roast!
    - Space freeze-frame roasts at least 8 seconds apart.
-5. EXACT ENDING CLIFFHANGER CTA (CRITICAL FOR PART 1 & PART 2!):
-   - If `PART_NUMBER < TOTAL_PARTS`: your FINAL cue MUST be placed at **`start_sec = CHAPTER_DURATION_SEC - 0.12`** (strictly AFTER the final spoken movie line finishes!) with **`"freeze_frame": true, "freeze_duration_sec": 2.8`**!
-   - Let the movie's final cliffhanger dialogue/reveal (like "SPRITE TIME!") play out 100% completely FIRST, then freeze the final frame while Kiko drops a punchy 7–12 word Part 2 / Part 3 cliffhanger tease!
-   - If `PART_NUMBER == TOTAL_PARTS`: close right at the final twist payoff with a killer 7–13 word reaction + quick comment-bait question!
-6. EVEN PACING & ZERO DEAD ZONES (MAX 12.0s SILENT GAP, 42%–54% ACTIVE PRESENCE):
+5. EXACT ENDING CLIFFHANGER + EXPLICIT "FOLLOW FOR PART N" SPOKEN CTA (MANDATORY!):
+   - If `PART_NUMBER < TOTAL_PARTS`: your FINAL cue MUST be placed at **`start_sec = CHAPTER_DURATION_SEC - 0.12`** (strictly AFTER the final spoken movie line finishes!) with **`"freeze_frame": true, "freeze_duration_sec": 3.0, "emotion": "hyped"`**!
+   - Let the movie's final cliffhanger dialogue/reveal (like "SPRITE TIME!") play out 100% completely FIRST, then freeze the final frame while Kiko drops an urgent 9–15 word cliffhanger tease that **EXPLICITLY says `"hit follow for Part 2"` (or `"Part 3"`) and teases tomorrow at 7 PM**! (Example: `"Nah, the forest just woke up—hit follow for Part 2, dropping tomorrow at 7!"`)
+   - If `PART_NUMBER == TOTAL_PARTS`: close right at the final twist payoff with a killer 9–15 word reaction asking viewers to **rate the twist 1–10 in the comments AND hit follow for tomorrow's film!**
+6. EVEN PACING, EXPLOSIVE 0.0s HOOK & ZERO DEAD ZONES (MAX 12.0s SILENT GAP, 42%–54% ACTIVE PRESENCE):
    - Write **14 to 18 crisp, punchy cues** (**7–13 words each**) distributed evenly across the entire chapter so there is **NEVER a silent gap longer than 12.0 seconds** anywhere in the video!
    - Inside ANY 12-second stretch of intense action or dialogue, insert at least one quick 7–11 word reaction in an `OPEN_GAP` or a crisp `freeze_frame: true` roast right after a key line—never leave Kiko sitting silently for 15+ seconds!
-   - Cue 1 MUST start at `start_sec: 0.0` (if `0.0s` has `BUSY_DIALOGUE`, set Cue 1 `"freeze_frame": true` so Kiko's instant 00:00 hook plays cleanly on a crisp opening freeze before the character speaks!).
+   - Cue 1 MUST start at `start_sec: 0.0` with an **explosive scroll-stopping curiosity hook** that makes viewers stay till the ending (if `0.0s` has `BUSY_DIALOGUE`, set Cue 1 `"freeze_frame": true` so Kiko's instant 00:00 hook plays cleanly on a crisp opening freeze before the character speaks!).
    - If `PART_NUMBER >= 2`, bridge smoothly from `PREVIOUS_CLIFFHANGER` in Cue 1—never re-introduce known characters as strangers.
 7. DYNAMIC EMPHASIS WORD & 10-EMOTION ACTING RANGE (MANDATORY >= 6 DISTINCT EMOTIONS!):
    - Set `emphasis_word` to ONE high-impact word actually present in `cue.text` (pops in gold `#FFD84D` on screen).

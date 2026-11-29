@@ -41,6 +41,7 @@ from pipeline import (
     transcriber,
     tts_engine,
     video_composer,
+    viral_packager,
 )
 from pipeline.budget import TimeBudget
 from pipeline.models import ApprovalRecord, Beat, ProjectManifest, QueueFile, RunReport
@@ -207,12 +208,54 @@ def run(
         run_rep.freeze_sfx_timestamps = [float(x) for x in qa_metrics.get("freeze_sfx_timestamps", [])]
         run_rep.stages_completed.extend(["chapter_commentary", "qa_gate"])
 
+        eff_part = split_part if split_part > 0 else 1
+        eff_total = total_parts if split_part > 0 else 1
+        cues_text = "\n".join(f"- {c.text}" for c in (ch_script.cues or []))
+        has_follow_cta = _has_explicit_follow_cta(ch_script.cues or [], eff_part, eff_total)
+        viral_pkg = viral_packager.generate_viral_package(
+            work_title=rights_rec.work_title,
+            part=eff_part,
+            total_parts=eff_total,
+            headline=ch_script.top_headline or ch_script.chapter_title or rights_rec.work_title,
+            cliffhanger=ch_script.cliffhanger_summary or "",
+            cues_text=cues_text,
+            attribution_text=rights_rec.attribution_text or "",
+            genre=ch_script.genre or "comedy",
+            config=cfg,
+            mock_llm=mock_llm,
+        )
+        (out_dir / "viral_package.json").write_text(
+            viral_pkg.model_dump_json(indent=2) + "\n", encoding="utf-8"
+        )
+        if final_mp4.is_file() and final_mp4.stat().st_size > 100_000:
+            try:
+                enhanced_mp4 = out_dir / "final_short_viral.mp4"
+                viral_packager.enhance_reel_for_virality(
+                    final_mp4,
+                    enhanced_mp4,
+                    work_dir / f"viral_p{eff_part}",
+                    part=eff_part,
+                    total_parts=eff_total,
+                    genre=ch_script.genre or "comedy",
+                    viral_pkg=viral_pkg,
+                    config=cfg,
+                    append_spoken_outro=(not has_follow_cta),
+                    mock_tts=mock_tts,
+                )
+                enhanced_mp4.replace(final_mp4)
+                part_copy = out_dir / f"part{eff_part}_final_short.mp4"
+                if part_copy.exists():
+                    shutil.copy2(final_mp4, part_copy)
+                run_rep.stages_completed.append("viral_packager")
+            except Exception as exc:
+                log.warning("Viral in-video enhancement failed (%s); publishing QA-passed base render.", exc)
+
         raw_headline_words = (ch_script.top_headline or "WATCH KIKO REACT NOW").split()
         if len(raw_headline_words) < 3:
             banner_safe = "WATCH KIKO REACT NOW"
         else:
             banner_safe = " ".join(raw_headline_words[:6])
-        title_safe = (ch_script.chapter_title or f"{rights_rec.work_title} #shorts")[:75]
+        title_safe = viral_pkg.youtube_title[:98]
 
         manifest_stub = ProjectManifest(
             project_slug=slug,
@@ -220,11 +263,8 @@ def run(
             part_number=split_part,
             title=title_safe,
             banner_text=banner_safe,
-            description=(
-                f"{ch_script.top_headline} — {rights_rec.work_title} commentary with Kiko. "
-                f"{ch_script.cliffhanger_summary}".strip()
-            ),
-            hashtags=["#shorts", "#reels", "#animation", "#movierecap"],
+            description=viral_pkg.youtube_description,
+            hashtags=viral_pkg.instagram_hashtags,
             source_title=rights_rec.work_title,
             attribution_block=rights_rec.attribution_text or "",
             beats=[
@@ -260,6 +300,17 @@ def run(
             project_dir=project_dir,
             out_dir=out_dir,
             config=cfg,
+            extra_meta={
+                "title": viral_pkg.youtube_title,
+                "description": viral_pkg.youtube_description,
+                "youtube_tags": viral_pkg.youtube_tags,
+                "instagram_caption": viral_pkg.instagram_caption,
+                "instagram_hashtags": viral_pkg.instagram_hashtags,
+                "hashtags": viral_pkg.instagram_hashtags,
+                "pinned_comment": viral_pkg.pinned_comment,
+                "mid_video_prompt": viral_pkg.mid_video_prompt,
+                "outro_spoken_cta": viral_pkg.outro_spoken_cta,
+            },
         )
         run_rep.publish_results = pub_res
         run_rep.output_files = [str(p) for p in sorted(out_dir.iterdir())]
@@ -1117,14 +1168,70 @@ def build_calendar_cmd(
     typer.echo(f"Generated {cal.total_slots} calendar slots in release_calendar_365.json.")
 
 
+_IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+
+
+def _has_explicit_follow_cta(cues: list[Any], part: int, total_parts: int) -> bool:
+    """Return True if the final cues already contain an explicit spoken Follow/Subscribe CTA."""
+    if not cues:
+        return False
+    tail_texts: list[str] = []
+    for c in cues[-2:]:
+        txt = c.get("text", "") if isinstance(c, dict) else getattr(c, "text", "")
+        tail_texts.append(str(txt or "").lower())
+    joined = " ".join(tail_texts)
+    if total_parts > 1 and part < total_parts:
+        has_follow = "follow" in joined or "subscribe" in joined
+        has_next = (
+            f"part {part + 1}" in joined
+            or "next part" in joined
+            or "tomorrow" in joined
+            or "kikosreel" in joined
+        )
+        return has_follow and has_next
+    return ("follow" in joined or "subscribe" in joined) and (
+        "comment" in joined or "rate" in joined or "tomorrow" in joined
+    )
+
+
+def _published_today_ist(h: Any, *, now_utc: dt.datetime | None = None) -> list[str]:
+    """Return list of slugs already published to YouTube or Instagram on today's IST calendar date."""
+    cur_utc = now_utc or dt.datetime.now(dt.timezone.utc)
+    if cur_utc.tzinfo is None:
+        cur_utc = cur_utc.replace(tzinfo=dt.timezone.utc)
+    today_ist = cur_utc.astimezone(_IST).date()
+    hits: list[str] = []
+    for rec in getattr(h, "records", []):
+        for p_status in (getattr(rec, "platforms", {}) or {}).values():
+            if not getattr(p_status, "published", False):
+                continue
+            ts_raw = getattr(p_status, "published_at", None)
+            if not ts_raw:
+                continue
+            try:
+                ts = dt.datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+                if ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=dt.timezone.utc)
+                if ts.astimezone(_IST).date() == today_ist:
+                    if rec.slug not in hits:
+                        hits.append(rec.slug)
+                    break
+            except ValueError:
+                continue
+    return hits
+
+
 def _build_rendered_part_metadata(
     slug: str,
     part: int,
     total_parts: int,
     artifact_dir: Path,
     rights_rec: Any,
-) -> dict[str, Any]:
-    """Assemble viral YouTube Shorts + Instagram Reels metadata from rendered part JSONs + rights.json."""
+    cfg: dict[str, Any] | None = None,
+    *,
+    mock_llm: bool = False,
+) -> tuple[dict[str, Any], viral_packager.ViralPackage, str, bool]:
+    """Assemble AI-powered Viral Engine 3.0 metadata from rendered part JSONs + rights.json."""
     script_data: dict[str, Any] = {}
     for cand in (
         artifact_dir / f"part{part}_script.json",
@@ -1135,10 +1242,11 @@ def _build_rendered_part_metadata(
             try:
                 script_data = json.loads(cand.read_text(encoding="utf-8"))
                 break
-            except Exception:
-                pass
+            except Exception as exc:
+                log.debug("Skipping unreadable script JSON %s: %s", cand, exc)
 
     plan_part: dict[str, Any] = {}
+    plan_genre = ""
     for cand in (
         artifact_dir / "three_act_plan.json",
         artifact_dir / "output" / "three_act_plan.json",
@@ -1147,16 +1255,18 @@ def _build_rendered_part_metadata(
         if cand.exists():
             try:
                 plan = json.loads(cand.read_text(encoding="utf-8"))
+                plan_genre = str(plan.get("genre") or "").strip()
                 for p in plan.get("parts", []):
                     if int(p.get("part_number", 0)) == part:
                         plan_part = p
                         break
                 if plan_part:
                     break
-            except Exception:
-                pass
+            except Exception as exc:
+                log.debug("Skipping unreadable three_act_plan %s: %s", cand, exc)
 
     work_title = str(getattr(rights_rec, "work_title", "") or slug.replace("_", " ").title())
+    genre = str(script_data.get("genre") or plan_genre or "horror_comedy").strip()
     headline = str(
         script_data.get("top_headline")
         or plan_part.get("top_headline")
@@ -1168,40 +1278,43 @@ def _build_rendered_part_metadata(
         or plan_part.get("cliffhanger_summary")
         or ""
     ).strip()
-
-    part_tag = f"Part {part}/{total_parts}" if total_parts > 1 else ""
-    if part_tag and part_tag.lower() not in headline.lower():
-        raw_title = f"{headline} | {work_title} ({part_tag}) #shorts"
-    else:
-        raw_title = f"{headline} | {work_title} #shorts"
-    title = raw_title[:98]
-
-    cta_line = (
-        f"Part {part + 1}/{total_parts} drops tomorrow at 7 PM IST! Follow & subscribe to @kikosreel so you don't miss it."
-        if total_parts > 1 and part < total_parts
-        else "New animated short film commentary every day at 7 PM IST! Follow & subscribe to @kikosreel."
+    cues = list(script_data.get("cues") or [])
+    cues_text = "\n".join(
+        f"- {c.get('text', '')}" for c in cues if isinstance(c, dict) and c.get("text")
     )
-    slug_tag = "#" + "".join(ch for ch in work_title.title() if ch.isalnum())
-    hashtags = [slug_tag, "#MovieRecap", "#AnimatedShorts", "#Reels", "#KikosReel"]
+    has_follow_cta = _has_explicit_follow_cta(cues, part, total_parts)
     attribution = str(getattr(rights_rec, "attribution_text", "") or "").strip()
 
-    desc_parts = [f"{headline} — {work_title} ({part_tag}) commentary with Kiko." if part_tag else f"{headline} — {work_title} commentary with Kiko."]
-    if cliff:
-        desc_parts.append(cliff)
-    desc_parts.append(cta_line)
-    if attribution:
-        desc_parts.append(attribution)
-    desc_parts.append("Narration generated with text-to-speech.")
+    pkg = viral_packager.generate_viral_package(
+        work_title=work_title,
+        part=part,
+        total_parts=total_parts,
+        headline=headline,
+        cliffhanger=cliff,
+        cues_text=cues_text,
+        attribution_text=attribution,
+        genre=genre,
+        config=cfg or {},
+        mock_llm=mock_llm,
+    )
 
-    return {
-        "title": title,
-        "description": "\n\n".join(desc_parts),
-        "hashtags": hashtags,
+    meta: dict[str, Any] = {
+        "title": pkg.youtube_title,
+        "description": pkg.youtube_description,
+        "youtube_tags": pkg.youtube_tags,
+        "instagram_hook_line": pkg.instagram_hook_line,
+        "instagram_caption": pkg.instagram_caption,
+        "instagram_hashtags": pkg.instagram_hashtags,
+        "hashtags": pkg.instagram_hashtags,
+        "pinned_comment": pkg.pinned_comment,
+        "mid_video_prompt": pkg.mid_video_prompt,
+        "outro_spoken_cta": pkg.outro_spoken_cta,
         "source_title": work_title,
         "license": str(getattr(rights_rec, "license", "cc_by")),
         "attribution_block": attribution,
         "contains_synthetic_media": True,
     }
+    return meta, pkg, genre, has_follow_cta
 
 
 def _find_part_mp4(artifact_dir: Path, part: int) -> Path | None:
@@ -1230,8 +1343,12 @@ def _publish_rendered_part_files(
     cfg: dict[str, Any],
     wait_ist: str = "",
     mark_calendar: bool = True,
+    retire_youtube_id: str = "",
+    viral_enhance: bool = True,
+    mock_llm: bool = False,
+    mock_tts: bool = False,
 ) -> dict[str, Any]:
-    """Publish a pre-rendered series part MP4 to YouTube/Instagram/Telegram and update ledgers."""
+    """Upgrade a pre-rendered series part with Viral Engine 3.0, optionally retire old YT upload, and publish."""
     from pipeline.models import ReleaseCalendar365
 
     mp4 = _find_part_mp4(artifact_dir, part)
@@ -1241,19 +1358,54 @@ def _publish_rendered_part_files(
     project_dir = Path("projects") / slug
     strict = bool(cfg.get("rights", {}).get("strict_rights_check", True))
     rights_rec = rights_guard.validate_rights(slug, project_dir, strict=strict)
-    meta = _build_rendered_part_metadata(slug, part, total_parts, artifact_dir, rights_rec)
+    meta, viral_pkg, genre, has_follow_cta = _build_rendered_part_metadata(
+        slug, part, total_parts, artifact_dir, rights_rec, cfg, mock_llm=mock_llm
+    )
     out_dir = Path(str(cfg.get("runtime", {}).get("work_dir", "/tmp/recap_work"))) / slug / f"publish_p{part}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "viral_package.json").write_text(
+        viral_pkg.model_dump_json(indent=2) + "\n", encoding="utf-8"
+    )
+
+    publish_mp4 = mp4
+    if viral_enhance:
+        enhanced_mp4 = out_dir / f"part{part}_viral_short.mp4"
+        publish_mp4 = viral_packager.enhance_reel_for_virality(
+            mp4,
+            enhanced_mp4,
+            out_dir / "viral_work",
+            part=part,
+            total_parts=total_parts,
+            genre=genre,
+            viral_pkg=viral_pkg,
+            config=cfg,
+            append_spoken_outro=(not has_follow_cta),
+            mock_tts=mock_tts,
+        )
+
+    retire_res: dict[str, Any] | None = None
+    if retire_youtube_id.strip():
+        retire_res = publisher.retire_youtube_video(retire_youtube_id.strip())
 
     pub_res = publisher.publish_existing_reel(
         slug=slug,
         publish_target=publish_target,
-        final_mp4=mp4,
+        final_mp4=publish_mp4,
         meta=meta,
         project_dir=project_dir,
         out_dir=out_dir,
         config=cfg,
         wait_ist_time=wait_ist,
     )
+    if retire_res is not None:
+        pub_res["retired_youtube"] = retire_res
+    pub_res["viral_package"] = {
+        "youtube_title": viral_pkg.youtube_title,
+        "instagram_hook_line": viral_pkg.instagram_hook_line,
+        "outro_spoken_cta": viral_pkg.outro_spoken_cta,
+        "mid_video_prompt": viral_pkg.mid_video_prompt,
+        "appended_spoken_outro": (viral_enhance and not has_follow_cta),
+    }
 
     hist_slug = f"{slug}_p{part}" if total_parts > 1 else slug
     hist_title = f"{rights_rec.work_title} (Part {part}/{total_parts})" if total_parts > 1 else rights_rec.work_title
@@ -1291,6 +1443,8 @@ def publish_rendered_part_cmd(
     publish_target: str = typer.Option("all_socials", "--publish-target", help="Delivery target."),
     wait_ist: str = typer.Option("", "--wait-ist", help="Optional IST HH:MM publish gate (e.g. 19:00)."),
     mark_calendar: bool = typer.Option(True, "--mark-calendar/--no-mark-calendar", help="Mark matching calendar slot published."),
+    retire_youtube_id: str = typer.Option("", "--retire-youtube-id", help="Optional previous YouTube video ID to delete/private before republishing."),
+    viral_enhance: bool = typer.Option(True, "--viral-enhance/--no-viral-enhance", help="Apply Viral Engine 3.0 spoken Kiko outro CTA, hook pill, comment badge & progress bar."),
     config: Path = typer.Option(Path("config.yaml"), "--config", help="Config YAML path."),
 ) -> None:
     """Publish an already-rendered series part MP4 to YouTube Shorts, Instagram Reels, and Telegram."""
@@ -1304,6 +1458,8 @@ def publish_rendered_part_cmd(
         cfg=cfg,
         wait_ist=wait_ist,
         mark_calendar=mark_calendar,
+        retire_youtube_id=retire_youtube_id,
+        viral_enhance=viral_enhance,
     )
     typer.echo(json.dumps(pub_res, indent=2))
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
@@ -1311,14 +1467,23 @@ def publish_rendered_part_cmd(
         yt_id = (pub_res.get("youtube") or {}).get("video_id", "")
         yt_priv = (pub_res.get("youtube") or {}).get("privacy", "")
         ig_perm = (pub_res.get("instagram") or {}).get("permalink", "")
+        vp = pub_res.get("viral_package") or {}
+        retired = pub_res.get("retired_youtube") or {}
         lines = [
-            f"## Published `{slug}` Part {part}/{total_parts}",
+            f"## Published `{slug}` Part {part}/{total_parts} (Viral Engine 3.0)",
             "",
             f"- **YouTube ({yt_priv or 'n/a'}):** {f'https://youtube.com/shorts/{yt_id}' if yt_id else 'n/a'}",
             f"- **Instagram Reels:** {ig_perm or 'n/a'}",
             f"- **Telegram:** {(pub_res.get('telegram') or {}).get('status', 'n/a')}",
-            "",
+            f"- **YouTube Title:** {vp.get('youtube_title', 'n/a')}",
+            f"- **IG Hook Line:** {vp.get('instagram_hook_line', 'n/a')}",
+            f"- **Kiko Spoken Outro:** {vp.get('outro_spoken_cta', 'n/a')}",
         ]
+        if retired:
+            lines.append(
+                f"- **Retired Previous YouTube (`{retired.get('video_id', '')}`):** `{retired.get('status', 'n/a')}`"
+            )
+        lines.append("")
         with Path(summary_path).open("a", encoding="utf-8") as fh:
             fh.write("\n".join(lines))
 
@@ -1337,6 +1502,11 @@ def run_next_day(
     dry_run: bool = typer.Option(False, "--dry-run", help="Select next slot without rendering."),
     wait_ist: str = typer.Option("", "--wait-ist", help="Optional IST HH:MM publish gate (e.g. 19:00)."),
     mode: str = typer.Option("chapter_commentary", "--mode", help="chapter_commentary | full_auto"),
+    allow_multiple_today: bool = typer.Option(
+        False,
+        "--allow-multiple-today",
+        help="Override the 1-part-per-IST-day cadence guard.",
+    ),
 ) -> None:
     """Pick the next scheduled day from release_calendar_365.json, render (or load artifact), and publish."""
     import subprocess
@@ -1381,6 +1551,16 @@ def run_next_day(
     typer.echo(f"Selected Day {chosen.day_number}: {chosen.work_title} (Part {chosen.part_number}/{chosen.total_parts})")
     if dry_run:
         return
+
+    if not allow_multiple_today and publish_target != "artifact_only":
+        already_today = _published_today_ist(h)
+        if already_today:
+            today_str = dt.datetime.now(_IST).date().isoformat()
+            typer.echo(
+                f"Already published today ({today_str} IST): {', '.join(already_today)}; "
+                "skipping to enforce strict 1-part/day cadence."
+            )
+            return
 
     proj_dir = Path("projects") / chosen.base_slug
     proj_dir.mkdir(parents=True, exist_ok=True)

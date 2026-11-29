@@ -74,7 +74,19 @@ _STOPWORDS: frozenset[str] = frozenset(
     }
 )
 
-_CTA_HINTS: tuple[str, ...] = ("part 2", "part 3", "part two", "part three", "next part", "profile", "live right now")
+_CTA_HINTS: tuple[str, ...] = (
+    "part 2",
+    "part 3",
+    "part two",
+    "part three",
+    "next part",
+    "follow for part",
+    "hit follow",
+    "follow @kikosreel",
+    "subscribe for part",
+    "profile",
+    "live right now",
+)
 
 
 # Plain-type Gemini wire schemas (NO Field(gt=...) / Field(ge=...) because

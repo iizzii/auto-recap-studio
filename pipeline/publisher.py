@@ -6,6 +6,7 @@ import datetime as dt
 import json
 import logging
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -22,6 +23,7 @@ log = logging.getLogger(__name__)
 
 _EXIT_CODE_ALL_PUBLISH_FAILED = 9
 _IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+_YT_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,20}$")
 
 
 def wait_until_publish_time_ist(
@@ -327,23 +329,16 @@ def _publish_r2(
     return {"status": "uploaded", "url": url, "expires_days": days}
 
 
-def _publish_youtube(
-    final_mp4: Path,
-    thumb_jpg: Path,
-    meta: dict[str, Any],
-    privacy: str,
-    config: dict[str, Any],
-) -> dict[str, Any]:
-    """Upload video to YouTube Data API v3 using refresh-token OAuth."""
+def _build_youtube_client() -> Any | None:
+    """Build authenticated YouTube Data API v3 client from OAuth environment secrets."""
     cid = os.environ.get("YT_CLIENT_ID", "").strip()
     csec = os.environ.get("YT_CLIENT_SECRET", "").strip()
     rtok = os.environ.get("YT_REFRESH_TOKEN", "").strip()
     if not all([cid, csec, rtok]):
-        return {"status": "skipped", "reason": "YouTube OAuth secrets missing"}
+        return None
 
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
-    from googleapiclient.http import MediaFileUpload
 
     creds = Credentials(
         token=None,
@@ -352,13 +347,69 @@ def _publish_youtube(
         client_id=cid,
         client_secret=csec,
     )
-    yt = build("youtube", "v3", credentials=creds)
+    return build("youtube", "v3", credentials=creds)
+
+
+def retire_youtube_video(video_id: str) -> dict[str, Any]:
+    """Delete an older YouTube upload, gracefully falling back to private if OAuth lacks delete scope."""
+    vid = str(video_id or "").strip()
+    if not vid:
+        return {"status": "skipped", "reason": "empty video_id"}
+    if not _YT_VIDEO_ID_RE.match(vid):
+        raise ValueError(f"Invalid YouTube video ID format: {vid!r}")
+
+    yt = _build_youtube_client()
+    if yt is None:
+        return {"status": "skipped", "video_id": vid, "reason": "YouTube OAuth secrets missing"}
+
+    try:
+        yt.videos().delete(id=vid).execute()
+        log.info("Deleted previous YouTube video %s.", vid)
+        return {"status": "deleted", "video_id": vid}
+    except Exception as del_exc:
+        del_msg = str(del_exc)
+        if "404" in del_msg or "videoNotFound" in del_msg:
+            log.info("Previous YouTube video %s is already deleted/not found.", vid)
+            return {"status": "already_gone", "video_id": vid}
+        log.warning(
+            "YouTube videos.delete(%s) unavailable (%s); falling back to privacyStatus='private'...",
+            vid,
+            del_msg[:180],
+        )
+        try:
+            yt.videos().update(
+                part="status",
+                body={"id": vid, "status": {"privacyStatus": "private"}},
+            ).execute()
+            log.info("Privated previous YouTube video %s cleanly.", vid)
+            return {"status": "privated", "video_id": vid}
+        except Exception as upd_exc:
+            log.warning("Could not private YouTube video %s: %s", vid, str(upd_exc)[:180])
+            return {"status": "failed", "video_id": vid, "error": str(upd_exc)[:200]}
+
+
+def _publish_youtube(
+    final_mp4: Path,
+    thumb_jpg: Path,
+    meta: dict[str, Any],
+    privacy: str,
+    config: dict[str, Any],
+) -> dict[str, Any]:
+    """Upload video to YouTube Data API v3 using refresh-token OAuth."""
+    yt = _build_youtube_client()
+    if yt is None:
+        return {"status": "skipped", "reason": "YouTube OAuth secrets missing"}
+
+    from googleapiclient.http import MediaFileUpload
+
     yt_cfg = config.get("publishing", {}).get("youtube", {})
+    raw_tags = meta.get("youtube_tags") or [t.lstrip("#") for t in meta.get("hashtags", [])]
+    clean_tags = [str(t).lstrip("#").strip() for t in raw_tags if str(t).strip()][:15]
     body = {
         "snippet": {
             "title": meta["title"][:100],
             "description": meta["description"][:5000],
-            "tags": [t.lstrip("#") for t in meta["hashtags"]],
+            "tags": clean_tags,
             "categoryId": str(yt_cfg.get("category_id", "1")),
         },
         "status": {
@@ -387,11 +438,33 @@ def _publish_youtube(
         except Exception as exc:
             log.warning("Thumbnail upload failed: %s", exc)
 
+    first_comment_status = "skipped"
+    pinned_comment = str(meta.get("pinned_comment") or "").strip()
+    if vid_id and pinned_comment and actual_privacy == "public":
+        try:
+            yt.commentThreads().insert(
+                part="snippet",
+                body={
+                    "snippet": {
+                        "videoId": vid_id,
+                        "topLevelComment": {
+                            "snippet": {"textOriginal": pinned_comment[:10000]},
+                        },
+                    }
+                },
+            ).execute()
+            first_comment_status = "posted"
+            log.info("Posted viral debate-starter first comment on YouTube video %s.", vid_id)
+        except Exception as exc:
+            first_comment_status = "unavailable"
+            log.warning("YouTube first comment skipped (%s); video uploaded cleanly.", str(exc)[:180])
+
     return {
         "status": "uploaded",
         "video_id": vid_id,
         "privacy": actual_privacy,
         "requested_privacy": privacy,
+        "first_comment_status": first_comment_status,
         "uploaded_at": dt.datetime.now(dt.timezone.utc).isoformat(),
     }
 
@@ -516,10 +589,26 @@ def publish_outputs(
     project_dir: Path,
     out_dir: Path,
     config: dict[str, Any],
+    *,
+    extra_meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Generate thumbnail/metadata and deliver to requested targets."""
-    thumb_jpg = extract_thumbnail(source_path, shots, out_dir / "thumbnail.jpg")
+    thumb_jpg = out_dir / "thumbnail.jpg"
     meta = build_metadata(manifest, rights, out_dir)
+    if extra_meta:
+        meta.update(extra_meta)
+    if final_mp4.is_file() and final_mp4.stat().st_size > 100_000:
+        try:
+            from pipeline import viral_packager
+
+            peak_ms = viral_packager.pick_peak_cover_offset_ms(final_mp4, thumb_jpg)
+            meta.setdefault("thumb_offset_ms", peak_ms)
+        except Exception as exc:
+            log.warning("Peak-CTR cover selection fallback (%s); using Beat 1 thumbnail.", exc)
+            thumb_jpg = extract_thumbnail(source_path, shots, thumb_jpg)
+    else:
+        thumb_jpg = extract_thumbnail(source_path, shots, thumb_jpg)
+    (out_dir / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     return _deliver_targets(
         slug=slug,
         publish_target=publish_target,
@@ -544,7 +633,19 @@ def publish_existing_reel(
 ) -> dict[str, Any]:
     """Publish an already-rendered 9:16 MP4 Reel/Short to YouTube, Instagram, and/or Telegram."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    thumb_jpg = _extract_frame_jpg(final_mp4, out_dir / "thumbnail.jpg", at_sec=1.5)
+    thumb_jpg = out_dir / "thumbnail.jpg"
+    meta = dict(meta)
+    if final_mp4.is_file() and final_mp4.stat().st_size > 100_000:
+        try:
+            from pipeline import viral_packager
+
+            peak_ms = viral_packager.pick_peak_cover_offset_ms(final_mp4, thumb_jpg)
+            meta.setdefault("thumb_offset_ms", peak_ms)
+        except Exception as exc:
+            log.warning("Peak-CTR cover selection fallback (%s); using 1.5s frame.", exc)
+            thumb_jpg = _extract_frame_jpg(final_mp4, thumb_jpg, at_sec=1.5)
+    else:
+        thumb_jpg = _extract_frame_jpg(final_mp4, thumb_jpg, at_sec=1.5)
     (out_dir / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     return _deliver_targets(
         slug=slug,

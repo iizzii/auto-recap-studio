@@ -461,3 +461,120 @@ def test_github_release_staging_and_cleanup(tmp_path: Path) -> None:
     assert any(c[:3] == ["gh", "release", "delete"] and "--cleanup-tag" in c for c in cmds)
 
 
+def test_viral_packager_fallback_and_ig_caption_routing() -> None:
+    """Viral Engine 3.0 builds platform-tailored copy and IG caption honors custom hook without duplicating YT title."""
+    from pipeline import viral_packager
+
+    pkg = viral_packager.generate_viral_package(
+        work_title="Sprite Fright",
+        part=1,
+        total_parts=3,
+        headline="THESE TEENS WOKE UP THE FOREST",
+        cliffhanger="The mushrooms just opened their eyes.",
+        cues_text="- Who packs a cricket bat for a hike?",
+        attribution_text="Sprite Fright (CC BY 4.0 Blender Studio)",
+        genre="horror_comedy",
+        config={},
+        mock_llm=True,
+    )
+    assert "#shorts" in pkg.youtube_title.lower()
+    assert "(Part 1/3)" in pkg.youtube_title
+    assert "follow" in pkg.outro_spoken_cta.lower()
+    assert "part 2" in pkg.outro_spoken_cta.lower()
+    assert len(pkg.instagram_hashtags) == 5
+    assert all(t.lower() not in ("#fyp", "#viral") for t in pkg.instagram_hashtags)
+
+    ig_cap = instagram_publisher.build_instagram_caption(
+        {
+            "title": pkg.youtube_title,
+            "instagram_caption": pkg.instagram_caption,
+            "instagram_hashtags": ["#fyp", "#viral", *pkg.instagram_hashtags],
+        },
+        {},
+    )
+    assert pkg.youtube_title not in ig_cap
+    assert pkg.instagram_hook_line in ig_cap
+    assert "#fyp" not in ig_cap.lower()
+    assert "#KikosReel" in ig_cap
+
+
+def test_retire_youtube_video_falls_back_to_private_on_403() -> None:
+    """retire_youtube_video validates ID and falls back to privacyStatus='private' if delete returns 403."""
+    with pytest.raises(ValueError, match="Invalid YouTube video ID"):
+        publisher.retire_youtube_video("../../evil")
+
+    fake_yt = MagicMock()
+    fake_yt.videos.return_value.delete.return_value.execute.side_effect = RuntimeError("HttpError 403 insufficientPermissions")
+    fake_yt.videos.return_value.update.return_value.execute.return_value = {"id": "1G2WTDn98M4"}
+
+    with patch("pipeline.publisher._build_youtube_client", return_value=fake_yt):
+        res = publisher.retire_youtube_video("1G2WTDn98M4")
+
+    assert res["status"] == "privated"
+    assert res["video_id"] == "1G2WTDn98M4"
+    fake_yt.videos.return_value.update.assert_called_once_with(
+        part="status",
+        body={"id": "1G2WTDn98M4", "status": {"privacyStatus": "private"}},
+    )
+
+
+def test_run_next_day_enforces_one_per_ist_day_cadence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Live run-next-day skips cleanly if another reel was already published today in IST."""
+    import datetime as dt
+    from typer.testing import CliRunner
+
+    import main as main_mod
+    from pipeline.models import CalendarSlot, HistoryRecord, PlatformStatus, PublishedHistory, ReleaseCalendar365
+
+    monkeypatch.chdir(tmp_path)
+    cal = ReleaseCalendar365(
+        generated_at="2026-11-29T00:00:00Z",
+        total_slots=1,
+        slots=[
+            CalendarSlot(
+                day_number=2, slot_id="day_002_sprite_fright_p2", base_slug="sprite_fright",
+                work_title="Sprite Fright", part_number=2, total_parts=3, source_provider="wikimedia_commons",
+                license="cc_by", license_url="https://creativecommons.org/licenses/by/4.0/",
+                source_page_url="https://example.com/sf.webm", video_url="https://example.com/sf.webm",
+                attribution_text="CC-BY", duration_sec=629.0, editorial_score=95.0,
+                viral_hook_angle="Part 2", pd_verified_by_human=True, status="scheduled",
+            ),
+        ],
+    )
+    (tmp_path / "release_calendar_365.json").write_text(cal.model_dump_json(), encoding="utf-8")
+    now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
+    hist = PublishedHistory(
+        records=[
+            HistoryRecord(
+                slug="sprite_fright_p1",
+                work_title="Sprite Fright (Part 1/3)",
+                normalized_title="sprite fright part 1 3",
+                platforms={
+                    "youtube": PlatformStatus(
+                        published=True,
+                        url="https://www.youtube.com/shorts/abc12345678",
+                        published_at=now_iso,
+                    )
+                },
+            )
+        ]
+    )
+    (tmp_path / "published_history.json").write_text(hist.model_dump_json(), encoding="utf-8")
+
+    runner = CliRunner()
+    res = runner.invoke(main_mod.app, ["run-next-day", "--publish-target", "all_socials"])
+    assert res.exit_code == 0
+    assert "Already published today" in res.stdout
+
+
+def test_has_explicit_follow_cta_guard() -> None:
+    """Prevent double-spoken outro while ensuring legacy renders without Follow CTA get Kiko's spoken stinger."""
+    import main as main_mod
+
+    old_p1_cues = [{"text": "Oh no, the forest just woke up and Ellie is trapped!"}]
+    assert main_mod._has_explicit_follow_cta(old_p1_cues, part=1, total_parts=3) is False
+
+    new_p1_cues = [{"text": "The forest just woke up — hit follow for Part 2, dropping tomorrow at 7!"}]
+    assert main_mod._has_explicit_follow_cta(new_p1_cues, part=1, total_parts=3) is True

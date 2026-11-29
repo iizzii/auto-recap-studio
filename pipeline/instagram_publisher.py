@@ -129,21 +129,23 @@ def build_instagram_caption(
     """Build a crisp, 2,200-char-safe Instagram Reels caption with 3-5 focused niche hashtags."""
     ig_cfg = (config or {}).get("publishing", {}).get("instagram", {})
     max_tags = int(ig_cfg.get("max_hashtags", 5))
+    custom_ig_caption = str(meta.get("instagram_caption") or "").strip()
     title = str(meta.get("title") or "").strip()
     desc = str(meta.get("description") or "").strip()
-    raw_tags = meta.get("hashtags") or []
+    raw_tags = meta.get("instagram_hashtags") or meta.get("hashtags") or []
 
+    spam_tags = {"#fyp", "#viral", "#foryou", "#foryoupage", "#explorepage"}
     clean_tags: list[str] = []
     seen: set[str] = set()
     for tag in raw_tags:
         norm = "#" + re.sub(r"[^A-Za-z0-9_]", "", str(tag).lstrip("#"))
-        if len(norm) > 2 and norm.lower() not in seen:
+        if len(norm) > 2 and norm.lower() not in seen and norm.lower() not in spam_tags:
             seen.add(norm.lower())
             clean_tags.append(norm)
         if len(clean_tags) >= max_tags:
             break
 
-    default_tags = ["#MovieRecap", "#AnimatedShorts", "#Reels", "#FilmCommentary", "#ShortFilm"]
+    default_tags = ["#MovieRecap", "#AnimatedShort", "#PlotTwist", "#KikosReel", "#ShortFilm"]
     for dt_tag in default_tags:
         if len(clean_tags) >= max_tags:
             break
@@ -152,10 +154,13 @@ def build_instagram_caption(
             clean_tags.append(dt_tag)
 
     parts: list[str] = []
-    if title:
-        parts.append(title)
-    if desc:
-        parts.append(desc)
+    if custom_ig_caption:
+        parts.append(custom_ig_caption)
+    else:
+        if title:
+            parts.append(title)
+        if desc:
+            parts.append(desc)
     if clean_tags:
         parts.append(" ".join(clean_tags))
 
@@ -664,7 +669,12 @@ def publish_instagram_reel(
     poll_interval = float(ig_cfg.get("poll_interval_sec", 5.0))
     poll_timeout = float(ig_cfg.get("poll_timeout_sec", 300.0))
     share_to_feed = bool(ig_cfg.get("share_to_feed", True))
-    thumb_offset_ms = int(ig_cfg.get("thumb_offset_ms", 1500))
+    meta_thumb_ms = meta.get("thumb_offset_ms")
+    thumb_offset_ms = (
+        int(meta_thumb_ms)
+        if meta_thumb_ms is not None and int(meta_thumb_ms) > 0
+        else int(ig_cfg.get("thumb_offset_ms", 1500))
+    )
     configured_mode = str(ig_cfg.get("upload_mode", "resumable")).strip().lower()
 
     # Step 0: Auto-verify & auto-revive token if nearing expiry before starting upload
@@ -825,16 +835,47 @@ def publish_instagram_reel(
         except Exception as exc:
             log.warning("Published Reel %s, but permalink lookup failed: %s", media_id, _redact_secrets(str(exc), secrets))
 
+    first_comment_status = "skipped"
+    first_comment_id = ""
+    pinned_comment = str(meta.get("pinned_comment") or "").strip()
+    if pinned_comment and media_id and _CONTAINER_ID_RE.match(media_id):
+        try:
+            comm_url = _validate_meta_url(f"https://{api_host}/{api_version}/{media_id}/comments")
+            r_comm = requests.post(
+                comm_url,
+                headers={"Authorization": f"Bearer {active_token}"},
+                data={"message": pinned_comment[:2000]},
+                timeout=30,
+            )
+            if r_comm.status_code < 400:
+                first_comment_id = str(r_comm.json().get("id") or "")
+                first_comment_status = "posted"
+                log.info("Posted viral debate-starter first comment on IG Reel %s.", media_id)
+            else:
+                first_comment_status = "unavailable"
+                log.warning(
+                    "IG first comment skipped (%s); Reel itself published cleanly.",
+                    _meta_error_detail(r_comm, secrets),
+                )
+        except Exception as exc:
+            first_comment_status = "unavailable"
+            log.warning("IG first comment error: %s", _redact_secrets(str(exc), secrets))
+
     log.info("Published Instagram Reel successfully (media_id=%s, permalink=%s)", media_id, permalink or "n/a")
-    return {
+    res_dict: dict[str, Any] = {
         "status": "published",
         "media_id": media_id,
         "container_id": container_id,
         "permalink": permalink,
         "upload_mode": upload_mode,
+        "thumb_offset_ms": thumb_offset_ms,
+        "first_comment_status": first_comment_status,
         "token_refreshed": bool(token_status.get("refreshed")),
         "published_at": dt.datetime.now(dt.timezone.utc).isoformat(),
     }
+    if first_comment_id:
+        res_dict["first_comment_id"] = first_comment_id
+    return res_dict
 
 
 def _cli_main(argv: list[str] | None = None) -> int:

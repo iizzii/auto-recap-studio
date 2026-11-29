@@ -46,7 +46,7 @@ jobs:
           cache: pip
 
       - name: Install lightweight runtime dependencies
-        run: pip install requests pyyaml typer pydantic python-dotenv
+        run: pip install requests pyyaml
 
       - name: Check & Auto-Revive Instagram Token
         env:
@@ -62,7 +62,7 @@ jobs:
             exit 0
           fi
 
-          ARGS=(instagram-token-check --config config.yaml --persist-github)
+          ARGS=(--config config.yaml --persist-github)
           if [ "$IN_FORCE" = "true" ]; then
             ARGS+=(--force-refresh)
           fi
@@ -71,4 +71,4 @@ jobs:
           else
             ARGS+=(--notify-telegram)
           fi
-          python main.py "${ARGS[@]}"
+          python -m pipeline.instagram_publisher "${ARGS[@]}"

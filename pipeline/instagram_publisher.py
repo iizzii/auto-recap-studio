@@ -666,3 +666,42 @@ def publish_instagram_reel(
         "token_refreshed": bool(token_status.get("refreshed")),
         "published_at": dt.datetime.now(dt.timezone.utc).isoformat(),
     }
+
+
+def _cli_main(argv: list[str] | None = None) -> int:
+    """Lightweight standalone CLI for token health-check & auto-revival (zero media deps)."""
+    import argparse
+    import json
+
+    import yaml
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    )
+    parser = argparse.ArgumentParser(description="Instagram Graph API token health-check & auto-revival.")
+    parser.add_argument("--config", type=Path, default=Path("config.yaml"), help="Path to config.yaml")
+    parser.add_argument("--force-refresh", action="store_true", help="Force refresh 60-day token")
+    parser.add_argument("--persist-github", action="store_true", default=True, help="Persist refreshed token to GH Secrets")
+    parser.add_argument("--no-persist-github", action="store_false", dest="persist_github")
+    parser.add_argument("--notify-telegram", action="store_true", default=True, help="Send Telegram alerts")
+    parser.add_argument("--no-notify-telegram", action="store_false", dest="notify_telegram")
+    args = parser.parse_args(argv)
+
+    cfg: dict[str, Any] = {}
+    if args.config.exists():
+        cfg = yaml.safe_load(args.config.read_text(encoding="utf-8")) or {}
+
+    _, status = inspect_and_refresh_token(
+        cfg,
+        force_refresh=args.force_refresh,
+        auto_persist=args.persist_github,
+        notify_telegram=args.notify_telegram,
+    )
+    print(json.dumps(status, indent=2))
+    return 0 if status.get("status") == "healthy" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli_main())
+

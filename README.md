@@ -25,6 +25,7 @@ An automated, zero-local Python 3.11+ pipeline that converts legally cleared sou
    - **Optional Google Drive:** `GDRIVE_SERVICE_ACCOUNT_JSON`
    - **Optional Telegram delivery:** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
    - **Optional YouTube upload:** `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`
+   - **Optional Instagram Reels auto-publish & auto-revive:** `IG_USER_ID`, `IG_ACCESS_TOKEN` (and optional `META_APP_ID`, `META_APP_SECRET`, `GH_SECRETS_PAT` for 60-day auto-rotation; see [docs/instagram_revival_playbook.md](docs/instagram_revival_playbook.md))
 
 ---
 

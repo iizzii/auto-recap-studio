@@ -1,0 +1,315 @@
+"""Unit and security tests for official Instagram Graph API Reels Publisher & token auto-revival."""
+
+from __future__ import annotations
+
+import os
+import time
+from pathlib import Path
+from typing import Any
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from pipeline import instagram_publisher, publisher
+from pipeline.models import Beat, ProjectManifest, RightsRecord, Shot
+
+
+def _make_valid_mp4(path: Path, payload_bytes: int = 128) -> Path:
+    """Write a minimal valid ISO BMFF MP4 header (ftypisom) for file validation tests."""
+    header = b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isommp41"
+    path.write_bytes(header + (b"\x00" * payload_bytes))
+    return path
+
+
+def _mock_response(status_code: int = 200, json_data: dict[str, Any] | None = None, text: str = "") -> MagicMock:
+    resp = MagicMock()
+    resp.status_code = status_code
+    resp.json.return_value = json_data if json_data is not None else {}
+    resp.text = text
+    resp.raise_for_status.return_value = None
+    return resp
+
+
+def test_resumable_reel_publish_flow_and_zero_token_in_urls(tmp_path: Path) -> None:
+    """Verify full 4-step direct resumable Reels upload & enforce credentials NEVER enter URL query strings."""
+    mp4 = _make_valid_mp4(tmp_path / "part1_final_short.mp4")
+    secret_tok = "EAA_SUPER_SECRET_SYSTEM_USER_TOKEN_9999"
+    captured_calls: list[tuple[str, str, dict[str, Any]]] = []
+
+    def fake_get(url: str, **kwargs: Any) -> MagicMock:
+        captured_calls.append(("GET", url, kwargs))
+        if url.endswith("/17841400001234567"):
+            return _mock_response(200, {"id": "17841400001234567", "username": "kiko_recaps"})
+        if url.endswith("/17999900001111111"):
+            # First poll IN_PROGRESS, second poll FINISHED
+            polls = sum(1 for m, u, _ in captured_calls if m == "GET" and u.endswith("/17999900001111111"))
+            code = "IN_PROGRESS" if polls == 1 else "FINISHED"
+            return _mock_response(200, {"id": "17999900001111111", "status_code": code})
+        if url.endswith("/18000000002222222"):
+            return _mock_response(200, {"permalink": "https://www.instagram.com/reel/Cxyz12345/"})
+        raise AssertionError(f"Unexpected GET URL: {url}")
+
+    def fake_post(url: str, **kwargs: Any) -> MagicMock:
+        captured_calls.append(("POST", url, kwargs))
+        if url.endswith("/17841400001234567/media"):
+            return _mock_response(
+                200,
+                {
+                    "id": "17999900001111111",
+                    "uri": "https://rupload.facebook.com/ig-api-upload/v22.0/17999900001111111",
+                },
+            )
+        if url == "https://rupload.facebook.com/ig-api-upload/v22.0/17999900001111111":
+            return _mock_response(200, {"success": True})
+        if url.endswith("/17841400001234567/media_publish"):
+            return _mock_response(200, {"id": "18000000002222222"})
+        raise AssertionError(f"Unexpected POST URL: {url}")
+
+    env = {
+        "IG_USER_ID": "17841400001234567",
+        "IG_ACCESS_TOKEN": secret_tok,
+        "META_APP_ID": "",
+        "META_APP_SECRET": "",
+    }
+    meta = {
+        "title": "THESE TEENS WOKE UP THE FOREST",
+        "description": "Kiko reacts live to Sprite Fright Part 1!",
+        "hashtags": ["#SpriteFright", "#MovieRecap", "#AnimatedShorts"],
+    }
+    cfg = {"publishing": {"instagram": {"poll_interval_sec": 0.01, "poll_timeout_sec": 10.0}}}
+
+    with (
+        patch.dict(os.environ, env, clear=False),
+        patch("pipeline.instagram_publisher.requests.get", side_effect=fake_get),
+        patch("pipeline.instagram_publisher.requests.post", side_effect=fake_post),
+        patch("pipeline.instagram_publisher.time.sleep", return_value=None),
+    ):
+        res = instagram_publisher.publish_instagram_reel(mp4, meta, cfg)
+
+    assert res["status"] == "published"
+    assert res["upload_mode"] == "resumable"
+    assert res["media_id"] == "18000000002222222"
+    assert res["permalink"] == "https://www.instagram.com/reel/Cxyz12345/"
+
+    # Security check: token MUST NEVER appear in any URL or query params
+    for _method, url, kwargs in captured_calls:
+        assert secret_tok not in url
+        assert secret_tok not in str(kwargs.get("params", ""))
+
+    # Verify binary upload hit rupload.facebook.com with OAuth header + exact file_size
+    rupload_calls = [c for c in captured_calls if "rupload.facebook.com" in c[1]]
+    assert len(rupload_calls) == 1
+    up_headers = rupload_calls[0][2]["headers"]
+    assert up_headers["Authorization"] == f"OAuth {secret_tok}"
+    assert up_headers["offset"] == "0"
+    assert int(up_headers["file_size"]) == mp4.stat().st_size
+
+
+def test_security_ssrf_and_input_validation(tmp_path: Path) -> None:
+    """Reject untrusted hosts, plain HTTP, path-traversal IG_USER_ID, and non-MP4 files."""
+    with pytest.raises(ValueError, match="untrusted host"):
+        instagram_publisher._validate_meta_url("https://evil.example.com/ig-api-upload/123")
+    with pytest.raises(ValueError, match="untrusted host"):
+        instagram_publisher._validate_meta_url("http://graph.facebook.com/v22.0/me")
+    with pytest.raises(ValueError, match="numeric"):
+        instagram_publisher._validate_ig_user_id("../../me")
+    with pytest.raises(ValueError, match="Invalid Meta Graph API version"):
+        instagram_publisher._validate_api_version("v22.0/../../evil")
+
+    fake_txt = tmp_path / "not_a_video.mp4"
+    fake_txt.write_bytes(b"<!DOCTYPE html><html>not an mp4</html>")
+    with pytest.raises(ValueError, match="magic-byte"):
+        instagram_publisher._validate_mp4_file(fake_txt)
+
+
+def test_security_rejects_malicious_rupload_uri_from_response(tmp_path: Path) -> None:
+    """If an API response ever returns a non-Meta upload URI, refuse to stream bytes or auth headers."""
+    mp4 = _make_valid_mp4(tmp_path / "reel.mp4")
+    env = {
+        "IG_USER_ID": "17841400001234567",
+        "IG_ACCESS_TOKEN": "EAA_TOKEN_1234567890",
+        "META_APP_ID": "",
+        "META_APP_SECRET": "",
+    }
+    with (
+        patch.dict(os.environ, env, clear=False),
+        patch(
+            "pipeline.instagram_publisher.requests.get",
+            return_value=_mock_response(200, {"id": "17841400001234567", "username": "kiko"}),
+        ),
+        patch(
+            "pipeline.instagram_publisher.requests.post",
+            return_value=_mock_response(200, {"id": "17999900001111111", "uri": "https://attacker.tld/steal"}),
+        ),
+        pytest.raises(ValueError, match="untrusted host"),
+    ):
+        instagram_publisher.publish_instagram_reel(mp4, {"title": "Test", "description": "Desc"}, {})
+
+
+def test_token_auto_revive_facebook_expiring_and_persist_stdin() -> None:
+    """Expiring 60-day Facebook token auto-exchanges via POST body and persists via gh stdin (never argv)."""
+    old_tok = "EAA_OLD_EXPIRING_TOKEN_111111"
+    new_tok = "EAA_NEW_FRESH_60DAY_TOKEN_222222"
+    app_sec = "META_SUPER_SECRET_333333"
+    gh_pat = "github_pat_TEST_444444"
+    soon_ts = int(time.time()) + (10 * 86400)  # 10 days left (< 20 day threshold)
+
+    def fake_post(url: str, **kwargs: Any) -> MagicMock:
+        if url.endswith("/debug_token"):
+            assert old_tok not in url
+            assert kwargs["data"]["method"] == "get"
+            return _mock_response(200, {"data": {"is_valid": True, "expires_at": soon_ts, "type": "USER"}})
+        if url.endswith("/oauth/access_token"):
+            assert old_tok not in url
+            assert app_sec not in url
+            assert kwargs["data"]["grant_type"] == "fb_exchange_token"
+            return _mock_response(200, {"access_token": new_tok, "expires_in": 5184000})
+        if "api.telegram.org" in url:
+            assert new_tok not in str(kwargs.get("json", ""))
+            return _mock_response(200, {"ok": True})
+        raise AssertionError(f"Unexpected POST: {url}")
+
+    sub_ok = MagicMock(returncode=0, stdout="", stderr="")
+    env = {
+        "IG_ACCESS_TOKEN": old_tok,
+        "META_APP_ID": "1234567890",
+        "META_APP_SECRET": app_sec,
+        "GITHUB_REPOSITORY": "iizzii/auto-recap-studio",
+        "GH_SECRETS_PAT": gh_pat,
+        "TELEGRAM_BOT_TOKEN": "123:tg_bot_tok",
+        "TELEGRAM_CHAT_ID": "99999",
+    }
+    with (
+        patch.dict(os.environ, env, clear=False),
+        patch("pipeline.instagram_publisher.requests.post", side_effect=fake_post),
+        patch("pipeline.instagram_publisher.shutil.which", return_value="/usr/bin/gh"),
+        patch("pipeline.instagram_publisher.subprocess.run", return_value=sub_ok) as mock_run,
+    ):
+        active_tok, status = instagram_publisher.inspect_and_refresh_token(
+            {"publishing": {"instagram": {"refresh_threshold_days": 20}}},
+            auto_persist=True,
+            notify_telegram=True,
+        )
+
+    assert active_tok == new_tok
+    assert status["status"] == "healthy"
+    assert status["refreshed"] is True
+    assert status["persisted_to_github"] is True
+    assert new_tok not in str(status)
+    assert app_sec not in str(status)
+
+    # Verify gh secret set received token strictly via stdin, NEVER in argv
+    cmd_args = mock_run.call_args.args[0]
+    assert new_tok not in " ".join(cmd_args)
+    assert mock_run.call_args.kwargs["input"] == new_tok
+
+
+def test_token_system_user_never_expiring_skips_refresh() -> None:
+    """Never-expiring Meta System User tokens (expires_at=0) report healthy without unnecessary rotation."""
+    env = {
+        "IG_ACCESS_TOKEN": "EAA_NEVER_EXPIRING_SYSTEM_USER",
+        "META_APP_ID": "1234567890",
+        "META_APP_SECRET": "META_APP_SECRET_VAL",
+    }
+    with (
+        patch.dict(os.environ, env, clear=False),
+        patch(
+            "pipeline.instagram_publisher.requests.post",
+            return_value=_mock_response(200, {"data": {"is_valid": True, "expires_at": 0, "type": "SYSTEM_USER"}}),
+        ),
+    ):
+        tok, status = instagram_publisher.inspect_and_refresh_token({}, force_refresh=True)
+
+    assert tok == "EAA_NEVER_EXPIRING_SYSTEM_USER"
+    assert status["status"] == "healthy"
+    assert status["token_type"] == "system_user_never_expiring"
+    assert status["refreshed"] is False
+    assert status["expires_in_days"] is None
+
+
+def test_token_instagram_login_refresh_uses_bearer_header() -> None:
+    """Instagram Login tokens (IG...) refresh via graph.instagram.com with Authorization Bearer header."""
+    ig_old = "IGQVJ_OLD_INSTAGRAM_TOKEN_12345"
+    ig_new = "IGQVJ_NEW_INSTAGRAM_TOKEN_67890"
+    seen_gets: list[tuple[str, dict[str, Any]]] = []
+
+    def fake_get(url: str, **kwargs: Any) -> MagicMock:
+        seen_gets.append((url, kwargs))
+        if url.endswith("/me"):
+            return _mock_response(200, {"id": "17841400001234567", "username": "kiko_recaps"})
+        if url == "https://graph.instagram.com/refresh_access_token":
+            assert kwargs["headers"]["Authorization"] == f"Bearer {ig_old}"
+            assert ig_old not in url
+            assert ig_old not in str(kwargs.get("params", ""))
+            return _mock_response(200, {"access_token": ig_new, "expires_in": 5184000})
+        raise AssertionError(f"Unexpected GET: {url}")
+
+    with (
+        patch.dict(os.environ, {"IG_ACCESS_TOKEN": ig_old, "GH_SECRETS_PAT": ""}, clear=False),
+        patch("pipeline.instagram_publisher.requests.get", side_effect=fake_get),
+    ):
+        tok, status = instagram_publisher.inspect_and_refresh_token({}, force_refresh=True, auto_persist=False)
+
+    assert tok == ig_new
+    assert status["status"] == "healthy"
+    assert status["api_host"] == "graph.instagram.com"
+    assert status["refreshed"] is True
+
+
+def test_publisher_routes_instagram_and_all_socials(tmp_path: Path) -> None:
+    """publish_outputs routes 'instagram' and 'all_socials' targets cleanly."""
+    mp4 = _make_valid_mp4(tmp_path / "final_short.mp4")
+    rights = RightsRecord(
+        work_title="Sprite Fright",
+        creator="Blender Studio",
+        year=2021,
+        license="cc_by",
+        source_page_url="https://studio.blender.org/films/sprite-fright/",
+        commercial_use_allowed=True,
+        derivatives_allowed=True,
+        verified_by="test",
+        verified_on="2026-11-29",
+    )
+    manifest = ProjectManifest(
+        slug="sprite_fright",
+        title="THESE TEENS WOKE UP THE FOREST",
+        description="Kiko reacts live!",
+        hashtags=["#SpriteFright", "#MovieRecap"],
+        attribution_block="Source: Sprite Fright (CC BY).",
+        beats=[
+            Beat(
+                beat_id=1,
+                narration="Hold up!",
+                source_window_start_sec=0.0,
+                source_window_end_sec=5.0,
+                visual_cue="woods",
+                mood="hook",
+                kind="commentary",
+            )
+        ],
+    )
+    shots = [Shot(beat_id=1, shot_index=0, src_start_sec=0.0, src_end_sec=5.0, speed_factor=1.0, frames=150, match_score=8.0)]
+
+    with (
+        patch("pipeline.publisher.extract_thumbnail", return_value=tmp_path / "thumb.jpg"),
+        patch(
+            "pipeline.instagram_publisher.publish_instagram_reel",
+            return_value={"status": "published", "media_id": "18001", "permalink": "https://instagram.com/reel/abc/"},
+        ) as mock_ig,
+        patch("pipeline.publisher._publish_youtube", return_value={"status": "uploaded", "video_id": "yt123"}) as mock_yt,
+        patch("pipeline.publisher._publish_telegram", return_value={"status": "sent"}) as mock_tg,
+    ):
+        res_ig = publisher.publish_outputs(
+            "sprite_fright", "instagram", mp4, mp4, manifest, rights, shots, tmp_path, tmp_path, {}
+        )
+        assert res_ig["instagram"]["status"] == "published"
+        assert mock_ig.call_count == 1
+        assert mock_yt.call_count == 0
+
+        res_all = publisher.publish_outputs(
+            "sprite_fright", "all_socials", mp4, mp4, manifest, rights, shots, tmp_path, tmp_path, {}
+        )
+        assert res_all["instagram"]["status"] == "published"
+        assert res_all["youtube"]["status"] == "uploaded"
+        assert res_all["telegram"]["status"] == "sent"
+        assert mock_tg.call_count == 1

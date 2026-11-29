@@ -29,6 +29,7 @@ from pipeline import (
     ffutil,
     history,
     host_animator,
+    instagram_publisher,
     publisher,
     qa_gate,
     report,
@@ -272,6 +273,7 @@ def run(
             h, slug=slug, work_title=rights_rec.work_title,
             source_url=video_source, source_sha256=run_rep.source_sha256 or "",
         )
+        _record_publish_history(h, slug, pub_res)
         history.save(h)
         return
 
@@ -406,7 +408,20 @@ def run(
             source_url=video_source,
             source_sha256=run_rep.source_sha256 or "",
         )
+        _record_publish_history(h, slug, pub_res)
         history.save(h)
+
+
+def _record_publish_history(h: Any, slug: str, pub_res: dict[str, Any]) -> None:
+    """Record completed YouTube and Instagram URLs into published_history.json."""
+    yt_res = pub_res.get("youtube") or {}
+    if yt_res.get("status") == "uploaded" and yt_res.get("video_id"):
+        yt_url = f"https://www.youtube.com/shorts/{yt_res['video_id']}"
+        history.mark_published(h, slug=slug, platform="youtube", url=yt_url)
+    ig_res = pub_res.get("instagram") or {}
+    if ig_res.get("status") == "published":
+        ig_url = str(ig_res.get("permalink") or ig_res.get("media_id") or "")
+        history.mark_published(h, slug=slug, platform="instagram", url=ig_url)
 
 
 @app.command("queue-next")
@@ -1178,6 +1193,64 @@ def run_next_day(
     )
     chosen.status = "rendered"
     cal_path.write_text(cal.model_dump_json(indent=2) + "\n", encoding="utf-8")
+
+
+@app.command(name="instagram-token-check")
+def instagram_token_check(
+    config: Path = typer.Option(Path("config.yaml"), "--config", help="Config YAML path."),
+    force_refresh: bool = typer.Option(
+        False, "--force-refresh/--no-force-refresh", help="Force refresh 60-day token even if not near expiry."
+    ),
+    persist_github: bool = typer.Option(
+        True, "--persist-github/--no-persist-github", help="Auto-update IG_ACCESS_TOKEN repo secret via GH_SECRETS_PAT."
+    ),
+    notify_telegram: bool = typer.Option(
+        True, "--notify-telegram/--no-notify-telegram", help="Send Telegram alert on token refresh or failure."
+    ),
+) -> None:
+    """Verify Instagram Graph API token health and auto-revive before expiry."""
+    cfg = _load_config(config)
+    _, status = instagram_publisher.inspect_and_refresh_token(
+        cfg,
+        force_refresh=force_refresh,
+        auto_persist=persist_github,
+        notify_telegram=notify_telegram,
+    )
+    # Safe status JSON (never contains tokens or app secrets)
+    typer.echo(json.dumps(status, indent=2))
+    if status.get("status") not in ("healthy",):
+        raise typer.Exit(code=1)
+
+
+@app.command(name="publish-instagram")
+def publish_instagram_cmd(
+    video: Path = typer.Option(..., "--video", help="Path to rendered 9:16 MP4 Reel."),
+    title: str = typer.Option(..., "--title", help="Reel headline/hook title."),
+    description: str = typer.Option("", "--description", help="Optional caption description/attribution."),
+    hashtags: str = typer.Option("", "--hashtags", help="Space-separated hashtags (e.g. '#MovieRecap #Reels')."),
+    slug: str = typer.Option("", "--slug", help="Optional project slug to mark published in history."),
+    config: Path = typer.Option(Path("config.yaml"), "--config", help="Config YAML path."),
+) -> None:
+    """Directly publish an existing rendered 9:16 MP4 to Instagram Reels via Meta Resumable Upload."""
+    cfg = _load_config(config)
+    meta = {
+        "title": title,
+        "description": description,
+        "hashtags": [t for t in hashtags.split() if t.strip()],
+    }
+    res = instagram_publisher.publish_instagram_reel(video, meta, cfg)
+    typer.echo(json.dumps(res, indent=2))
+    if res.get("status") != "published":
+        raise typer.Exit(code=1)
+    if slug.strip():
+        h = history.load()
+        history.mark_published(
+            h,
+            slug=slug.strip(),
+            platform="instagram",
+            url=str(res.get("permalink") or res.get("media_id") or ""),
+        )
+        history.save(h)
 
 
 if __name__ == "__main__":

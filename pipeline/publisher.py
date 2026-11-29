@@ -1,4 +1,4 @@
-"""Zero-local delivery publisher (Artifact, Telegram, R2, YouTube) with approval gate."""
+"""Zero-local delivery publisher (Artifact, Telegram, R2, YouTube, Instagram Reels) with approval gate."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import boto3
 import cv2
 import requests
 
-from pipeline import ffutil
+from pipeline import ffutil, instagram_publisher
 from pipeline.models import ApprovalRecord, ProjectManifest, QueueFile, RightsRecord, Shot
 
 log = logging.getLogger(__name__)
@@ -357,6 +357,10 @@ def publish_outputs(
     targets: list[str]
     if publish_target == "all_private":
         targets = ["r2_link", "telegram", "youtube_private"]
+    elif publish_target == "youtube_and_instagram":
+        targets = ["youtube_private", "instagram", "telegram"]
+    elif publish_target == "all_socials":
+        targets = ["youtube_public", "instagram", "telegram"]
     else:
         targets = [publish_target]
 
@@ -394,6 +398,15 @@ def publish_outputs(
         except Exception as exc:
             errors.append(f"youtube: {exc}")
             results["youtube"] = {"status": "failed", "error": str(exc)}
+
+    if "instagram" in targets:
+        try:
+            results["instagram"] = instagram_publisher.publish_instagram_reel(
+                final_mp4, meta, config, r2_url=r2_url
+            )
+        except Exception as exc:
+            errors.append(f"instagram: {exc}")
+            results["instagram"] = {"status": "failed", "error": str(exc)}
 
     if len(errors) == len(targets) and targets:
         log.error("All requested publish targets failed: %s", errors)

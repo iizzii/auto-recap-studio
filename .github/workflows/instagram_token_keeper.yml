@@ -1,0 +1,74 @@
+name: Instagram Token Keeper (Auto-Revive & Health Check)
+
+on:
+  schedule:
+    # Runs automatically every 10 days at 04:00 UTC so 60-day tokens NEVER expire
+    # and never-expiring System User tokens are continuously monitored.
+    - cron: "0 4 */10 * *"
+  workflow_dispatch:
+    inputs:
+      force_refresh:
+        description: "Force exchange/refresh 60-day token even if >20 days remain"
+        required: false
+        type: boolean
+        default: false
+      notify_telegram:
+        description: "Send Telegram status/alert notification"
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  keep-instagram-token-alive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      META_APP_ID: ${{ secrets.META_APP_ID }}
+      META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+      IG_API_HOST: ${{ secrets.IG_API_HOST }}
+      GH_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install lightweight runtime dependencies
+        run: pip install requests pyyaml typer pydantic python-dotenv
+
+      - name: Check & Auto-Revive Instagram Token
+        env:
+          IN_FORCE: ${{ inputs.force_refresh }}
+          IN_NOTIFY: ${{ inputs.notify_telegram }}
+        run: |
+          if [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "IG_ACCESS_TOKEN secret is not set yet; skipping scheduled check until configured."
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "::error::IG_ACCESS_TOKEN secret is missing. Add IG_USER_ID and IG_ACCESS_TOKEN in Repo Settings -> Secrets."
+              exit 1
+            fi
+            exit 0
+          fi
+
+          ARGS=(instagram-token-check --config config.yaml --persist-github)
+          if [ "$IN_FORCE" = "true" ]; then
+            ARGS+=(--force-refresh)
+          fi
+          if [ "$IN_NOTIFY" = "false" ]; then
+            ARGS+=(--no-notify-telegram)
+          else
+            ARGS+=(--notify-telegram)
+          fi
+          python main.py "${ARGS[@]}"

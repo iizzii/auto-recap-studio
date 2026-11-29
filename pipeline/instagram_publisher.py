@@ -1,0 +1,668 @@
+"""Official Instagram Graph API Reels Publisher with direct resumable upload & auto token revival.
+
+Security guarantees:
+- Credentials/tokens are NEVER sent in URL query parameters (HTTPS headers or POST form bodies only).
+- Tokens and secrets are NEVER logged or printed (redacted from all error strings).
+- Outbound HTTPS requests strictly validate hostnames against an allow-list of official Meta hosts.
+- Local MP4 uploads validate regular-file path, <= 1 GB size limit, and MP4 ``ftyp`` magic bytes.
+- Automatic GitHub repository secret rotation pipes the refreshed token via stdin to ``gh secret set``
+  (never passed in process argv).
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import logging
+import os
+import re
+import shutil
+import subprocess
+import time
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+import requests
+
+log = logging.getLogger(__name__)
+
+ALLOWED_META_HOSTS: frozenset[str] = frozenset(
+    {
+        "graph.facebook.com",
+        "graph.instagram.com",
+        "rupload.facebook.com",
+    }
+)
+DEFAULT_API_VERSION = "v22.0"
+MAX_REEL_BYTES = 1024 * 1024 * 1024  # Meta Reels API 1 GB upper bound
+_IG_USER_ID_RE = re.compile(r"^[0-9]{5,30}$")
+_API_VERSION_RE = re.compile(r"^v[0-9]{2}\.[0-9]$")
+_GH_REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+_CONTAINER_ID_RE = re.compile(r"^[0-9]{5,40}$")
+
+
+def _redact_secrets(text: str, secrets: list[str] | tuple[str, ...] = ()) -> str:
+    """Scrub any non-empty secret substrings before logging or raising."""
+    cleaned = str(text)
+    for sec in secrets:
+        if sec and len(sec) >= 6:
+            cleaned = cleaned.replace(sec, "[REDACTED]")
+    return cleaned
+
+
+def _validate_meta_url(url: str) -> str:
+    """Enforce HTTPS and strict official Meta hostname allow-list (anti-SSRF / anti-exfiltration)."""
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or parsed.hostname not in ALLOWED_META_HOSTS:
+        raise ValueError(
+            f"Refusing outbound request to untrusted host/scheme: {parsed.scheme}://{parsed.hostname}"
+        )
+    if parsed.username or parsed.password:
+        raise ValueError("Refusing URL containing embedded credentials.")
+    return url
+
+
+def _validate_ig_user_id(ig_user_id: str) -> str:
+    uid = ig_user_id.strip()
+    if not _IG_USER_ID_RE.match(uid):
+        raise ValueError("IG_USER_ID must be a numeric Instagram Business/Creator Account ID (5-30 digits).")
+    return uid
+
+
+def _validate_api_version(api_version: str) -> str:
+    ver = api_version.strip() or DEFAULT_API_VERSION
+    if not _API_VERSION_RE.match(ver):
+        raise ValueError(f"Invalid Meta Graph API version format: {ver!r} (expected e.g. 'v22.0').")
+    return ver
+
+
+def _validate_mp4_file(video_path: Path) -> int:
+    """Verify file exists, is a regular <=1GB file, and begins with an ISO BMFF ``ftyp`` MP4 box."""
+    resolved = video_path.resolve()
+    if not resolved.is_file():
+        raise FileNotFoundError(f"Reel video file not found: {resolved}")
+    size = resolved.stat().st_size
+    if size < 16:
+        raise ValueError(f"Reel video file is empty or truncated ({size} bytes): {resolved.name}")
+    if size > MAX_REEL_BYTES:
+        raise ValueError(f"Reel video exceeds Instagram 1 GB API limit ({size / (1024 * 1024):.1f} MB).")
+    with resolved.open("rb") as fh:
+        header = fh.read(12)
+    if len(header) < 8 or header[4:8] != b"ftyp":
+        raise ValueError(f"File failed MP4 magic-byte (ftyp) verification: {resolved.name}")
+    return size
+
+
+def _detect_api_host(access_token: str, explicit_host: str = "") -> str:
+    """Select ``graph.instagram.com`` for Instagram-Login tokens (IG...) or ``graph.facebook.com`` otherwise."""
+    host = explicit_host.strip().lower()
+    if host in ("graph.facebook.com", "graph.instagram.com"):
+        return host
+    if access_token.strip().startswith("IG"):
+        return "graph.instagram.com"
+    return "graph.facebook.com"
+
+
+def _meta_error_detail(resp: requests.Response, secrets: list[str]) -> str:
+    """Extract safe Meta Graph error summary without leaking credentials."""
+    try:
+        payload = resp.json()
+        err = payload.get("error") or {}
+        if isinstance(err, dict) and err:
+            code = err.get("code")
+            sub = err.get("error_subcode")
+            msg = err.get("message", "")
+            user_msg = err.get("error_user_msg", "")
+            detail = f"HTTP {resp.status_code} (code={code}, subcode={sub}): {msg}"
+            if user_msg:
+                detail += f" [{user_msg}]"
+            return _redact_secrets(detail, secrets)
+    except Exception:
+        pass
+    return _redact_secrets(f"HTTP {resp.status_code}: {resp.text[:300]}", secrets)
+
+
+def build_instagram_caption(
+    meta: dict[str, Any],
+    config: dict[str, Any] | None = None,
+) -> str:
+    """Build a crisp, 2,200-char-safe Instagram Reels caption with 3-5 focused niche hashtags."""
+    ig_cfg = (config or {}).get("publishing", {}).get("instagram", {})
+    max_tags = int(ig_cfg.get("max_hashtags", 5))
+    title = str(meta.get("title") or "").strip()
+    desc = str(meta.get("description") or "").strip()
+    raw_tags = meta.get("hashtags") or []
+
+    clean_tags: list[str] = []
+    seen: set[str] = set()
+    for tag in raw_tags:
+        norm = "#" + re.sub(r"[^A-Za-z0-9_]", "", str(tag).lstrip("#"))
+        if len(norm) > 2 and norm.lower() not in seen:
+            seen.add(norm.lower())
+            clean_tags.append(norm)
+        if len(clean_tags) >= max_tags:
+            break
+
+    default_tags = ["#MovieRecap", "#AnimatedShorts", "#Reels", "#FilmCommentary", "#ShortFilm"]
+    for dt_tag in default_tags:
+        if len(clean_tags) >= max_tags:
+            break
+        if dt_tag.lower() not in seen:
+            seen.add(dt_tag.lower())
+            clean_tags.append(dt_tag)
+
+    parts: list[str] = []
+    if title:
+        parts.append(title)
+    if desc:
+        parts.append(desc)
+    if clean_tags:
+        parts.append(" ".join(clean_tags))
+
+    caption = "\n\n".join(parts).strip()
+    if len(caption) > 2180:
+        tag_line = (" ".join(clean_tags)) if clean_tags else ""
+        budget = max(200, 2170 - len(tag_line))
+        body = "\n\n".join(parts[:-1] if tag_line else parts)[:budget].rstrip()
+        caption = f"{body}\n\n{tag_line}".strip() if tag_line else body
+    return caption
+
+
+def notify_telegram_alert(message: str) -> bool:
+    """Send a safe operational status/alert message to Telegram if configured (never includes tokens)."""
+    bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not bot_token or not chat_id:
+        return False
+    try:
+        r = requests.post(
+            f"https://api.telegram.org/bot{bot_token}/sendMessage",
+            json={"chat_id": chat_id, "text": message[:3900]},
+            timeout=25,
+        )
+        r.raise_for_status()
+        return True
+    except Exception as exc:
+        log.warning("Telegram alert delivery failed: %s", _redact_secrets(str(exc), [bot_token]))
+        return False
+
+
+def persist_github_secret(
+    secret_name: str,
+    secret_value: str,
+    *,
+    repo: str = "",
+    gh_pat: str = "",
+) -> dict[str, Any]:
+    """Update a GitHub Actions repository secret securely via ``gh secret set`` stdin (zero argv leakage)."""
+    if not re.match(r"^[A-Z][A-Z0-9_]{2,60}$", secret_name):
+        raise ValueError(f"Invalid GitHub secret name: {secret_name!r}")
+    if not secret_value or len(secret_value) < 10:
+        raise ValueError("Refusing to persist empty or suspiciously short token.")
+
+    target_repo = (repo or os.environ.get("GITHUB_REPOSITORY", "")).strip()
+    if not _GH_REPO_RE.match(target_repo):
+        return {"persisted": False, "reason": "GITHUB_REPOSITORY missing or invalid"}
+
+    pat = (gh_pat or os.environ.get("GH_SECRETS_PAT", "")).strip()
+    if not pat:
+        return {"persisted": False, "reason": "GH_SECRETS_PAT not configured"}
+
+    gh_bin = shutil.which("gh")
+    if not gh_bin:
+        return {"persisted": False, "reason": "gh CLI binary not found on runner"}
+
+    env = dict(os.environ)
+    env["GH_TOKEN"] = pat
+    proc = subprocess.run(
+        [gh_bin, "secret", "set", secret_name, "--repo", target_repo],
+        input=secret_value,
+        text=True,
+        capture_output=True,
+        env=env,
+        timeout=30,
+        check=False,
+    )
+    if proc.returncode != 0:
+        err = _redact_secrets(proc.stderr or proc.stdout or "", [secret_value, pat])
+        raise RuntimeError(f"gh secret set {secret_name} failed (rc={proc.returncode}): {err.strip()}")
+    return {"persisted": True, "repo": target_repo, "secret_name": secret_name}
+
+
+def _debug_facebook_token(
+    access_token: str,
+    app_id: str,
+    app_secret: str,
+    api_version: str,
+) -> dict[str, Any]:
+    """Inspect a Facebook/System User token via Graph API POST method=get (zero token in URL query)."""
+    url = _validate_meta_url(f"https://graph.facebook.com/{api_version}/debug_token")
+    secrets = [access_token, app_secret]
+    # Meta Graph API supports POST with method=get so input_token stays inside encrypted TLS form body
+    resp = requests.post(
+        url,
+        headers={"Authorization": f"Bearer {app_id}|{app_secret}"},
+        data={"method": "get", "input_token": access_token},
+        timeout=30,
+    )
+    if resp.status_code >= 400:
+        raise RuntimeError(f"Meta debug_token failed: {_meta_error_detail(resp, secrets)}")
+    data = resp.json().get("data")
+    if not isinstance(data, dict):
+        raise RuntimeError("Meta debug_token returned malformed payload.")
+    return data
+
+
+def _exchange_facebook_long_lived_token(
+    access_token: str,
+    app_id: str,
+    app_secret: str,
+    api_version: str,
+) -> tuple[str, int | None]:
+    """Exchange a valid Facebook user token for a fresh 60-day long-lived token via POST form body."""
+    url = _validate_meta_url(f"https://graph.facebook.com/{api_version}/oauth/access_token")
+    secrets = [access_token, app_secret]
+    resp = requests.post(
+        url,
+        data={
+            "grant_type": "fb_exchange_token",
+            "client_id": app_id,
+            "client_secret": app_secret,
+            "fb_exchange_token": access_token,
+        },
+        timeout=30,
+    )
+    if resp.status_code >= 400:
+        raise RuntimeError(f"Meta fb_exchange_token failed: {_meta_error_detail(resp, secrets)}")
+    payload = resp.json()
+    new_tok = str(payload.get("access_token") or "").strip()
+    if not new_tok:
+        raise RuntimeError("Meta fb_exchange_token response did not contain access_token.")
+    expires_in = payload.get("expires_in")
+    return new_tok, (int(expires_in) if expires_in is not None else None)
+
+
+def _refresh_instagram_login_token(access_token: str) -> tuple[str, int | None]:
+    """Refresh an Instagram-Login long-lived token (IG...) using Authorization header (zero URL token)."""
+    url = _validate_meta_url("https://graph.instagram.com/refresh_access_token")
+    secrets = [access_token]
+    resp = requests.get(
+        url,
+        headers={"Authorization": f"Bearer {access_token}"},
+        params={"grant_type": "ig_refresh_token"},
+        timeout=30,
+    )
+    if resp.status_code >= 400:
+        raise RuntimeError(f"Instagram ig_refresh_token failed: {_meta_error_detail(resp, secrets)}")
+    payload = resp.json()
+    new_tok = str(payload.get("access_token") or "").strip()
+    if not new_tok:
+        raise RuntimeError("Instagram ig_refresh_token response did not contain access_token.")
+    expires_in = payload.get("expires_in")
+    return new_tok, (int(expires_in) if expires_in is not None else None)
+
+
+def inspect_and_refresh_token(
+    config: dict[str, Any] | None = None,
+    *,
+    force_refresh: bool = False,
+    auto_persist: bool = True,
+    notify_telegram: bool = False,
+) -> tuple[str, dict[str, Any]]:
+    """Verify IG_ACCESS_TOKEN health, auto-refresh if nearing expiry, and optionally persist to GitHub Secret.
+
+    Returns ``(active_token, safe_status_dict)``. ``safe_status_dict`` NEVER contains any token or secret.
+    """
+    ig_cfg = (config or {}).get("publishing", {}).get("instagram", {})
+    api_version = _validate_api_version(str(ig_cfg.get("api_version") or DEFAULT_API_VERSION))
+    threshold_days = int(ig_cfg.get("refresh_threshold_days", 20))
+
+    token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
+    if not token:
+        return "", {"status": "missing", "reason": "IG_ACCESS_TOKEN not configured"}
+
+    app_id = os.environ.get("META_APP_ID", "").strip()
+    app_secret = os.environ.get("META_APP_SECRET", "").strip()
+    explicit_host = os.environ.get("IG_API_HOST", "").strip()
+    host = _detect_api_host(token, explicit_host)
+    secrets = [token, app_secret]
+
+    now_ts = int(time.time())
+    status: dict[str, Any] = {
+        "status": "unknown",
+        "api_host": host,
+        "api_version": api_version,
+        "token_type": "instagram_login" if host == "graph.instagram.com" else "facebook_graph",
+        "refreshed": False,
+        "persisted_to_github": False,
+    }
+
+    # Path A: Instagram Login long-lived token (IG...) on graph.instagram.com
+    if host == "graph.instagram.com":
+        me_url = _validate_meta_url(f"https://graph.instagram.com/{api_version}/me")
+        r_me = requests.get(
+            me_url,
+            headers={"Authorization": f"Bearer {token}"},
+            params={"fields": "id,username"},
+            timeout=30,
+        )
+        if r_me.status_code >= 400:
+            err = _meta_error_detail(r_me, secrets)
+            status["status"] = "invalid"
+            status["error"] = err
+            if notify_telegram:
+                notify_telegram_alert(
+                    f"Instagram token health check FAILED ({err}). Please re-authorize IG_ACCESS_TOKEN."
+                )
+            return token, status
+
+        me_data = r_me.json()
+        status["username"] = me_data.get("username", "")
+        status["status"] = "healthy"
+
+        # Rolling refresh whenever requested or scheduled (Instagram Login tokens always carry 60-day TTL)
+        if force_refresh:
+            new_tok, exp_sec = _refresh_instagram_login_token(token)
+            token = new_tok
+            os.environ["IG_ACCESS_TOKEN"] = new_tok
+            status["refreshed"] = True
+            status["expires_in_days"] = round(exp_sec / 86400.0, 1) if exp_sec else 60.0
+            if auto_persist:
+                p_res = persist_github_secret("IG_ACCESS_TOKEN", new_tok)
+                status["persisted_to_github"] = bool(p_res.get("persisted"))
+                status["persist_detail"] = p_res
+            if notify_telegram:
+                notify_telegram_alert(
+                    f"Instagram token auto-refreshed for @{status['username'] or 'account'}! "
+                    f"Valid ~{status['expires_in_days']} days. Persisted to GitHub: {status['persisted_to_github']}."
+                )
+        return token, status
+
+    # Path B: Facebook Graph API token (System User never-expiring OR 60-day User token)
+    if app_id and app_secret:
+        dbg = _debug_facebook_token(token, app_id, app_secret, api_version)
+        is_valid = bool(dbg.get("is_valid"))
+        if not is_valid:
+            err_msg = str((dbg.get("error") or {}).get("message") or "Token reported invalid by Meta")
+            status["status"] = "invalid"
+            status["error"] = _redact_secrets(err_msg, secrets)
+            if notify_telegram:
+                notify_telegram_alert(
+                    f"Instagram Meta token INVALID ({status['error']}). Regenerate System User token in Meta Business Settings."
+                )
+            return token, status
+
+        expires_at = int(dbg.get("expires_at") or 0)
+        data_exp = int(dbg.get("data_access_expires_at") or 0)
+        tok_type = str(dbg.get("type") or "USER").upper()
+        status["meta_type"] = tok_type
+        status["scopes"] = dbg.get("scopes", [])
+
+        # System User never-expiring token (expires_at == 0)
+        if expires_at == 0:
+            status["status"] = "healthy"
+            status["token_type"] = "system_user_never_expiring"
+            status["expires_in_days"] = None
+            if data_exp > 0:
+                status["data_access_expires_in_days"] = round((data_exp - now_ts) / 86400.0, 1)
+            log.info("Instagram token verified: never-expiring Meta System User token (healthy).")
+            return token, status
+
+        rem_days = round((expires_at - now_ts) / 86400.0, 1)
+        status["expires_in_days"] = rem_days
+        status["expires_at_utc"] = dt.datetime.fromtimestamp(expires_at, tz=dt.timezone.utc).isoformat()
+        status["status"] = "healthy"
+
+        if force_refresh or rem_days <= threshold_days:
+            log.info(
+                "Instagram token has %.1f days remaining (threshold=%dd, force=%s); auto-refreshing...",
+                rem_days,
+                threshold_days,
+                force_refresh,
+            )
+            new_tok, exp_sec = _exchange_facebook_long_lived_token(token, app_id, app_secret, api_version)
+            token = new_tok
+            os.environ["IG_ACCESS_TOKEN"] = new_tok
+            status["refreshed"] = True
+            status["expires_in_days"] = round(exp_sec / 86400.0, 1) if exp_sec else 60.0
+            if auto_persist:
+                p_res = persist_github_secret("IG_ACCESS_TOKEN", new_tok)
+                status["persisted_to_github"] = bool(p_res.get("persisted"))
+                status["persist_detail"] = p_res
+            if notify_telegram:
+                notify_telegram_alert(
+                    f"Instagram token auto-revived! Valid for ~{status['expires_in_days']} more days. "
+                    f"Persisted to GitHub secret: {status['persisted_to_github']}."
+                )
+        return token, status
+
+    # Lightweight health verification when META_APP_ID/META_APP_SECRET aren't configured (typical for System User tokens)
+    ig_user_id = os.environ.get("IG_USER_ID", "").strip()
+    check_path = _validate_ig_user_id(ig_user_id) if ig_user_id else "me"
+    check_url = _validate_meta_url(f"https://graph.facebook.com/{api_version}/{check_path}")
+    r_chk = requests.get(
+        check_url,
+        headers={"Authorization": f"Bearer {token}"},
+        params={"fields": "id,username" if ig_user_id else "id,name"},
+        timeout=30,
+    )
+    if r_chk.status_code >= 400:
+        err = _meta_error_detail(r_chk, secrets)
+        status["status"] = "invalid"
+        status["error"] = err
+        if notify_telegram:
+            notify_telegram_alert(
+                f"Instagram System User token check FAILED ({err}). Please check Meta Business Manager."
+            )
+        return token, status
+
+    chk_data = r_chk.json()
+    status["status"] = "healthy"
+    status["token_type"] = "facebook_graph_verified"
+    status["username"] = chk_data.get("username") or chk_data.get("name", "")
+    return token, status
+
+
+def _poll_container_until_ready(
+    container_id: str,
+    access_token: str,
+    api_host: str,
+    api_version: str,
+    *,
+    poll_interval_sec: float = 5.0,
+    poll_timeout_sec: float = 300.0,
+) -> dict[str, Any]:
+    """Poll Meta media container status until FINISHED (raises on ERROR/EXPIRED/timeout)."""
+    cid = container_id.strip()
+    if not _CONTAINER_ID_RE.match(cid):
+        raise ValueError(f"Unexpected Instagram container ID format: {cid!r}")
+
+    status_url = _validate_meta_url(f"https://{api_host}/{api_version}/{cid}")
+    deadline = time.monotonic() + max(10.0, poll_timeout_sec)
+    last_payload: dict[str, Any] = {}
+    secrets = [access_token]
+
+    while time.monotonic() < deadline:
+        resp = requests.get(
+            status_url,
+            headers={"Authorization": f"Bearer {access_token}"},
+            params={"fields": "status_code,status"},
+            timeout=30,
+        )
+        if resp.status_code >= 400:
+            raise RuntimeError(f"Instagram status poll failed: {_meta_error_detail(resp, secrets)}")
+        last_payload = resp.json()
+        code = str(last_payload.get("status_code") or "").upper()
+        if code in ("FINISHED", "PUBLISHED"):
+            return last_payload
+        if code in ("ERROR", "EXPIRED"):
+            raise RuntimeError(
+                f"Instagram Reel processing failed (status_code={code}): {last_payload.get('status', '')}"
+            )
+        time.sleep(poll_interval_sec)
+
+    raise TimeoutError(
+        f"Instagram Reel container {cid} did not finish within {poll_timeout_sec:.0f}s "
+        f"(last status={last_payload.get('status_code')})."
+    )
+
+
+def publish_instagram_reel(
+    final_mp4: Path,
+    meta: dict[str, Any],
+    config: dict[str, Any] | None = None,
+    *,
+    r2_url: str | None = None,
+) -> dict[str, Any]:
+    """Publish a 9:16 MP4 Reel to Instagram via official Meta Graph API (direct resumable or URL).
+
+    Uses direct binary upload to ``rupload.facebook.com`` by default (zero external R2/S3 hosting needed),
+    with automatic fallback to ``video_url`` when using an ``r2_url`` + URL mode.
+    """
+    ig_user_id_raw = os.environ.get("IG_USER_ID", "").strip()
+    token_raw = os.environ.get("IG_ACCESS_TOKEN", "").strip()
+    if not ig_user_id_raw or not token_raw:
+        return {"status": "skipped", "reason": "IG_USER_ID or IG_ACCESS_TOKEN missing"}
+
+    ig_user_id = _validate_ig_user_id(ig_user_id_raw)
+    ig_cfg = (config or {}).get("publishing", {}).get("instagram", {})
+    api_version = _validate_api_version(str(ig_cfg.get("api_version") or DEFAULT_API_VERSION))
+    poll_interval = float(ig_cfg.get("poll_interval_sec", 5.0))
+    poll_timeout = float(ig_cfg.get("poll_timeout_sec", 300.0))
+    share_to_feed = bool(ig_cfg.get("share_to_feed", True))
+    thumb_offset_ms = int(ig_cfg.get("thumb_offset_ms", 1500))
+    configured_mode = str(ig_cfg.get("upload_mode", "resumable")).strip().lower()
+
+    # Step 0: Auto-verify & auto-revive token if nearing expiry before starting upload
+    active_token, token_status = inspect_and_refresh_token(
+        config,
+        force_refresh=False,
+        auto_persist=True,
+        notify_telegram=True,
+    )
+    if token_status.get("status") == "invalid":
+        raise RuntimeError(f"Instagram token invalid before publish: {token_status.get('error', 'unknown')}")
+
+    api_host = str(token_status.get("api_host") or _detect_api_host(active_token))
+    secrets = [active_token, os.environ.get("META_APP_SECRET", "").strip()]
+
+    # Step 1: Validate local MP4 & build Reels-native caption
+    file_size = _validate_mp4_file(final_mp4)
+    caption = build_instagram_caption(meta, config)
+
+    # Determine upload mode: Resumable binary upload (default on graph.facebook.com) vs public video_url
+    use_url_mode = bool(
+        r2_url
+        and (configured_mode == "url" or api_host == "graph.instagram.com")
+    )
+    if api_host == "graph.instagram.com" and not r2_url and configured_mode == "resumable":
+        log.info("Using Instagram Login token with resumable upload URI returned by Meta.")
+
+    # Step 2: Create Reel media container (credentials strictly in Authorization header)
+    media_url = _validate_meta_url(f"https://{api_host}/{api_version}/{ig_user_id}/media")
+    create_payload: dict[str, Any] = {
+        "media_type": "REELS",
+        "caption": caption,
+        "share_to_feed": "true" if share_to_feed else "false",
+    }
+    if thumb_offset_ms > 0:
+        create_payload["thumb_offset"] = str(thumb_offset_ms)
+
+    if use_url_mode and r2_url:
+        parsed_r2 = urlparse(r2_url)
+        if parsed_r2.scheme != "https":
+            raise ValueError("Instagram video_url must use HTTPS.")
+        create_payload["video_url"] = r2_url
+        upload_mode = "url"
+    else:
+        create_payload["upload_type"] = "resumable"
+        upload_mode = "resumable"
+
+    resp_create = requests.post(
+        media_url,
+        headers={"Authorization": f"Bearer {active_token}"},
+        data=create_payload,
+        timeout=60,
+    )
+    if resp_create.status_code >= 400:
+        raise RuntimeError(f"Instagram container creation failed: {_meta_error_detail(resp_create, secrets)}")
+
+    create_json = resp_create.json()
+    container_id = str(create_json.get("id") or "").strip()
+    if not _CONTAINER_ID_RE.match(container_id):
+        raise RuntimeError("Instagram container creation returned invalid container id.")
+
+    # Step 3: Stream raw MP4 bytes to validated Meta rupload.facebook.com URI
+    if upload_mode == "resumable":
+        upload_uri = str(
+            create_json.get("uri")
+            or f"https://rupload.facebook.com/ig-api-upload/{api_version}/{container_id}"
+        ).strip()
+        _validate_meta_url(upload_uri)
+        log.info(
+            "Uploading %.2f MB Reel to Instagram resumable ingestion endpoint (container=%s)...",
+            file_size / (1024 * 1024),
+            container_id,
+        )
+        with final_mp4.open("rb") as fh:
+            resp_up = requests.post(
+                upload_uri,
+                headers={
+                    "Authorization": f"OAuth {active_token}",
+                    "offset": "0",
+                    "file_size": str(file_size),
+                    "Content-Type": "application/octet-stream",
+                },
+                data=fh,
+                timeout=(30, 900),
+            )
+        if resp_up.status_code >= 400:
+            raise RuntimeError(f"Instagram binary upload failed: {_meta_error_detail(resp_up, secrets)}")
+
+    # Step 4: Poll container processing until FINISHED
+    _poll_container_until_ready(
+        container_id,
+        active_token,
+        api_host,
+        api_version,
+        poll_interval_sec=poll_interval,
+        poll_timeout_sec=poll_timeout,
+    )
+
+    # Step 5: Publish container to Reels feed
+    pub_url = _validate_meta_url(f"https://{api_host}/{api_version}/{ig_user_id}/media_publish")
+    resp_pub = requests.post(
+        pub_url,
+        headers={"Authorization": f"Bearer {active_token}"},
+        data={"creation_id": container_id},
+        timeout=60,
+    )
+    if resp_pub.status_code >= 400:
+        raise RuntimeError(f"Instagram media_publish failed: {_meta_error_detail(resp_pub, secrets)}")
+
+    media_id = str(resp_pub.json().get("id") or "").strip()
+    permalink = ""
+    if media_id and _CONTAINER_ID_RE.match(media_id):
+        try:
+            perm_url = _validate_meta_url(f"https://{api_host}/{api_version}/{media_id}")
+            r_perm = requests.get(
+                perm_url,
+                headers={"Authorization": f"Bearer {active_token}"},
+                params={"fields": "permalink,shortcode"},
+                timeout=30,
+            )
+            if r_perm.status_code < 400:
+                permalink = str(r_perm.json().get("permalink") or "")
+        except Exception as exc:
+            log.warning("Published Reel %s, but permalink lookup failed: %s", media_id, _redact_secrets(str(exc), secrets))
+
+    log.info("Published Instagram Reel successfully (media_id=%s, permalink=%s)", media_id, permalink or "n/a")
+    return {
+        "status": "published",
+        "media_id": media_id,
+        "container_id": container_id,
+        "permalink": permalink,
+        "upload_mode": upload_mode,
+        "token_refreshed": bool(token_status.get("refreshed")),
+        "published_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+    }

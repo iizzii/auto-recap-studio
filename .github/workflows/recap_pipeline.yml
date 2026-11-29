@@ -59,6 +59,9 @@ on:
           - r2_link
           - youtube_private
           - youtube_public
+          - instagram
+          - youtube_and_instagram
+          - all_socials
           - all_private
       force_regenerate:
         description: "Force regenerate script even if 02_script_manifest.json exists"
@@ -172,6 +175,12 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          META_APP_ID: ${{ secrets.META_APP_ID }}
+          META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+          IG_API_HOST: ${{ secrets.IG_API_HOST }}
+          GH_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT }}
         run: |
           ARGS=(
             run

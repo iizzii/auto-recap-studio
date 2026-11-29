@@ -208,6 +208,15 @@ publishing:
     max_video_mb: 50
   r2:
     presign_days: 7
+  instagram:
+    api_version: "v22.0"
+    upload_mode: "resumable"
+    share_to_feed: true
+    thumb_offset_ms: 1500
+    refresh_threshold_days: 20
+    poll_interval_sec: 5
+    poll_timeout_sec: 300
+    max_hashtags: 5
 
 qa:
   av_sync_tolerance_sec: 0.15

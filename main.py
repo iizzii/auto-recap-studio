@@ -1239,7 +1239,8 @@ def _publish_rendered_part_files(
         raise FileNotFoundError(f"Could not locate part{part}_final_short.mp4 inside {artifact_dir}")
 
     project_dir = Path("projects") / slug
-    rights_rec = rights_guard.validate_rights(project_dir, cfg)
+    strict = bool(cfg.get("rights", {}).get("strict_rights_check", True))
+    rights_rec = rights_guard.validate_rights(slug, project_dir, strict=strict)
     meta = _build_rendered_part_metadata(slug, part, total_parts, artifact_dir, rights_rec)
     out_dir = Path(str(cfg.get("runtime", {}).get("work_dir", "/tmp/recap_work"))) / slug / f"publish_p{part}"
 

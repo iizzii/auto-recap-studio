@@ -293,11 +293,7 @@ def detect_visual_content_bounds(
                     run_start_t = None
                     run_count = 0
 
-    if credits_start is not None:
-        story_end = max(story_start + 10.0, credits_start - 1.0)
-    else:
-        # Conservative fallback if no explicit credits roll detected (e.g. synthetic test clip)
-        story_end = dur
+    story_end = max(story_start + 10.0, credits_start - 1.0) if credits_start is not None else dur
 
     return ContentBounds(
         video_duration_sec=round(dur, 2),

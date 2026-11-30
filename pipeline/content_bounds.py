@@ -162,12 +162,20 @@ def detect_credit_like_frames(
                 if ok2 and f2 is not None:
                     scroll = _measure_vertical_scroll(f1, f2)
             combined = min(1.0, feat["credit_score"] + 0.65 * scroll)
-            if scroll >= 0.45 or combined >= 0.85:
+            # A vertical camera pan in bright colorful animation has feat["credit_score"] == 0.0;
+            # real scrolling credits combine upward scroll WITH credit-like background/text signatures!
+            is_scrolling_credit = scroll >= 0.45 and (
+                feat["credit_score"] >= 0.30
+                or (feat["bg_uniformity"] >= 0.62 and feat["mean_sat"] < 55.0 and feat["transitions"] >= 4)
+            )
+            if is_scrolling_credit or combined >= 0.85:
                 hits.append(
                     {
-                        "time_sec": ts,
+                        "time_sec": float(ts),
                         "credit_score": round(combined, 3),
+                        "raw_credit_score": round(float(feat["credit_score"]), 3),
                         "scroll_score": round(scroll, 3),
+                        "mean_sat": round(float(feat["mean_sat"]), 1),
                         "bg_uniformity": feat["bg_uniformity"],
                         "transitions": feat["transitions"],
                     }

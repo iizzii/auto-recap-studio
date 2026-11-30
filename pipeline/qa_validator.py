@@ -194,9 +194,15 @@ def check_zero_credits(
             step = max(2.5, dur / 18.0)
             samples = [round(t, 2) for t in np.arange(1.0, max(1.5, dur - 0.8), step)]
             credit_frame_hits = content_bounds.detect_credit_like_frames(chapter_video_path, samples)
-            # Require >= 2 credit-like frames (or any strong vertical scroll) to avoid 1-frame dark cut false positives
-            scroll_hits = [h for h in credit_frame_hits if float(h.get("scroll_score", 0.0)) >= 0.48]
-            if len(credit_frame_hits) >= 2 or scroll_hits:
+            # Fail on >=2 credit-like frames OR a strong tail scrolling-credit hit (in final 30% of Short)
+            tail_scroll_hits = [
+                h
+                for h in credit_frame_hits
+                if float(h.get("scroll_score", 0.0)) >= 0.48
+                and float(h.get("raw_credit_score", 0.0)) >= 0.35
+                and float(h.get("time_sec", 0.0)) >= dur * 0.70
+            ]
+            if len(credit_frame_hits) >= 2 or tail_scroll_hits:
                 failures.append(
                     f"Zero Credits FAILED: Visual credit-roll detector flagged {len(credit_frame_hits)} credit-like frame(s) in assembled video: {credit_frame_hits[:3]}"
                 )

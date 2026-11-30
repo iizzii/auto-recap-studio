@@ -798,22 +798,56 @@ def resolve_dialogue_collisions_and_cta(
                 c.freeze_frame = False
                 c.freeze_duration_sec = 0.0
                 continue
-            # Find a tight-gap candidate cue (<=2.2s before next cue, >=5s away from other freezes)
+            # Find the tightest-gap candidate cue (< raw_gap_after - 0.4 and <= 2.45s, >=4.5s away from other freezes)
             other_frz_ts = [float(x.start_sec) for k, x in enumerate(cues) if x.freeze_frame and k != i]
-            swap_idx: int | None = None
+            swap_candidates: list[tuple[float, int]] = []
             for j in range(1, len(cues) - 1):
                 if j == i or cues[j].freeze_frame:
                     continue
                 gap_j = float(cues[j + 1].start_sec) - float(cues[j].start_sec)
-                if gap_j <= 2.2 and all(abs(float(cues[j].start_sec) - ft) >= 5.0 for ft in other_frz_ts):
-                    swap_idx = j
-                    break
-            if swap_idx is not None:
+                if (
+                    gap_j <= 2.45
+                    and gap_j < raw_gap_after - 0.4
+                    and all(abs(float(cues[j].start_sec) - ft) >= 4.5 for ft in other_frz_ts)
+                ):
+                    swap_candidates.append((gap_j, j))
+            if swap_candidates:
+                swap_candidates.sort(key=lambda pair: pair[0])
+                swap_idx = swap_candidates[0][1]
                 c.freeze_frame = False
                 c.freeze_duration_sec = 0.0
                 est_dj = max(1.2, len(cues[swap_idx].text.split()) / 3.55)
                 cues[swap_idx].freeze_frame = True
                 cues[swap_idx].freeze_duration_sec = round(min(2.8, max(1.6, est_dj + 0.50)), 2)
+
+        # Final-part tail guard: NEVER let cues[-1] freeze >1.5s before EOF (which leaves a silent dead tail!)
+        if part_number == total_parts and cues[-1].freeze_frame:
+            last_c = cues[-1]
+            tail_rem = chapter_duration - float(last_c.start_sec)
+            if tail_rem > 1.5:
+                est_last_d = max(1.2, len(last_c.text.split()) / 3.55)
+                if tail_rem <= 2.2:
+                    last_c.start_sec = round(max(0.0, chapter_duration - 0.12), 2)
+                elif (
+                    not busy or compute_busy_overlap(last_c.start_sec, last_c.start_sec + est_last_d, busy) <= 0.35
+                ) and (float(last_c.start_sec) + (est_last_d / 1.15) <= chapter_duration - 0.35):
+                    last_c.freeze_frame = False
+                    last_c.freeze_duration_sec = 0.0
+                    if sum(1 for x in cues if x.freeze_frame) < 2:
+                        other_frz_ts = [float(x.start_sec) for x in cues if x.freeze_frame]
+                        cands = [
+                            (float(cues[j + 1].start_sec) - float(cues[j].start_sec), j)
+                            for j in range(1, len(cues) - 1)
+                            if not cues[j].freeze_frame
+                            and (float(cues[j + 1].start_sec) - float(cues[j].start_sec)) <= 2.45
+                            and all(abs(float(cues[j].start_sec) - ft) >= 4.5 for ft in other_frz_ts)
+                        ]
+                        if cands:
+                            cands.sort(key=lambda pair: pair[0])
+                            s_idx = cands[0][1]
+                            est_sj = max(1.2, len(cues[s_idx].text.split()) / 3.55)
+                            cues[s_idx].freeze_frame = True
+                            cues[s_idx].freeze_duration_sec = round(min(2.8, max(1.6, est_sj + 0.50)), 2)
 
     for new_id, c in enumerate(cues, start=1):
         c.cue_id = new_id

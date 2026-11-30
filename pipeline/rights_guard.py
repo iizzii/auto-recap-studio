@@ -177,6 +177,19 @@ def validate_rights(
 # ── evidence capture ────────────────────────────────────────────────────
 
 
+def _normalize_license_url(url: str) -> str:
+    """Normalize Creative Commons / license URL for scheme-agnostic comparison (http == https)."""
+    parsed = urlparse(url.strip())
+    host = parsed.netloc.lower()
+    if host.startswith("www."):
+        host = host[4:]
+    path = parsed.path.rstrip("/").lower()
+    return f"{host}{path}" if host else url.strip().rstrip("/").lower()
+
+
+_MEDIA_EXTS = (".mp4", ".webm", ".mkv", ".mov", ".ogv", ".avi", ".m4v")
+
+
 def capture_evidence(
     record: RightsRecord,
     project_dir: Path,
@@ -222,8 +235,8 @@ def capture_evidence(
                     declared = record.license_url or ""
                     if ia_license_url and declared:
                         match = (
-                            ia_license_url.rstrip("/").lower()
-                            == declared.rstrip("/").lower()
+                            _normalize_license_url(ia_license_url)
+                            == _normalize_license_url(declared)
                         )
                         evidence["ia_license_match"] = match
                         if not match:
@@ -241,15 +254,21 @@ def capture_evidence(
                 evidence["ia_meta_error"] = str(exc)
                 log.warning("IA metadata fetch failed for %s: %s", item_id, exc)
 
-    # Fetch the source page
+    # Fetch the source page (use lightweight HEAD for direct video file URLs so we never buffer a 200MB MP4!)
     try:
-        resp = requests.get(url, timeout=30)
-        evidence["http_status"] = resp.status_code
-        body_text = resp.text if isinstance(resp.text, str) else ""
-        evidence["body_sha256"] = hashlib.sha256(
-            body_text.encode("utf-8")
-        ).hexdigest()
-        evidence["body_length"] = len(body_text)
+        if urlparse(url).path.lower().endswith(_MEDIA_EXTS):
+            resp = requests.head(url, allow_redirects=True, timeout=30)
+            evidence["http_status"] = resp.status_code
+            evidence["content_length"] = resp.headers.get("Content-Length", "")
+            evidence["content_type"] = resp.headers.get("Content-Type", "")
+        else:
+            resp = requests.get(url, timeout=30)
+            evidence["http_status"] = resp.status_code
+            body_text = resp.text if isinstance(resp.text, str) else ""
+            evidence["body_sha256"] = hashlib.sha256(
+                body_text.encode("utf-8")
+            ).hexdigest()
+            evidence["body_length"] = len(body_text)
     except requests.RequestException as exc:
         evidence["fetch_error"] = str(exc)
         log.warning("Evidence fetch failed for %s: %s", url, exc)

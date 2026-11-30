@@ -232,3 +232,35 @@ class TestInternetArchiveCheck:
         result = check_rights(fp)
         assert result is True
         mock_get.assert_not_called()
+
+    @patch("pipeline.rights_guard.requests.head")
+    @patch("pipeline.rights_guard.requests.get")
+    def test_ia_metadata_http_vs_https_matches_and_media_url_uses_head(
+        self, mock_get: MagicMock, mock_head: MagicMock, tmp_path: Path
+    ) -> None:
+        """IA http:// CC license URL matches declared https:// URL and direct MP4 uses HEAD."""
+        ia_response = MagicMock()
+        ia_response.status_code = 200
+        ia_response.json.return_value = {
+            "metadata": {
+                "licenseurl": "http://creativecommons.org/licenses/by/3.0/",
+                "title": "Big Buck Bunny",
+            },
+        }
+        mock_get.return_value = ia_response
+        head_resp = MagicMock()
+        head_resp.status_code = 200
+        head_resp.headers = {"Content-Length": "200000000", "Content-Type": "video/mp4"}
+        mock_head.return_value = head_resp
+
+        fp = _write_rights(
+            tmp_path,
+            _rights_dict(
+                license="cc_by",
+                license_url="https://creativecommons.org/licenses/by/3.0/",
+                source_page_url="https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4",
+            ),
+        )
+        assert check_rights(fp, strict=True) is True
+        mock_get.assert_called_once()
+        mock_head.assert_called_once()

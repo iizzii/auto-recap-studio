@@ -272,9 +272,11 @@ jobs:
           name: ${{ steps.select.outputs.artifact_name }}
           path: |
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_final_short.mp4
-            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/three_act_plan.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/content_bounds.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/story_blueprint.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/qa_summary.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_qa_report.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_qa_validator.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_cue_timings.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_script.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_viral_package.json

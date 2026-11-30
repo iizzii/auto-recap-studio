@@ -368,3 +368,153 @@ class ChapterCommentaryScript(BaseModel):
     top_headline: str = ""
     cliffhanger_summary: str = ""
     cues: list[CommentaryCue]
+
+
+ActiveHookEmotion = Literal[
+    "shocked", "hyped", "smug", "horrified", "laughing", "suspicious"
+]
+NarrativeRole = Literal[
+    "hook_flash_forward",
+    "setup",
+    "inciting_incident",
+    "rising_action",
+    "turning_point_cliffhanger",
+    "climax",
+    "resolution_payoff",
+]
+
+
+class ContentBounds(BaseModel):
+    """Hard narrative content boundaries excluding opening logos/title cards and closing credit rolls."""
+
+    video_duration_sec: float = Field(..., gt=0.0)
+    story_start_sec: float = Field(..., ge=0.0)
+    story_end_sec: float = Field(..., gt=0.0)
+    credits_start_sec: Optional[float] = None
+    has_post_credits_scene: bool = False
+    post_credits_range: Optional[tuple[float, float]] = None
+    detection_method: str = "visual_plus_vlm"
+    signals: dict = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _validate_bounds(self) -> ContentBounds:
+        self.story_start_sec = max(0.0, min(self.story_start_sec, max(0.0, self.video_duration_sec - 5.0)))
+        self.story_end_sec = max(self.story_start_sec + 5.0, min(self.story_end_sec, self.video_duration_sec))
+        if self.credits_start_sec is not None and self.credits_start_sec > self.story_start_sec + 5.0:
+            self.story_end_sec = min(self.story_end_sec, self.credits_start_sec)
+        return self
+
+
+class SceneEntry(BaseModel):
+    """One dense chronological visual+dialogue scene inside [story_start_sec, story_end_sec]."""
+
+    scene_id: int = Field(..., ge=1)
+    start_sec: float = Field(..., ge=0.0)
+    end_sec: float = Field(..., gt=0.0)
+    summary: str = ""
+    characters: list[str] = Field(default_factory=list)
+    action_intensity: float = Field(default=5.0, ge=0.0, le=10.0)
+    mean_luma: float = Field(default=100.0, ge=0.0, le=255.0)
+    motion_score: float = Field(default=5.0, ge=0.0)
+    dialogue_excerpt: str = ""
+
+
+class KikoViralHook(BaseModel):
+    """Mandatory 0.0s scroll-stopping viral hook from Kiko over a high-impact flash-forward clip."""
+
+    hook_text: str = Field(..., min_length=6)
+    hook_visual_clip_start: float = Field(..., ge=0.0)
+    hook_visual_clip_end: float = Field(..., gt=0.0)
+    kiko_emotion_state: ActiveHookEmotion = "shocked"
+    hook_duration_sec: float = Field(default=2.4, ge=1.2, le=3.5)
+
+    @field_validator("kiko_emotion_state", mode="before")
+    @classmethod
+    def _normalize_emotion(cls, v: object) -> str:
+        raw = str(v or "shocked").strip().lower()
+        alias_map = {
+            "smirk": "smug",
+            "scheming": "suspicious",
+            "excited": "hyped",
+            "hype": "hyped",
+            "surprised": "shocked",
+            "scared": "horrified",
+            "angry": "shocked",
+            "amused": "laughing",
+        }
+        mapped = alias_map.get(raw, raw)
+        if mapped not in ("shocked", "hyped", "smug", "horrified", "laughing", "suspicious"):
+            return "shocked"
+        return mapped
+
+
+class StoryBeatRole(BaseModel):
+    """A mandatory structural plot beat in the full-movie StoryBlueprint."""
+
+    role: NarrativeRole
+    start_sec: float = Field(..., ge=0.0)
+    end_sec: float = Field(..., gt=0.0)
+    description: str = Field(..., min_length=3)
+    emotional_tone: str = "tense"
+    is_mandatory: bool = True
+
+
+class PlannedClip(BaseModel):
+    """One tightly-trimmed chronological clip selected to serve a StoryBlueprint beat."""
+
+    clip_id: int = Field(..., ge=1)
+    role: NarrativeRole
+    src_start_sec: float = Field(..., ge=0.0)
+    src_end_sec: float = Field(..., gt=0.0)
+    visual_description: str = ""
+    story_purpose: str = ""
+    allow_impact_pause: bool = False
+
+    @model_validator(mode="after")
+    def _validate_clip(self) -> PlannedClip:
+        if self.src_end_sec <= self.src_start_sec:
+            self.src_end_sec = round(self.src_start_sec + 2.5, 2)
+        return self
+
+
+class PartBlueprintPlan(BaseModel):
+    """Unified multi-part continuity manifest entry for one Short episode."""
+
+    part_number: int = Field(..., ge=1)
+    total_parts: int = Field(..., ge=1)
+    top_headline: str
+    act_goal: str
+    kiko_viral_hook: KikoViralHook
+    ordered_clips: list[PlannedClip] = Field(min_length=1)
+    cliffhanger_or_payoff_summary: str = ""
+    verified_callout_badge: Optional[str] = None
+    callout_trigger_role: NarrativeRole = "inciting_incident"
+
+
+class StoryBlueprint(BaseModel):
+    """Full-movie grounded narrative blueprint extracted BEFORE any clip cutting or scriptwriting."""
+
+    base_slug: str
+    work_title: str
+    genre: MovieGenre
+    content_bounds: ContentBounds
+    logline: str
+    characters: list[str] = Field(default_factory=list)
+    scene_log: list[SceneEntry] = Field(default_factory=list)
+    setup: StoryBeatRole
+    inciting_incident: StoryBeatRole
+    rising_action: list[StoryBeatRole] = Field(default_factory=list)
+    turning_point_cliffhanger: StoryBeatRole
+    climax: StoryBeatRole
+    resolution_payoff: StoryBeatRole
+    part_plans: list[PartBlueprintPlan] = Field(min_length=1)
+
+
+class QACriticResult(BaseModel):
+    """Structured result from qa_validator pre-render and post-render checks."""
+
+    passed: bool
+    failures: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    checks: dict = Field(default_factory=dict)
+    hallucinated_cues: list[dict] = Field(default_factory=list)

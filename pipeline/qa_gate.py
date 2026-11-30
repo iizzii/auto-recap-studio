@@ -298,6 +298,7 @@ def run_chapter_qa_gate(
     ending_coverage_pct: float | None = None,
     scene_cuts: list[float] | None = None,
     narration_sync_audit: dict[str, Any] | None = None,
+    qa_validator_report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run hard QA checks for chapter_commentary mode, write qa_report.json, exit 7 on failure."""
     from pipeline import chapter_commentator
@@ -313,10 +314,16 @@ def run_chapter_qa_gate(
     sync_tol = float(qa_cfg.get("av_sync_tolerance_sec", 0.15))
     target_lufs = float(audio_cfg.get("target_lufs", -14.0))
     min_share = float(cc_cfg.get("min_commentary_share", 0.35))
-    max_share = float(cc_cfg.get("max_commentary_share", 0.65))
+    max_share = float(cc_cfg.get("max_commentary_share", 0.88))
+    max_gap_limit = (
+        float(cc_cfg.get("max_impact_gap_sec", cc_cfg.get("max_silent_gap_sec", 3.5)))
+        if qa_validator_report is not None
+        else float(cc_cfg.get("max_silent_gap_sec", 18.5))
+    )
     min_emotions = int(cc_cfg.get("min_distinct_emotions", 6))
-    min_dur = 3.0 if mock_llm else max(45.0, float(cc_cfg.get("min_chapter_sec", 65.0)) - 15.0)
-    max_dur = float(cc_cfg.get("max_chapter_sec", 120.0)) + 20.0
+    min_dur = 3.0 if mock_llm else max(35.0, float(cc_cfg.get("min_chapter_sec", 65.0)) - 10.0)
+    raw_max_ch = float(cc_cfg.get("max_chapter_sec", 120.0))
+    max_dur = raw_max_ch + (5.0 if raw_max_ch <= 70.0 else 20.0)
 
     info = ffutil.probe(final_mp4)
     v_stream = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), None)
@@ -534,9 +541,9 @@ def run_chapter_qa_gate(
             failures.append(
                 f"Max raw cue timing drift {max_raw_drift:.2f}s > 3.0s limit (cue-cascade drift detected!)."
             )
-        if max_silent_gap > 18.5:
+        if max_silent_gap > max_gap_limit:
             failures.append(
-                f"Max silent commentary gap {max_silent_gap:.2f}s > 18.5s limit."
+                f"Max silent commentary gap {max_silent_gap:.2f}s > {max_gap_limit:.1f}s limit."
             )
         if v_dur > 0 and last_cue_end > v_dur - 0.35:
             failures.append(
@@ -588,6 +595,9 @@ def run_chapter_qa_gate(
             failures.append(
                 f"Multimodal narration-scene sync audit failed ({len(audit_issues)} misaligned cue(s)): {audit_issues[:4]}"
             )
+        if isinstance(qa_validator_report, dict) and not qa_validator_report.get("passed", True):
+            for qv_err in qa_validator_report.get("failures", [])[:6]:
+                failures.append(f"Story-First QA Critic FAILED: {qv_err}")
         if part_number == total_parts and eff_ending_cov is not None and float(eff_ending_cov) < 90.0:
             warnings.append(
                 f"Final part ending_coverage_pct={float(eff_ending_cov):.1f}% (< 90.0%)."
@@ -618,6 +628,7 @@ def run_chapter_qa_gate(
             "max_audio_sync_drift_sec": max_audio_sync_drift,
             "pre_cut_violations": pre_cut_violations,
             "narration_sync_audit": eff_sync_audit,
+            "qa_validator_passed": qa_validator_report.get("passed") if isinstance(qa_validator_report, dict) else None,
             "max_silent_gap_sec": max_silent_gap,
             "ending_coverage_pct": eff_ending_cov,
             "cta_end_offset_sec": round(cta_end_offset, 3),

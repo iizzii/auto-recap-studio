@@ -1568,3 +1568,126 @@ def assemble_condensed_chapter(
     map_path = project_dir / f"part_{act_plan.part_number}_timeline_map.json"
     map_path.write_text(json.dumps(timeline_map, indent=2) + "\n", encoding="utf-8")
     return chapter_raw, map_path, timeline_map
+
+
+def assemble_blueprint_chapter(
+    source_path: Path,
+    part_plan: Any,
+    bounds: Any,
+    dialogue_segments: list[dict[str, Any]],
+    project_dir: Path,
+    work_dir: Path,
+    config: dict[str, Any],
+    *,
+    mock_whisper: bool = False,
+) -> tuple[Path, Path, dict[str, Any]]:
+    """Assemble [0.0s flash-forward viral hook clip (2-3s)] + [chronological ordered_clips] strictly within ContentBounds."""
+    from pipeline import content_bounds
+
+    hook = part_plan.kiko_viral_hook
+    hs, he = content_bounds.clamp_range_to_bounds(
+        float(hook.hook_visual_clip_start),
+        float(hook.hook_visual_clip_end),
+        bounds,
+    )
+    if he - hs < 1.5:
+        he = round(min(float(bounds.story_end_sec), hs + 2.4), 2)
+    elif he - hs > 3.2:
+        he = round(hs + 2.6, 2)
+
+    all_segs: list[SceneSegment] = [
+        SceneSegment(
+            start_sec=hs,
+            end_sec=he,
+            why_kept=f"[hook_flash_forward] {hook.hook_text}",
+        )
+    ]
+    clip_meta_list: list[dict[str, Any]] = [
+        {
+            "clip_id": 0,
+            "role": "hook_flash_forward",
+            "src_start_sec": hs,
+            "src_end_sec": he,
+            "visual_description": f"High-impact flash-forward opening hook clip ({hs:.1f}s-{he:.1f}s)",
+            "story_purpose": "0.0s instant viral hook visual while Kiko speaks hook line",
+            "allow_impact_pause": False,
+        }
+    ]
+    for cl in part_plan.ordered_clips:
+        cs, ce = content_bounds.clamp_range_to_bounds(float(cl.src_start_sec), float(cl.src_end_sec), bounds)
+        if ce - cs < 1.5:
+            continue
+        all_segs.append(
+            SceneSegment(
+                start_sec=cs,
+                end_sec=ce,
+                why_kept=f"[{cl.role}] {cl.visual_description}",
+            )
+        )
+        clip_meta_list.append(
+            {
+                "clip_id": int(cl.clip_id),
+                "role": str(cl.role),
+                "src_start_sec": cs,
+                "src_end_sec": ce,
+                "visual_description": str(cl.visual_description),
+                "story_purpose": str(cl.story_purpose),
+                "allow_impact_pause": bool(cl.allow_impact_pause),
+            }
+        )
+
+    act_adapter = ActChapterPlan(
+        part_number=int(part_plan.part_number),
+        total_parts=int(part_plan.total_parts),
+        top_headline=str(part_plan.top_headline),
+        act_goal=str(part_plan.act_goal),
+        segments=all_segs,
+        cliffhanger_summary=str(part_plan.cliffhanger_or_payoff_summary or ""),
+    )
+    chapter_raw, map_path, timeline_map = assemble_condensed_chapter(
+        source_path=source_path,
+        act_plan=act_adapter,
+        dialogue_segments=dialogue_segments,
+        project_dir=project_dir,
+        work_dir=work_dir,
+        config=config,
+        mock_whisper=mock_whisper,
+        allowed_start=float(bounds.story_start_sec),
+        allowed_end=float(bounds.story_end_sec),
+    )
+
+    # Enrich each mapped segment with its exact narrative role, visual description & impact pause flag
+    enriched_clips: list[dict[str, Any]] = []
+    for seg_map, cm in zip(timeline_map.get("segments", []), clip_meta_list):
+        merged = {
+            **seg_map,
+            "clip_id": cm["clip_id"],
+            "role": cm["role"],
+            "visual_description": cm["visual_description"],
+            "story_purpose": cm["story_purpose"],
+            "allow_impact_pause": cm["allow_impact_pause"],
+        }
+        enriched_clips.append(merged)
+
+    # Compute verified post-beat callout badge timestamp (strictly AFTER callout_trigger_role starts!)
+    callout_start_sec: float | None = None
+    if part_plan.verified_callout_badge:
+        trig_role = str(part_plan.callout_trigger_role or "inciting_incident")
+        trig_match = [c for c in enriched_clips if c.get("role") == trig_role]
+        if trig_match:
+            tc = trig_match[0]
+            # Fire mid-way through or right after the trigger beat so the viewer has ALREADY seen it!
+            tc_s = float(tc["chapter_start_sec"])
+            tc_e = float(tc["chapter_end_sec"])
+            callout_start_sec = round(min(float(timeline_map["assembled_duration_sec"]) - 5.0, tc_s + 0.55 * (tc_e - tc_s)), 2)
+            callout_start_sec = max(tc_s + 1.0, callout_start_sec)
+
+    timeline_map["ordered_clips"] = enriched_clips
+    timeline_map["hook_visual_duration_sec"] = round(
+        float(enriched_clips[0]["chapter_end_sec"]) if enriched_clips else 2.5, 3
+    )
+    timeline_map["verified_callout_badge"] = part_plan.verified_callout_badge
+    timeline_map["callout_trigger_role"] = str(part_plan.callout_trigger_role)
+    timeline_map["callout_start_sec"] = callout_start_sec
+    map_path.write_text(json.dumps(timeline_map, indent=2) + "\n", encoding="utf-8")
+    return chapter_raw, map_path, timeline_map

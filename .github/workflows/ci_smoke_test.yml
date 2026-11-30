@@ -42,6 +42,9 @@ jobs:
       - name: Run unit tests
         run: python -m pytest tests/unit -v
 
+      - name: Run Story-First pipeline dry-run validator
+        run: python scripts/validate_story_pipeline.py
+
   # ── Job 2: End-to-end with synthetic media (all mocks) ────────────────
   e2e-synthetic:
     needs: lint-and-unit

@@ -228,21 +228,59 @@ def detect_active_crop(source_path: Path, sample_count: int = 5) -> tuple[int, i
     return (cw, ch, cx, cy)
 
 
+def detect_subject_center_x(video_path: Path, sample_count: int = 8) -> float:
+    """Return normalized [0.35..0.65] horizontal subject centroid via edge/motion energy for smart cropping."""
+    import cv2
+
+    cap = cv2.VideoCapture(str(video_path))
+    try:
+        fps = float(cap.get(cv2.CAP_PROP_FPS) or 30.0)
+        n_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        dur = (n_frames / fps) if fps > 0 and n_frames > 0 else 0.0
+        if dur <= 0.5:
+            return 0.5
+        centers: list[float] = []
+        for i in range(max(3, sample_count)):
+            ts = max(0.2, min(dur - 0.2, dur * (0.10 + 0.80 * (i / max(1, sample_count - 1)))))
+            cap.set(cv2.CAP_PROP_POS_MSEC, ts * 1000.0)
+            ok, fr = cap.read()
+            if not ok or fr is None:
+                continue
+            small = cv2.resize(fr, (160, 90), interpolation=cv2.INTER_AREA)
+            gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+            gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
+            gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
+            mag = np.sqrt(gx * gx + gy * gy)
+            col_energy = mag.mean(axis=0)
+            tot = float(col_energy.sum())
+            if tot > 1e-3:
+                xs = np.linspace(0.0, 1.0, len(col_energy), dtype=np.float32)
+                cx = float((col_energy * xs).sum() / tot)
+                centers.append(cx)
+        if not centers:
+            return 0.5
+        med_cx = float(statistics.median(centers))
+        return round(max(0.36, min(0.64, med_cx)), 3)
+    finally:
+        cap.release()
+
+
 def compute_vertical_layout(active_w: int, active_h: int) -> dict[str, int]:
     """Compute reconciled 63.5% Movie (y=0..1220) / 36.5% Compact Booth (y=1220..1920) layout.
 
-    - Upper Movie World (y=0..1220): full-bleed ambient blur, header at y=95..185, sharp movie
-      centered inside y=200..1050 (<=26% crop for 2.39:1 cinemascope, <=18% for 16:9) with 18px
-      feathered top/bottom alpha edge, and 1-word pop captions at y=1045..1145 (MarginV=775).
+    - Upper Movie World (y=0..1220): full-bleed ambient blur, header at y=95..185, larger sharp movie
+      centered inside y=200..1050 (<=30% smart subject-centered crop for cinemascope, <=28% for 16:9 ->
+      up to 840px tall so the movie fills vertical real estate without looking squished!), 18px feathered
+      top/bottom alpha edge, and 2-4 word dynamic phrase captions cleanly anchored below the movie edge.
     - Compact Dark Booth (y=1220..1920): 1080x700 Studio 2.0 room rendered inside a 1080x810 RGBA overlay
       mapped to y=1110..1920 (110px transparent headroom so raised paws/ears NEVER clip!).
     """
     aspect = active_w / max(1, active_h)
     is_cinemascope = aspect >= 2.1
-    max_crop = 0.26 if is_cinemascope else 0.18
+    max_crop = 0.30 if is_cinemascope else 0.28
     max_scaled_w = round(1080 / (1.0 - max_crop))
     raw_h = int(round(max_scaled_w / max(0.5, aspect))) & ~1
-    movie_h = max(480, min(660, raw_h)) if is_cinemascope else max(540, min(840, raw_h))
+    movie_h = max(540, min(660, raw_h)) if is_cinemascope else max(620, min(840, raw_h))
 
     stage_top = 200
     stage_bottom = 1050
@@ -608,24 +646,33 @@ def expand_movie_with_freezes(
     return expanded_mp4
 
 
-def _build_movie_stage_filter(src_w: int, src_h: int, pre: str, stage_w: int = 1080, stage_h: int = 612) -> str:
-    """Build crisp graded movie stage filter cropped cleanly to stage_w x stage_h (<=26% cinemascope / <=18% 16:9)."""
+def _build_movie_stage_filter(
+    src_w: int,
+    src_h: int,
+    pre: str,
+    stage_w: int = 1080,
+    stage_h: int = 612,
+    subject_center_x: float = 0.5,
+) -> str:
+    """Build crisp graded movie stage filter with smart subject-centered horizontal crop (<=30% scope / <=28% 16:9)."""
     aspect = src_w / max(1, src_h)
     grade = "eq=contrast=1.06:saturation=1.18:brightness=0.02,unsharp=5:5:0.6:5:5:0.0"
-    max_crop = 0.26 if aspect >= 2.1 else 0.18
+    max_crop = 0.30 if aspect >= 2.1 else 0.28
     max_scaled_w = round(stage_w / (1.0 - max_crop))
     needed_w_for_full_h = round(stage_h * aspect)
+    cx = max(0.36, min(0.64, float(subject_center_x)))
+    crop_x_expr = f"max(0,min(iw-{stage_w},iw*{cx:.3f}-{stage_w}/2))"
 
     if needed_w_for_full_h <= max_scaled_w + 8:
         return (
             f"[mov_stage_in]{pre}scale={stage_w}:{stage_h}:force_original_aspect_ratio=increase,"
-            f"crop={stage_w}:{stage_h},{grade}[mov_crisp]"
+            f"crop={stage_w}:{stage_h}:{crop_x_expr}:(ih-{stage_h})/2,{grade}[mov_crisp]"
         )
 
     fg_h = max(2, min(stage_h, int(round(max_scaled_w / aspect)) & ~1))
     return (
         f"[mov_stage_in]{pre}scale={max_scaled_w}:{fg_h}:force_original_aspect_ratio=increase,"
-        f"crop={stage_w}:{fg_h},{grade}[mov_crisp]"
+        f"crop={stage_w}:{fg_h}:{crop_x_expr}:(ih-{fg_h})/2,{grade}[mov_crisp]"
     )
 
 
@@ -641,6 +688,7 @@ def build_chapter_composite_filter_complex(
     chrome_input_idx: int,
     host_alpha_input_idx: int | None = None,
     ass_flt: str = "",
+    subject_center_x: float = 0.5,
 ) -> str:
     """Construct the reconciled 63.5/36.5 full-bleed + feathered movie + 3D pop-out FFmpeg filtergraph."""
     movie_world_h = int(layout.get("movie_world_h", 1220))
@@ -651,7 +699,14 @@ def build_chapter_composite_filter_complex(
     host_overlay_y = int(layout.get("host_overlay_y", divider_y - 110))
     host_overlay_h = int(layout.get("host_overlay_h", booth_h + 110))
 
-    stage_filter = _build_movie_stage_filter(active_w, active_h, pre, stage_w=1080, stage_h=movie_h)
+    stage_filter = _build_movie_stage_filter(
+        active_w,
+        active_h,
+        pre,
+        stage_w=1080,
+        stage_h=movie_h,
+        subject_center_x=subject_center_x,
+    )
 
     if has_host_alpha and host_alpha_input_idx is not None:
         host_chain = (
@@ -702,6 +757,7 @@ def compose_chapter_short(
     layout: dict[str, int] | None = None,
     crop_box: tuple[int, int, int, int] | None = None,
     host_alpha_mp4: Path | None = None,
+    subject_center_x: float = 0.5,
 ) -> Path:
     """Render 63.5/36.5 full-bleed 1080x1920 30fps Short with 3D pop-out alphamerge, feathered movie & auto-bleep."""
     cc_cfg = config.get("chapter_commentary", {})
@@ -736,7 +792,7 @@ def compose_chapter_short(
     sfx_path = Path(sfx_str) if sfx_str else None
     has_sfx = bool(sfx_path and sfx_path.is_file() and sfx_path.stat().st_size > 100)
 
-    # 1. Mix Audio: -6dB movie audio (surgically auto-bleeped) -> sidechain-ducked + -9 dBFS freeze SFX
+    # 1. Mix Audio: -6dB movie audio (surgically auto-bleeped) -> smooth sidechain-ducked + subtle warm sub-thump
     master_m4a = work_dir / "chapter_master_audio.m4a"
     seek_args = [] if source_is_assembled else ["-ss", f"{chapter_slice.start_sec:.3f}"]
     bleeped_words: list[dict[str, Any]] = []
@@ -767,7 +823,7 @@ def compose_chapter_short(
             mix_fc = (
                 f"[0:a]asplit=2[v_sc][v_mix];"
                 f"[1:a]volume={normal_db}dB[bg_lvl];"
-                f"[bg_lvl][v_sc]sidechaincompress=threshold=0.018:ratio=9:attack=12:release=280:makeup=1[bg_duck];"
+                f"[bg_lvl][v_sc]sidechaincompress=threshold=0.015:ratio=8:attack=15:release=320:makeup=1[bg_duck];"
                 f"[2:a]volume=0dB[sfx_lvl];"
                 f"[v_mix][bg_duck][sfx_lvl]amix=inputs=3:duration=first:normalize=0,"
                 f"loudnorm=I={target_lufs}:TP={true_peak}:LRA=7[out]"
@@ -776,7 +832,7 @@ def compose_chapter_short(
             mix_fc = (
                 f"[0:a]asplit=2[v_sc][v_mix];"
                 f"[1:a]volume={normal_db}dB[bg_lvl];"
-                f"[bg_lvl][v_sc]sidechaincompress=threshold=0.018:ratio=9:attack=12:release=280:makeup=1[bg_duck];"
+                f"[bg_lvl][v_sc]sidechaincompress=threshold=0.015:ratio=8:attack=15:release=320:makeup=1[bg_duck];"
                 f"[v_mix][bg_duck]amix=inputs=2:duration=first:normalize=0,"
                 f"loudnorm=I={target_lufs}:TP={true_peak}:LRA=7[out]"
             )
@@ -790,7 +846,7 @@ def compose_chapter_short(
             mix_fc = (
                 f"[0:a]asplit=2[v_sc][v_mix];"
                 f"[1:a]highpass=f=80,equalizer=f=1800:t=q:w=1.2:g=-4,volume={bgm_db}dB[bg_lvl];"
-                f"[bg_lvl][v_sc]sidechaincompress=threshold=0.025:ratio=5:attack=15:release=240[bg_duck];"
+                f"[bg_lvl][v_sc]sidechaincompress=threshold=0.022:ratio=5:attack=15:release=280[bg_duck];"
                 f"[2:a]volume=0dB[sfx_lvl];"
                 f"[v_mix][bg_duck][sfx_lvl]amix=inputs=3:duration=first:normalize=0,"
                 f"loudnorm=I={target_lufs}:TP={true_peak}:LRA=7[out]"
@@ -799,7 +855,7 @@ def compose_chapter_short(
             mix_fc = (
                 f"[0:a]asplit=2[v_sc][v_mix];"
                 f"[1:a]highpass=f=80,equalizer=f=1800:t=q:w=1.2:g=-4,volume={bgm_db}dB[bg_lvl];"
-                f"[bg_lvl][v_sc]sidechaincompress=threshold=0.025:ratio=5:attack=15:release=240[bg_duck];"
+                f"[bg_lvl][v_sc]sidechaincompress=threshold=0.022:ratio=5:attack=15:release=280[bg_duck];"
                 f"[v_mix][bg_duck]amix=inputs=2:duration=first:normalize=0,"
                 f"loudnorm=I={target_lufs}:TP={true_peak}:LRA=7[out]"
             )
@@ -869,6 +925,7 @@ def compose_chapter_short(
         chrome_input_idx=3,
         host_alpha_input_idx=host_alpha_idx,
         ass_flt=ass_flt,
+        subject_center_x=subject_center_x,
     )
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)

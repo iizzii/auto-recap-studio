@@ -382,19 +382,22 @@ def build_chapter_pop_captions(
     mock_tts: bool = False,
     seam_y: int | None = None,
 ) -> Path:
-    """Build crisp 1-word pop captions at y=1045..1145 (MarginV=775) with gold emphasis."""
+    """Build crisp 2-4 word dynamic phrase captions with active-word gold highlighting from t=0.0s."""
     cap_cfg = config.get("captions", {})
+    caption_mode = str(cap_cfg.get("mode", "phrase_chunk")).strip().lower()
     font_name = _resolve_font(
         str(cap_cfg.get("font_name", "Montserrat ExtraBold")),
         str(cap_cfg.get("font_fallback", "DejaVu Sans Bold")),
     )
-    font_size = int(cap_cfg.get("font_size", 90))
-    outline_px = int(cap_cfg.get("outline_px", 7))
+    default_font_sz = 90 if caption_mode == "single_word" else 76
+    font_size = int(cap_cfg.get("font_size", default_font_sz))
+    outline_px = int(cap_cfg.get("outline_px", 6))
     shadow_px = int(cap_cfg.get("shadow_px", 3))
+    default_margin_v = 775 if caption_mode == "single_word" else 805
     margin_v = (
         max(160, min(1400, 1920 - int(seam_y) - int(font_size * 0.46)))
         if seam_y is not None
-        else int(cap_cfg.get("chapter_margin_v", 775))
+        else int(cap_cfg.get("chapter_margin_v", default_margin_v))
     )
     white_ass = _hex_to_ass_bgr(str(cap_cfg.get("active_color", "#FFFFFF")))
     white_tag = _hex_to_ass_tag_bgr(str(cap_cfg.get("active_color", "#FFFFFF")))
@@ -439,62 +442,75 @@ def build_chapter_pop_captions(
     )
 
     events: list[str] = []
-    pop_tag = r"{\fscx92\fscy92\t(0,60,\fscx112\fscy112)\t(60,120,\fscx100\fscy100)}"
-    micro_merge_ms = 75.0
-    max_chunk_chars = 14
+    pop_tag = r"{\fscx95\fscy95\t(0,55,\fscx106\fscy106)\t(55,110,\fscx100\fscy100)}"
+    w_bounds = cap_cfg.get("words_per_chunk", [2, 4])
+    min_words = int(w_bounds[0]) if isinstance(w_bounds, (list, tuple)) and len(w_bounds) >= 2 else 2
+    max_words = int(w_bounds[1]) if isinstance(w_bounds, (list, tuple)) and len(w_bounds) >= 2 else 4
+    max_chars_line = int(cap_cfg.get("max_chars_per_line", 22))
 
     prev_end = 0.0
-    for cue in placed_timings:
+    for cue_idx, cue in enumerate(placed_timings):
         c_start = float(cue["start_sec"])
+        if cue_idx == 0 and c_start <= 0.15:
+            c_start = 0.0  # Ensure captions appear immediately on frame 1 during Kiko's 0.0s hook!
         c_end = float(cue["end_sec"])
         emp = str(cue.get("emphasis_word", ""))
         aligned = _align_cue_words(str(cue.get("text", "")), c_start, c_end, whisper_words)
-        if not aligned:
+        cleaned_aligned: list[tuple[str, float, float]] = [
+            (_clean_caption_word(rw), ws, we)
+            for rw, ws, we in aligned
+            if _clean_caption_word(rw)
+        ]
+        if not cleaned_aligned:
             continue
 
-        # Strictly 1 word per event: only merge 1-2 letter words if duration < 75ms
-        chunks: list[list[tuple[str, float, float]]] = []
-        idx = 0
-        while idx < len(aligned):
-            raw_w, ws, we = aligned[idx]
-            clean_w = _clean_caption_word(raw_w)
-            if not clean_w:
-                idx += 1
-                continue
-            dur_ms = (we - ws) * 1000.0
-            if (
-                idx + 1 < len(aligned)
-                and len(clean_w) <= 2
-                and dur_ms < micro_merge_ms
-                and not _is_emphasis_token(clean_w, emp)
-            ):
-                next_clean = _clean_caption_word(aligned[idx + 1][0])
-                if next_clean and len(clean_w) + 1 + len(next_clean) <= max_chunk_chars:
-                    chunks.append([aligned[idx], aligned[idx + 1]])
-                    idx += 2
-                    continue
-            chunks.append([aligned[idx]])
-            idx += 1
+        if caption_mode == "single_word":
+            chunks: list[list[tuple[str, float, float]]] = [[item] for item in cleaned_aligned]
+            for chunk in chunks:
+                s_t = max(prev_end, chunk[0][1])
+                e_t = max(s_t + 0.08, min(c_end + 0.04, chunk[-1][2]))
+                prev_end = e_t
+                disp = chunk[0][0]
+                styled = f"{{\\c{gold_tag}}}{disp}{{\\c{white_tag}}}" if _is_emphasis_token(disp, emp) else disp
+                events.append(
+                    f"Dialogue: 0,{_ass_time(s_t)},{_ass_time(e_t)},Default,,0,0,0,,{pop_tag}{styled}"
+                )
+            continue
 
-        for chunk in chunks:
-            s_t = max(prev_end, chunk[0][1])
-            e_t = max(s_t + 0.08, min(c_end + 0.04, chunk[-1][2]))
-            prev_end = e_t
-            styled_parts: list[str] = []
-            for raw_w, _, _ in chunk:
-                disp = _clean_caption_word(raw_w)
-                if not disp:
-                    continue
-                if _is_emphasis_token(disp, emp):
-                    styled_parts.append(f"{{\\c{gold_tag}}}{disp}{{\\c{white_tag}}}")
-                else:
-                    styled_parts.append(disp)
-            if not styled_parts:
-                continue
-            text_line = pop_tag + " ".join(styled_parts)
-            events.append(
-                f"Dialogue: 0,{_ass_time(s_t)},{_ass_time(e_t)},Default,,0,0,0,,{text_line}"
-            )
+        # 2-4 word dynamic phrase chunks with active-word gold highlighting
+        phrase_chunks = _chunk_words(
+            cleaned_aligned,
+            min_words=max(2, min_words),
+            max_words=max(3, max_words),
+            max_chars=max(16, max_chars_line),
+        )
+        # Avoid orphan 1-word tail chunk by folding it into the previous chunk if <= max_chars + 6
+        if len(phrase_chunks) >= 2 and len(phrase_chunks[-1]) == 1:
+            prev_len = sum(len(w) + 1 for w, _, _ in phrase_chunks[-2])
+            if prev_len + len(phrase_chunks[-1][0][0]) <= max_chars_line + 8 and len(phrase_chunks[-2]) < 4:
+                phrase_chunks[-2].extend(phrase_chunks.pop())
+
+        for p_idx, chunk in enumerate(phrase_chunks):
+            for w_idx, (_active_w, ws, we) in enumerate(chunk):
+                s_t = 0.0 if (cue_idx == 0 and p_idx == 0 and w_idx == 0 and c_start == 0.0) else max(prev_end, ws)
+                next_ws = chunk[w_idx + 1][1] if w_idx + 1 < len(chunk) else min(c_end + 0.03, we)
+                e_t = max(s_t + 0.07, next_ws)
+                prev_end = e_t
+
+                rendered_tokens: list[str] = []
+                for j, (tok, _, _) in enumerate(chunk):
+                    if j == w_idx:
+                        rendered_tokens.append(
+                            f"{{\\c{gold_tag}\\fscx108\\fscy108}}{tok}{{\\c{white_tag}\\fscx100\\fscy100}}"
+                        )
+                    elif _is_emphasis_token(tok, emp):
+                        rendered_tokens.append(f"{{\\c{gold_tag}}}{tok}{{\\c{white_tag}}}")
+                    else:
+                        rendered_tokens.append(tok)
+                lead_tag = pop_tag if w_idx == 0 else ""
+                events.append(
+                    f"Dialogue: 0,{_ass_time(s_t)},{_ass_time(e_t)},Default,,0,0,0,,{lead_tag}{' '.join(rendered_tokens)}"
+                )
 
     ass_path.parent.mkdir(parents=True, exist_ok=True)
     ass_path.write_text(header + "\n".join(events) + "\n", encoding="utf-8")

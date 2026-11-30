@@ -812,6 +812,8 @@ def validate_chapter_commentary(
     chapter_duration_sec: float | None = None,
     min_emotions: int = 6,
     require_freeze_frames: bool = False,
+    max_commentary_share: float = 0.88,
+    max_silent_gap_sec: float = 18.0,
 ) -> list[str]:
     """Validate a ChapterCommentaryScript against placeholder, repetition, cliché, pacing gap, and diversity rules."""
     errors: list[str] = []
@@ -856,40 +858,40 @@ def validate_chapter_commentary(
                     f"Cues {id_a} and {id_b} share >70% token overlap ({inter}/{max_len})."
                 )
 
-    # Emotion diversity across Kiko 2.0's 10 poses
+    # Emotion diversity across Kiko 3.0's 10 poses
     speaking_emotions = {c.emotion for c in cues}
     req_em = min(min_emotions, len(cues))
     if len(speaking_emotions) < req_em:
         errors.append(
             f"Only {len(speaking_emotions)} distinct emotions used ({sorted(speaking_emotions)}); "
-            f"need at least {req_em} across Kiko 2.0 poses (neutral/laughing/shocked/horrified/smug/hyped/sad/facepalm/disgusted/suspicious)."
+            f"need at least {req_em} across Kiko poses (neutral/laughing/shocked/horrified/smug/hyped/sad/facepalm/disgusted/suspicious)."
         )
 
-    # First cue hook check
-    first_start = min(c.start_sec for c in cues)
-    if first_start > 1.0:
-        errors.append(f"Cue 1 starts at {first_start:.2f}s; must start near 0.0s for instant hook.")
+    # First cue viral hook check
+    first_cue = min(cues, key=lambda c: c.start_sec)
+    if first_cue.start_sec > 0.25:
+        errors.append(f"Cue 1 starts at {first_cue.start_sec:.2f}s; must start at 0.0s for instant viral hook.")
 
     # Freeze-frame, pacing gap & estimated presence checks on full-length chapters
-    if chapter_duration_sec is not None and chapter_duration_sec >= 40.0:
+    if chapter_duration_sec is not None and chapter_duration_sec >= 35.0:
         freeze_cues = [c for c in cues if c.freeze_frame]
         if require_freeze_frames and len(freeze_cues) < 2:
             errors.append(
                 f"Expected 2-3 freeze_frame=true roast cues, got {len(freeze_cues)}."
             )
-        min_cues = max(8, min(10, int(chapter_duration_sec // 7.5)))
+        min_cues = max(8, min(13, int(chapter_duration_sec // 4.2)))
         if len(cues) < min_cues:
             errors.append(
                 f"Too few cues ({len(cues)}) for a {chapter_duration_sec:.0f}s chapter (need >= {min_cues}); "
-                "write 12-16 punchy 7-13 word reaction cues placed inside OPEN_GAPs or set freeze_frame=true right after a line!"
+                "write 13-18 punchy 7-12 word story cues so silent gaps stay <= 2.2s!"
             )
 
         max_gap, gap_at = _estimate_max_silent_gap(cues, chapter_duration_sec)
-        if max_gap > 18.0:
+        if max_gap > max_silent_gap_sec:
             mid_t = round(gap_at + max_gap * 0.5, 1)
             errors.append(
-                f"Max silent gap between cues is {max_gap:.1f}s (> 18.0s) from {gap_at:.1f}s to {gap_at + max_gap:.1f}s; "
-                f"INSERT a cue with freeze_frame=true right around {mid_t:.1f}s (between spoken lines) so silent gaps stay <= 15.0s!"
+                f"Max silent gap between cues is {max_gap:.1f}s (> {max_silent_gap_sec:.1f}s) from {gap_at:.1f}s to {gap_at + max_gap:.1f}s; "
+                f"ADD punchy narration cue(s) around {mid_t:.1f}s so there is ZERO dead air!"
             )
 
         total_words = sum(len(c.text.split()) for c in cues)
@@ -897,17 +899,17 @@ def validate_chapter_commentary(
         est_freeze = sum(min(3.5, max(1.5, c.freeze_duration_sec)) for c in freeze_cues)
         est_total = max(1.0, chapter_duration_sec + est_freeze)
         est_share = est_talk / est_total
-        if est_share < 0.29:
-            needed_words = round(0.40 * est_total * 3.65)
+        if est_share < 0.35:
+            needed_words = round(0.55 * est_total * 3.65)
             deficit = max(15, needed_words - total_words)
             errors.append(
-                f"Estimated commentary share {est_share:.0%} ({total_words} words) is too low (<29%); "
-                f"ADD ~{deficit} MORE WORDS across 12-16 crisp 8-13 word punchy reaction/roast cues (placed inside OPEN_GAPs or freeze_frame=true!)."
+                f"Estimated commentary share {est_share:.0%} ({total_words} words) is too low (<35%); "
+                f"ADD ~{deficit} MORE WORDS across 13-18 crisp 7-12 word story cues to eliminate dead air."
             )
-        elif est_share > 0.62:
+        elif est_share > max_commentary_share:
             errors.append(
-                f"Estimated commentary share {est_share:.0%} ({total_words} words) is too high (>62%); "
-                "tighten cue lengths to 7-13 words so the movie breathes."
+                f"Estimated commentary share {est_share:.0%} ({total_words} words) is too high (>{max_commentary_share:.0%}); "
+                "tighten cue lengths slightly so impact beats breathe."
             )
 
     return errors
@@ -1003,11 +1005,14 @@ def generate_chapter_commentary(
     next_cliffhanger_goal: str = "",
     genre_hint: str = "",
     top_headline: str = "",
+    story_blueprint: Any = None,
+    part_plan: Any = None,
+    ordered_clips: list[dict[str, Any]] | None = None,
     mock_llm: bool = False,
     extra_feedback: str = "",
     previous_script_json: str = "",
 ) -> ChapterCommentaryScript:
-    """Generate a validated ChapterCommentaryScript by natively watching+hearing the MP4 proxy.
+    """Generate a Story-First grounded ChapterCommentaryScript by watching the MP4 proxy alongside StoryBlueprint.
 
     Fail-fast: when mock_llm=False, NEVER silently falls back to mock/placeholder lines.
     """
@@ -1016,6 +1021,12 @@ def generate_chapter_commentary(
         script = _mock_commentary_script(
             chapter_slice, work_title, genre_hint=genre_hint or "comedy", top_headline=top_headline
         )
+        if part_plan is not None and script.cues:
+            hk = part_plan.kiko_viral_hook
+            script.cues[0].start_sec = 0.0
+            script.cues[0].text = hk.hook_text
+            script.cues[0].emotion = hk.kiko_emotion_state
+            script.cues[0].max_duration_sec = min(3.0, max(1.8, float(hk.hook_duration_sec)))
         errs = validate_chapter_commentary(script, chapter_duration_sec=None, min_emotions=5)
         if errs:
             raise RuntimeError(f"Mock commentary script failed validation: {errs}")
@@ -1036,14 +1047,51 @@ def generate_chapter_commentary(
         ]
         gaps_str = "\n".join(gap_lines[:45])
 
-    timeline_block = dialogue_timeline.strip() or subtitles_text.strip() or "(Mostly visual / non-verbal audio)"
+    blueprint_block = ""
+    if story_blueprint is not None:
+        bp_lines = [
+            "GROUNDED FULL-MOVIE STORY_BLUEPRINT (ABSOLUTE TRUTH — NEVER CONTRADICT!):",
+            f"- LOGLINE: {story_blueprint.logline}",
+            f"- CHARACTERS: {', '.join(story_blueprint.characters)}",
+            f"- SETUP: {story_blueprint.setup.description}",
+            f"- INCITING_INCIDENT: {story_blueprint.inciting_incident.description}",
+            f"- TURNING_POINT: {story_blueprint.turning_point_cliffhanger.description}",
+            f"- CLIMAX: {story_blueprint.climax.description}",
+            f"- RESOLUTION_PAYOFF: {story_blueprint.resolution_payoff.description}",
+        ]
+        if part_plan is not None:
+            hk = part_plan.kiko_viral_hook
+            bp_lines.extend(
+                [
+                    "",
+                    "MANDATORY CUE 1 (t = 0.0s KIKO_VIRAL_HOOK — USE THIS EXACT HOOK & EMOTION!):",
+                    f"- hook_text: \"{hk.hook_text}\"",
+                    f"- kiko_emotion_state: \"{hk.kiko_emotion_state}\"",
+                    f"- hook_duration_sec: {float(hk.hook_duration_sec):.2f}s (plays over Clip 0 flash-forward at 0.0s..{float(hk.hook_duration_sec):.2f}s!)",
+                ]
+            )
+        if ordered_clips:
+            bp_lines.append("")
+            bp_lines.append("ORDERED_CLIPS ON SCREEN (exact chapter timestamps & what is ACTUALLY happening):")
+            for cl in ordered_clips:
+                imp_tag = " [ALLOW_IMPACT_PAUSE]" if cl.get("allow_impact_pause") else ""
+                bp_lines.append(
+                    f"  - [{float(cl['chapter_start_sec']):05.1f}s-{float(cl['chapter_end_sec']):05.1f}s] "
+                    f"ROLE={cl.get('role', 'story')}{imp_tag}: {cl.get('visual_description', '')} "
+                    f"(Purpose: {cl.get('story_purpose', '')})"
+                )
+        blueprint_block = "\n".join(bp_lines) + "\n\n"
+
+    timeline_block = dialogue_timeline.strip() or subtitles_text.strip() or "(Dialogue-free / visual storytelling — narrate continuously with <= 2.0s gaps!)"
     headline_str = top_headline or chapter_slice.top_headline or ""
-    target_words = max(135, round(0.46 * (dur + 9.0) * 3.65))
+    is_tight_short = story_blueprint is not None or dur <= 62.0
+    target_words = max(130, round(0.68 * dur * 3.45)) if is_tight_short else max(135, round(0.46 * (dur + 9.0) * 3.65))
+    max_gap_note = "max silent gap <= 2.2s (NO dead air!)" if is_tight_short else "max silent gap <= 12.0s!"
     cta_anchor = round(min(dur, max(dur - 0.12, last_movie_word_end + 0.30)), 2) if last_movie_word_end > 0.0 else round(dur - 0.12, 2)
     cta_rule = (
-        f"MANDATORY ENDING CTA TIMESTAMP: {cta_anchor:.2f}s (freeze_frame=true, freeze_duration_sec=2.6) — strictly AFTER final movie dialogue! Say 'tomorrow' ONLY (NEVER mention any clock time like '7 PM' or 'IST')."
+        f"MANDATORY ENDING CTA TIMESTAMP: {cta_anchor:.2f}s (freeze_frame=true, freeze_duration_sec=2.2) — strictly AFTER final movie action! Say 'tomorrow' ONLY (NEVER mention any clock time)."
         if chapter_slice.part_number < chapter_slice.total_parts
-        else "FINAL PART: close on the final twist payoff with a witty roast + quick comment-bait question + follow for tomorrow's film (NEVER mention any clock time)."
+        else "FINAL PART: react to the RESOLUTION_PAYOFF punchline right before credits, then ask viewers to rate it 1-10 & follow for tomorrow's film (NEVER mention any clock time)."
     )
     meta = (
         f"WORK_TITLE: {work_title}\n"
@@ -1052,9 +1100,10 @@ def generate_chapter_commentary(
         f"TOP_HEADLINE: {headline_str}\n"
         f"CHAPTER_DURATION_SEC: {dur:.2f}s\n"
         f"{cta_rule}\n"
-        f"TARGET_TOTAL_SPOKEN_WORDS: ~{target_words} words across 14-17 punchy 8-13 word cues (max silent gap <= 12.0s!)\n"
+        f"TARGET_TOTAL_SPOKEN_WORDS: ~{target_words} words across 13-17 punchy 7-12 word cues ({max_gap_note})\n"
         f"PREVIOUS_CLIFFHANGER: {previous_cliffhanger or 'None (Part 1 opening)'}\n"
-        f"NEXT_CLIFFHANGER_GOAL: {next_cliffhanger_goal or 'Deliver a sharp final twist/payoff'}\n"
+        f"NEXT_CLIFFHANGER_GOAL: {next_cliffhanger_goal or 'Deliver the true final twist/payoff'}\n\n"
+        f"{blueprint_block}"
         f"OPEN_GAPS (best windows for freeze_frame=false cues):\n{gaps_str or '  (see timeline below)'}\n\n"
         f"DIALOGUE_TIMELINE:\n{timeline_block[:7000]}"
     )
@@ -1098,12 +1147,28 @@ def generate_chapter_commentary(
             ev_e = round(max(0.0, min(dur, float(ev_e_raw))), 2) if ev_e_raw is not None else None
             if ev_s is not None and ev_e is not None and ev_e < ev_s:
                 ev_e = ev_s
-            max_d = max(1.0, float(c.get("max_duration_sec", 3.5)))
+            max_d = max(1.0, float(c.get("max_duration_sec", 3.2)))
             is_frz = bool(c.get("freeze_frame", False))
             fdur = float(c.get("freeze_duration_sec", 0.0)) if is_frz else 0.0
             if is_frz:
-                fdur = round(min(4.0, max(1.5, fdur or 2.4)), 2)
+                fdur = round(min(2.6 if is_tight_short else 4.0, max(1.4, fdur or 2.0)), 2)
             txt = strip_release_clock_time(str(c.get("text", "")).strip())
+            emo = str(c.get("emotion", "neutral")).strip().lower()
+            # Enforce locked 0.0s Kiko viral hook on Cue 1 when part_plan is provided
+            if idx == 1 and part_plan is not None:
+                hk = part_plan.kiko_viral_hook
+                if emo in ("neutral", "idle", "sad", "facepalm"):
+                    emo = str(hk.kiko_emotion_state)
+                if len(txt.split()) < 5 or len(txt.split()) > 14 or any(
+                    txt.lower().startswith(b)
+                    for b in ("hey guys", "welcome back", "today we", "in this movie", "let's check")
+                ):
+                    txt = str(hk.hook_text)
+                max_d = min(3.0, max(1.8, float(hk.hook_duration_sec)))
+                is_frz = False
+                fdur = 0.0
+                ev_s = 0.0
+                ev_e = round(float(hk.hook_duration_sec), 2)
             norm_cues.append(
                 {
                     "cue_id": idx,
@@ -1111,8 +1176,8 @@ def generate_chapter_commentary(
                     "max_duration_sec": round(max_d, 2),
                     "text": txt,
                     "emphasis_word": _pick_emphasis_word(txt, str(c.get("emphasis_word", ""))),
-                    "emotion": c.get("emotion", "neutral"),
-                    "pause_emotion": c.get("pause_emotion", "neutral"),
+                    "emotion": emo,
+                    "pause_emotion": c.get("pause_emotion", "suspicious" if idx == 1 else "neutral"),
                     "freeze_frame": is_frz,
                     "freeze_duration_sec": fdur,
                     "visual_event_sec": ev_s,
@@ -1149,11 +1214,20 @@ def generate_chapter_commentary(
         kept_texts = {c.text[:45] for c in script.cues}
         dropped_ts = [f"{t:.1f}s" for t, snip in pre_drop_cues if snip not in kept_texts]
 
+        cc_cfg_v = config.get("chapter_commentary", {})
+        eff_max_share = float(cc_cfg_v.get("max_commentary_share", 0.88))
+        eff_max_gap = (
+            float(cc_cfg_v.get("max_silent_gap_sec", 3.0))
+            if (story_blueprint is not None or part_plan is not None)
+            else float(cc_cfg_v.get("max_silent_gap_sec", 18.0))
+        )
         errs = validate_chapter_commentary(
             script,
             chapter_duration_sec=dur,
             min_emotions=min_emotions,
-            require_freeze_frames=(dur >= 40.0),
+            require_freeze_frames=(dur >= 35.0),
+            max_commentary_share=eff_max_share,
+            max_silent_gap_sec=eff_max_gap,
         )
         if not errs:
             return script
@@ -1432,29 +1506,22 @@ def _synth_freeze_sfx_track(
     out_wav: Path,
     sr: int = 48000,
 ) -> Path:
-    """Synthesize punchy 150ms vinyl record-scratch + camera-pop freeze SFX at -8 dBFS (zero clipping)."""
+    """Synthesize a subtle 115ms cinematic low-pass sub-thump (-19 dBFS) on freeze beats (no harsh cartoon SFX)."""
     total_samples = max(sr, round(total_duration * sr))
     track = np.zeros(total_samples, dtype=np.float32)
 
-    # 150ms crisp downward pitch-sweep (980Hz -> 78Hz) + vinyl scratch chirp + camera-pop transient
-    pop_dur = 0.15
+    pop_dur = 0.115
     n_pop = round(pop_dur * sr)
     t = np.linspace(0.0, pop_dur, n_pop, endpoint=False, dtype=np.float32)
-    freq = 902.0 * np.exp(-21.0 * t) + 78.0
+    # Warm gentle downward sub-bass pulse (210Hz -> 62Hz) with smooth Hann-style envelope (zero harsh treble click!)
+    freq = 148.0 * np.exp(-24.0 * t) + 62.0
     phase = 2.0 * np.pi * np.cumsum(freq) / sr
-    fade_in = np.minimum(t / 0.0025, 1.0)
-    fade_out = np.clip((pop_dur - t) / 0.018, 0.0, 1.0)
-    sweep = np.sin(phase) * np.exp(-9.5 * t) * fade_in * fade_out
+    fade_in = np.minimum(t / 0.008, 1.0)
+    fade_out = np.clip((pop_dur - t) / 0.045, 0.0, 1.0)
+    raw_sfx = (np.sin(phase) * np.exp(-14.0 * t) * fade_in * fade_out).astype(np.float32)
 
-    # Crisp vinyl-scratch harmonic chirp (2.6kHz -> 620Hz over first 50ms) + punchy camera-pop click
-    scratch_f = 1980.0 * np.exp(-44.0 * t) + 620.0
-    scratch_p = 2.0 * np.pi * np.cumsum(scratch_f) / sr
-    scratch = 0.42 * np.sin(scratch_p) * np.exp(-46.0 * t) * fade_in
-    click = 0.50 * np.sin(2.0 * np.pi * 2050.0 * t) * np.exp(-155.0 * t) * fade_in
-
-    raw_sfx = (sweep + scratch + click).astype(np.float32)
     peak = float(np.max(np.abs(raw_sfx))) or 1.0
-    target_peak = 10.0 ** (-8.0 / 20.0)  # Exact -8 dBFS peak (~0.3981) — clearly audible snap!
+    target_peak = 10.0 ** (-19.0 / 20.0)  # Subtle -19 dBFS cinematic pulse (never jarring!)
     pop = (raw_sfx / peak) * target_peak
 
     for ev in freeze_events:
@@ -1627,8 +1694,14 @@ def synthesize_timed_commentary(
             and (is_last or (len(freeze_events) < max_mid_freezes and (t_raw - last_freeze_raw) >= 4.0))
         )
         skip_cue = False
+        is_instant_hook = idx == 0 and orig_start_sec <= 0.15
 
-        if not want_freeze and busy:
+        if is_instant_hook:
+            # Lock Kiko's 0.0s viral hook strictly at t=0.00s over the flash-forward visual (movie ducks smoothly)
+            t_raw = 0.0
+            orig_start_sec = 0.0
+
+        if not want_freeze and busy and not is_instant_hook:
             t_exp_tent = max(cursor_exp, t_raw + cumulative_shift)
             raw_eff_start = max(0.0, t_exp_tent - cumulative_shift)
             ov = compute_busy_overlap(raw_eff_start, raw_eff_start + dur, busy)
@@ -1897,7 +1970,7 @@ def synthesize_timed_commentary(
             cursor_exp = voice_end + min_gap
             last_placed_raw_end = max(last_placed_raw_end, raw_end_sec)
 
-            ov = compute_busy_overlap(placed_raw_sec, placed_raw_sec + dur, busy)
+            ov = 0.0 if is_instant_hook else compute_busy_overlap(placed_raw_sec, placed_raw_sec + dur, busy)
             max_dialogue_overlap = max(max_dialogue_overlap, ov)
             pre_early = round(max(0.0, ev_start - placed_raw_sec), 3) if (ev_start is not None and idx > 0) else 0.0
             late_start = (

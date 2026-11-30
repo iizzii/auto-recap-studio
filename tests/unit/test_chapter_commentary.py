@@ -472,19 +472,35 @@ def test_clean_1word_pop_captions_strip_periods_and_commas(tmp_path: Path) -> No
             "emotion": "shocked",
         }
     ]
-    ass_path = tmp_path / "pop.ass"
+    # 1. Default Story-First mode: 2-4 word dynamic phrase chunks with active-word gold highlight (76pt, MarginV=805)
+    ass_phrase = tmp_path / "phrase.ass"
     caption_engine.build_chapter_pop_captions(
-        timings, tmp_path / "missing.wav", ass_path, {}, mock_tts=True, seam_y=None
+        timings, tmp_path / "missing.wav", ass_phrase, {}, mock_tts=True, seam_y=None
     )
-    ass_text = ass_path.read_text(encoding="utf-8")
-    assert qa_gate._find_trailing_punct_caption_tokens(ass_path) == []
-    assert "LOOK!" in ass_text
-    assert "WAIT?" in ass_text
-    assert "THEM." not in ass_text
-    assert "WOODS," not in ass_text
+    phrase_text = ass_phrase.read_text(encoding="utf-8")
+    assert qa_gate._find_trailing_punct_caption_tokens(ass_phrase) == []
+    assert "LOOK!" in phrase_text
+    assert "WAIT?" in phrase_text
+    assert "THEM." not in phrase_text
+    assert "WOODS," not in phrase_text
+    assert "WE" in phrase_text and "LEFT" in phrase_text
+    assert ",76," in phrase_text
+    assert ",2,44,44,805,1" in phrase_text
+    assert "Dialogue: 0,0:00:00.00," in phrase_text
+
+    # 2. Explicit single_word mode remains supported when configured
+    ass_single = tmp_path / "pop.ass"
+    caption_engine.build_chapter_pop_captions(
+        timings,
+        tmp_path / "missing.wav",
+        ass_single,
+        {"captions": {"mode": "single_word"}},
+        mock_tts=True,
+        seam_y=None,
+    )
+    ass_text = ass_single.read_text(encoding="utf-8")
+    assert qa_gate._find_trailing_punct_caption_tokens(ass_single) == []
     assert "WE LEFT" not in ass_text
-    assert "THE GREEN" not in ass_text
-    # Studio 2.0 63.5/36.5 caption band: 90pt font, Alignment=2, MarginV=775 (y=1045..1145)
     assert ",90," in ass_text
     assert ",2,40,40,775,1" in ass_text
 
@@ -853,7 +869,7 @@ def test_part3_ending_coverage_guard_enforces_final_8_percent() -> None:
 
 
 def test_freeze_sfx_normalized_to_minus_8_dbfs(tmp_path: Path) -> None:
-    """Freeze record-scratch/pop SFX must hit audible -8 dBFS (~0.398 peak) without clipping."""
+    """Freeze transition SFX must be a subtle warm sub-thump (~-19 dBFS / ~0.11 peak) with zero jarring scratch/clipping."""
     import wave
 
     sfx_wav = tmp_path / "sfx.wav"
@@ -863,7 +879,7 @@ def test_freeze_sfx_normalized_to_minus_8_dbfs(tmp_path: Path) -> None:
     with wave.open(str(sfx_wav), "rb") as wf:
         pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
     peak = float(np.max(np.abs(pcm)))
-    assert 0.36 <= peak <= 0.43
+    assert 0.08 <= peak <= 0.16
 
 
 def test_generate_host_assets_cli_booths_only_flag() -> None:

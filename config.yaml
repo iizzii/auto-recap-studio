@@ -2,21 +2,23 @@ pipeline:
   default_mode: chapter_commentary
 
 chapter_commentary:
-  target_chapter_sec: 82.0
-  min_chapter_sec: 65.0
-  max_chapter_sec: 120.0
+  target_chapter_sec: 50.0
+  min_chapter_sec: 40.0
+  max_chapter_sec: 65.0
   contact_sheet_interval_sec: 2.0
   storyboard_interval_sec: 5.0
   source_audio_normal_db: -6.0
   source_audio_ducked_db: -18.0
   bgm_fallback_db: -15.0
-  min_gap_between_lines_sec: 0.30
-  max_line_speedup: 1.14
-  audio_crossfade_sec: 0.12
+  min_gap_between_lines_sec: 0.25
+  max_line_speedup: 1.16
+  audio_crossfade_sec: 0.10
   freeze_zoom_end: 1.12
-  min_commentary_share: 0.28
-  max_commentary_share: 0.65
-  min_distinct_emotions: 5
+  min_commentary_share: 0.42
+  max_commentary_share: 0.88
+  max_silent_gap_sec: 2.5
+  max_impact_gap_sec: 3.5
+  min_distinct_emotions: 6
   reaction_lag_sec: 0.35
 
 host:
@@ -46,12 +48,12 @@ runtime:
   fps: 30
   width: 1080
   height: 1920
-  min_duration_sec: 45
-  max_duration_sec: 175
+  min_duration_sec: 38
+  max_duration_sec: 70
   work_dir: /tmp/recap_work
   min_free_disk_gb: 4
   threads: 2
-  time_budget_minutes: 55
+  time_budget_minutes: 150
 
 rights:
   strict_rights_check: true
@@ -62,7 +64,7 @@ source:
   exclude_head_sec: 12
   exclude_tail_pct: 8
   auto_detect_end_credits: true
-  max_auto_credit_tail_pct: 30
+  max_auto_credit_tail_pct: 35
   auto_transcribe_source: true
   whisper_model_fallback: base.en
   subtitle_language: en
@@ -159,25 +161,25 @@ grade:
   unsharp: "5:5:0.7:5:5:0.0"
 
 captions:
-  mode: single_word
+  mode: phrase_chunk
   model: base.en
   device: cpu
   compute_type: int8
   cpu_threads: 2
-  words_per_chunk: [1, 1]
+  words_per_chunk: [2, 4]
   min_word_display_ms: 110
-  max_chars_per_line: 16
+  max_chars_per_line: 22
   font_name: "Montserrat ExtraBold"
   font_fallback: "DejaVu Sans Bold"
-  font_size: 90
-  outline_px: 7
+  font_size: 76
+  outline_px: 6
   shadow_px: 3
   active_color: "#FFFFFF"
   inactive_color: "#FFFFFF"
   emphasis_color: "#FFD84D"
   alignment: 2
   margin_v: 500
-  chapter_margin_v: 775
+  chapter_margin_v: 805
   accent_rotation: ["#FFFFFF"]
 
 audio:

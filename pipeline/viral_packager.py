@@ -469,15 +469,14 @@ def _synth_outro_voice_wav(
 
 
 def _write_outro_pop_ass(text: str, total_dur: float, out_ass: Path) -> Path:
-    """Generate punchy 1-word-at-a-time gold/white ASS captions synced across the outro clip."""
-    words = [w.strip() for w in text.split() if w.strip()]
+    """Generate dynamic 2-4 word phrase-chunk gold/white ASS captions synced across the outro clip."""
+    words = [w.strip().rstrip(".,;") for w in text.split() if w.strip().rstrip(".,;")]
     if not words:
         out_ass.write_text("", encoding="utf-8")
         return out_ass
 
-    highlight_words = {"FOLLOW", "PART", "2", "3", "TOMORROW", "COMMENTS", "RATE", "INSANE", "NEXT"}
-    start_t = 0.16
-    usable_dur = max(0.8, total_dur - 0.56)
+    start_t = 0.14
+    usable_dur = max(0.8, total_dur - 0.54)
     weights = [max(2, len(re.sub(r"[^A-Za-z0-9]", "", w))) for w in words]
     w_sum = float(sum(weights))
 
@@ -498,24 +497,48 @@ def _write_outro_pop_ass(text: str, total_dur: float, out_ass: Path) -> Path:
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: Pop,Montserrat ExtraBold,94,&H00FFFFFF,&H00FFFFFF,&H000A0C12,&H80000000,"
-        "-1,0,0,0,100,100,0,0,1,8,3,2,40,40,775,1\n\n"
+        "Style: Pop,Montserrat ExtraBold,76,&H00FFFFFF,&H00FFFFFF,&H000A0C12,&H80000000,"
+        "-1,0,0,0,100,100,0,0,1,6,3,2,44,44,805,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
-    events: list[str] = []
+    # Build word slots and pack into 2-4 word phrase chunks
+    slots: list[tuple[str, float, float]] = []
     cur = start_t
     for w, wt in zip(words, weights, strict=True):
         dur_w = max(0.11, usable_dur * (wt / w_sum))
         end_w = min(total_dur - 0.10, cur + dur_w)
-        clean_up = re.sub(r"[^A-Za-z0-9]", "", w).upper()
         disp = w.upper().replace("{", "").replace("}", "")
-        if clean_up in highlight_words:
-            styled = f"{{\\c&H004DD8FF&\\fscx112\\fscy112}}{disp}"
-        else:
-            styled = disp
-        events.append(f"Dialogue: 0,{_fmt(cur)},{_fmt(end_w)},Pop,,0,0,0,,{styled}")
+        slots.append((disp, cur, end_w))
         cur = end_w
+
+    chunks: list[list[tuple[str, float, float]]] = []
+    idx = 0
+    while idx < len(slots):
+        chunk: list[tuple[str, float, float]] = []
+        chars = 0
+        while idx < len(slots) and len(chunk) < 4:
+            cand = slots[idx][0]
+            add_len = len(cand) + (1 if chunk else 0)
+            if chunk and chars + add_len > 22:
+                break
+            chunk.append(slots[idx])
+            chars += add_len
+            idx += 1
+        chunks.append(chunk)
+
+    events: list[str] = []
+    for chunk in chunks:
+        for active_i, (_w, ws, we) in enumerate(chunk):
+            if we <= ws + 0.02:
+                continue
+            parts_txt: list[str] = []
+            for j, (tok, _js, _je) in enumerate(chunk):
+                if j == active_i:
+                    parts_txt.append(f"{{\\c&H004DD8FF&\\fscx108\\fscy108}}{tok}{{\\c&H00FFFFFF&\\fscx100\\fscy100}}")
+                else:
+                    parts_txt.append(tok)
+            events.append(f"Dialogue: 0,{_fmt(ws)},{_fmt(we)},Pop,,0,0,0,,{' '.join(parts_txt)}")
 
     out_ass.parent.mkdir(parents=True, exist_ok=True)
     out_ass.write_text(header + "\n".join(events) + "\n", encoding="utf-8")
@@ -679,12 +702,14 @@ def enhance_reel_for_virality(
     config: dict[str, Any],
     append_spoken_outro: bool = True,
     voice_name: str | None = None,
+    opening_pill_label: str | None = None,
+    mid_badge_label: str | None = None,
+    mid_badge_start_sec: float | None = None,
     mock_tts: bool = False,
 ) -> Path:
-    """Upgrade a 1080x1920 30fps Reel with opening hook pill, Kiko spoken Follow-CTA Outro & comment badge.
+    """Upgrade a 1080x1920 30fps Reel with truthful beat-synced comment badge & optional Kiko Follow-CTA Outro.
 
-    NOTE: The neon completion progress bar is rendered strictly BEHIND Kiko inside ``host_animator.py``
-    so no horizontal line EVER draws across Kiko's head, ears, or raised paws!
+    NEVER injects misleading hardcoded 'WAIT FOR THE ENDING' / 'WAIT FOR THE TWIST' pills!
     """
     work_dir.mkdir(parents=True, exist_ok=True)
     main_dur = max(1.0, ffutil.duration(input_mp4))
@@ -713,12 +738,12 @@ def enhance_reel_for_virality(
                 str(last_frame_png),
             ]
         )
-        # 3. Render REAL animated lip-synced Kiko 2.0 (hyped -> smug) with progress bar BEHIND Kiko
+        # 3. Render REAL animated lip-synced Kiko 3.0 (hyped -> smug) with progress bar BEHIND Kiko
         switch_t = round(outro_dur * 0.62, 3)
         outro_timings = [
             {
                 "cue_id": 901,
-                "start_sec": 0.12,
+                "start_sec": 0.0,
                 "end_sec": switch_t,
                 "emotion": "hyped",
                 "pause_emotion": "hyped",
@@ -792,86 +817,111 @@ def enhance_reel_for_virality(
         )
         outro_dur = max(1.0, ffutil.duration(outro_mp4))
 
-    # 5. Assemble final Viral-Enhanced MP4: opening retention pill + mid-video comment badge (NO overlay across Kiko!)
+    # 5. Assemble final Viral-Enhanced MP4: ONLY verified truthful badges synced AFTER the relevant story beat!
     total_dur = main_dur + outro_dur
-    hook_label = "WAIT FOR THE ENDING" if (total_parts > 1 and part < total_parts) else "WAIT FOR THE TWIST"
-    hook_pill_png = _render_top_pill_png(hook_label, genre, work_dir / "opening_hook_pill.png", accent_fill=True)
-    badge_png = _render_mid_comment_badge_png(viral_pkg.mid_video_prompt, genre, work_dir / "mid_comment_badge.png")
+    clean_open_pill = str(opening_pill_label or "").strip().upper()
+    if part < total_parts and ("ENDING" in clean_open_pill or "FINALE" in clean_open_pill):
+        clean_open_pill = ""
+    show_open_pill = bool(clean_open_pill)
+    hook_pill_png: Path | None = (
+        _render_top_pill_png(clean_open_pill, genre, work_dir / "opening_hook_pill.png", accent_fill=True)
+        if show_open_pill
+        else None
+    )
 
-    hook_end = round(min(3.1, max(1.5, main_dur * 0.25)), 2)
-    badge_start = round(max(6.0, main_dur * 0.48), 2)
-    badge_end = round(min(main_dur - 4.0, badge_start + 4.5), 2)
-    show_badge = badge_end > badge_start + 1.0
+    eff_badge_text = (
+        str(mid_badge_label).strip()
+        if mid_badge_label is not None
+        else str(viral_pkg.mid_video_prompt or "").strip()
+    )
+    if part < total_parts and ("ENDING" in eff_badge_text.upper() or "FINALE" in eff_badge_text.upper()):
+        eff_badge_text = ""
+    badge_start = (
+        round(max(6.0, float(mid_badge_start_sec)), 2)
+        if mid_badge_start_sec is not None
+        else round(max(12.0, main_dur * 0.56), 2)
+    )
+    badge_end = round(min(main_dur - 3.5, badge_start + 4.2), 2)
+    show_badge = bool(eff_badge_text) and (badge_end > badge_start + 1.0)
+    badge_png: Path | None = (
+        _render_mid_comment_badge_png(eff_badge_text, genre, work_dir / "mid_comment_badge.png")
+        if show_badge
+        else None
+    )
 
+    hook_end = round(min(2.8, max(1.5, main_dur * 0.20)), 2)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
+
+    cmd_final: list[str] = ["ffmpeg", "-y", "-i", str(input_mp4)]
+    next_idx = 1
+    fc_steps: list[str] = []
+
     if outro_mp4 is not None and outro_mp4.is_file():
-        # Inputs: 0=main, 1=outro, 2=hook_pill, 3=badge_png
-        badge_stage = (
-            f"[vh][3:v]overlay=0:0:enable='between(t,{badge_start:.2f},{badge_end:.2f})':shortest=1[vfinal]"
-            if show_badge
-            else "[vh]copy[vfinal]"
+        cmd_final.extend(["-i", str(outro_mp4)])
+        outro_idx = next_idx
+        next_idx += 1
+        fc_steps.extend(
+            [
+                "[0:v]fps=30,scale=1080:1920,setsar=1,setpts=PTS-STARTPTS[v0]",
+                "[0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a0]",
+                f"[{outro_idx}:v]fps=30,scale=1080:1920,setsar=1,setpts=PTS-STARTPTS[v1]",
+                f"[{outro_idx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a1]",
+                "[v0][a0][v1][a1]concat=n=2:v=1:a=1[vcur][acat]",
+            ]
         )
-        fc_final = (
-            f"[0:v]fps=30,scale=1080:1920,setsar=1,setpts=PTS-STARTPTS[v0];"
-            f"[0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a0];"
-            f"[1:v]fps=30,scale=1080:1920,setsar=1,setpts=PTS-STARTPTS[v1];"
-            f"[1:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a1];"
-            f"[v0][a0][v1][a1]concat=n=2:v=1:a=1[vcat][acat];"
-            f"[vcat][2:v]overlay=0:0:enable='between(t,0.20,{hook_end:.2f})':shortest=1[vh];"
-            f"{badge_stage}"
-        )
-        cmd_final = [
-            "ffmpeg", "-y",
-            "-i", str(input_mp4),
-            "-i", str(outro_mp4),
-            "-loop", "1", "-framerate", "30", "-t", f"{total_dur + 1.0:.3f}", "-i", str(hook_pill_png),
-            "-loop", "1", "-framerate", "30", "-t", f"{total_dur + 1.0:.3f}", "-i", str(badge_png),
-            "-filter_complex", fc_final,
-            "-map", "[vfinal]", "-map", "[acat]",
-            *enc_flags,
-            "-pix_fmt", "yuv420p", "-r", "30",
-            "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "128k",
-            "-use_editlist", "0", "-shortest", "-movflags", "+faststart",
-            str(out_mp4),
-        ]
+        cur_v = "[vcur]"
+        map_a = "[acat]"
     else:
-        # Already has spoken Follow-for-Part-N CTA: overlay opening hook pill + mid badge + visual CTA card (above Kiko!)
         cta_card_png = _render_outro_cta_card_png(
             part, total_parts, genre, work_dir / "end_cta_card.png", protect_kiko_headroom=True
         )
-        cta_start = round(max(0.0, main_dur - 3.2), 2)
-        badge_stage = (
-            f"[vh][2:v]overlay=0:0:enable='between(t,{badge_start:.2f},{badge_end:.2f})':shortest=1[vb];"
-            if show_badge
-            else "[vh]copy[vb];"
+        cmd_final.extend(["-loop", "1", "-framerate", "30", "-t", f"{main_dur + 1.0:.3f}", "-i", str(cta_card_png)])
+        cta_idx = next_idx
+        next_idx += 1
+        cta_start = round(max(0.0, main_dur - 2.8), 2)
+        fc_steps.append(f"[0:v][{cta_idx}:v]overlay=0:0:enable='gte(t,{cta_start:.2f})':shortest=1[vcta]")
+        cur_v = "[vcta]"
+        map_a = "0:a:0"
+
+    if show_open_pill and hook_pill_png is not None:
+        cmd_final.extend(["-loop", "1", "-framerate", "30", "-t", f"{total_dur + 1.0:.3f}", "-i", str(hook_pill_png)])
+        p_idx = next_idx
+        next_idx += 1
+        fc_steps.append(f"{cur_v}[{p_idx}:v]overlay=0:0:enable='between(t,0.15,{hook_end:.2f})':shortest=1[vopen]")
+        cur_v = "[vopen]"
+
+    if show_badge and badge_png is not None:
+        cmd_final.extend(["-loop", "1", "-framerate", "30", "-t", f"{total_dur + 1.0:.3f}", "-i", str(badge_png)])
+        b_idx = next_idx
+        next_idx += 1
+        fc_steps.append(
+            f"{cur_v}[{b_idx}:v]overlay=0:0:enable='between(t,{badge_start:.2f},{badge_end:.2f})':shortest=1[vfinal]"
         )
-        fc_final = (
-            f"[0:v][1:v]overlay=0:0:enable='between(t,0.20,{hook_end:.2f})':shortest=1[vh];"
-            f"{badge_stage}"
-            f"[vb][3:v]overlay=0:0:enable='gte(t,{cta_start:.2f})':shortest=1[vfinal]"
-        )
-        cmd_final = [
-            "ffmpeg", "-y",
-            "-i", str(input_mp4),
-            "-loop", "1", "-framerate", "30", "-t", f"{main_dur + 1.0:.3f}", "-i", str(hook_pill_png),
-            "-loop", "1", "-framerate", "30", "-t", f"{main_dur + 1.0:.3f}", "-i", str(badge_png),
-            "-loop", "1", "-framerate", "30", "-t", f"{main_dur + 1.0:.3f}", "-i", str(cta_card_png),
-            "-filter_complex", fc_final,
-            "-map", "[vfinal]", "-map", "0:a:0",
+        cur_v = "[vfinal]"
+    else:
+        fc_steps.append(f"{cur_v}copy[vfinal]")
+
+    cmd_final.extend(
+        [
+            "-filter_complex", ";".join(fc_steps),
+            "-map", "[vfinal]", "-map", map_a,
             *enc_flags,
             "-pix_fmt", "yuv420p", "-r", "30",
             "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "128k",
             "-use_editlist", "0", "-shortest", "-movflags", "+faststart",
             str(out_mp4),
         ]
+    )
 
     ffutil.run(cmd_final)
     log.info(
-        "Viral Engine 3.0 enhanced %s -> %s (%.1fs -> %.1fs, spoken_outro=%s).",
+        "Viral Engine 3.0 enhanced %s -> %s (%.1fs -> %.1fs, spoken_outro=%s, open_pill=%s, badge_at=%s).",
         input_mp4.name,
         out_mp4.name,
         main_dur,
         ffutil.duration(out_mp4),
         append_spoken_outro,
+        bool(show_open_pill),
+        badge_start if show_badge else None,
     )
     return out_mp4

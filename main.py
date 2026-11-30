@@ -26,17 +26,20 @@ from pipeline import (
     chapter_composer,
     chapter_slicer,
     clip_selector,
+    content_bounds,
     ffutil,
     history,
     host_animator,
     instagram_publisher,
     publisher,
     qa_gate,
+    qa_validator,
     report,
     rights_guard,
     script_generator,
     source_fetcher,
     srt_parser,
+    story_blueprint,
     story_scout,
     transcriber,
     tts_engine,
@@ -230,6 +233,9 @@ def run(
         if final_mp4.is_file() and final_mp4.stat().st_size > 100_000:
             try:
                 enhanced_mp4 = out_dir / "final_short_viral.mp4"
+                base_dur = float(qa_metrics.get("video_duration_sec", 0.0) or 0.0)
+                verified_badge = qa_metrics.get("verified_callout_badge")
+                verified_badge_t = qa_metrics.get("callout_start_sec")
                 viral_packager.enhance_reel_for_virality(
                     final_mp4,
                     enhanced_mp4,
@@ -239,9 +245,12 @@ def run(
                     genre=ch_script.genre or "comedy",
                     viral_pkg=viral_pkg,
                     config=cfg,
-                    append_spoken_outro=(not has_follow_cta),
+                    append_spoken_outro=(not has_follow_cta and base_dur <= 60.0),
                     voice_name=ch_script.voice_name or None,
                     mock_tts=mock_tts,
+                    opening_pill_label=None,
+                    mid_badge_label=str(verified_badge) if verified_badge else None,
+                    mid_badge_start_sec=float(verified_badge_t) if verified_badge_t is not None else None,
                 )
                 enhanced_mp4.replace(final_mp4)
                 part_copy = out_dir / f"part{eff_part}_final_short.mp4"
@@ -832,11 +841,12 @@ def run_series(
             allow_reproduce=True,
         )
 
-    # Aggregate series QA summary & copy three_act_plan.json into output directory
+    # Aggregate series QA summary & copy Story-First planning artifacts into output directory
     out_dir.mkdir(parents=True, exist_ok=True)
-    plan_src = project_dir / "three_act_plan.json"
-    if plan_src.exists():
-        shutil.copy2(plan_src, out_dir / "three_act_plan.json")
+    for fname in ("content_bounds.json", "story_blueprint.json", "three_act_plan.json"):
+        src_f = project_dir / fname
+        if src_f.exists():
+            shutil.copy2(src_f, out_dir / fname)
 
     parts_summary: list[dict[str, Any]] = []
     all_passed = True
@@ -898,18 +908,43 @@ def run_chapter_commentary(
     mock_llm: bool = False,
     mock_tts: bool = False,
 ) -> tuple[Path, Any, dict[str, Any]]:
-    """Execute 3-Act condensed chapter_commentary mode with freeze roasts, Kiko 3D booth & QA gate."""
-    # 1. Extract/cache full-film timestamped dialogue once per film
+    """Execute Story-First chapter_commentary mode: ContentBounds -> StoryBlueprint -> Kiko 0.0s Hook -> QA Critic."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    project_dir.mkdir(parents=True, exist_ok=True)
+    eff_parts = total_parts if split_part > 0 else 1
+
+    # 0. Mandatory Pre-Processing: Detect & hard-exclude opening logos/title cards and closing credits!
+    bounds = content_bounds.detect_content_bounds(
+        source_path,
+        work_dir,
+        cfg,
+        project_dir=project_dir,
+        exclude_head_hint_sec=rights_rec.exclude_head_sec,
+        exclude_tail_hint_sec=rights_rec.exclude_tail_sec,
+        mock_llm=mock_llm,
+        force=(force and split_part <= 1),
+    )
+    (out_dir / "content_bounds.json").write_text(
+        bounds.model_dump_json(indent=2) + "\n", encoding="utf-8"
+    )
+    log.info(
+        "ContentBounds locked for %s: story=[%.1fs, %.1fs] credits=%s method=%s",
+        slug,
+        bounds.story_start_sec,
+        bounds.story_end_sec,
+        bounds.credits_start_sec,
+        bounds.method,
+    )
+
+    # 1. Extract/cache full-film timestamped dialogue once per film (works on dialogue-heavy & dialogue-free)
     dialogue_segments = chapter_slicer.extract_film_dialogue(
         source_path, work_dir, cfg, srt_source=srt_source, mock_whisper=mock_llm
     )
 
-    # 2. Plan or load 3-Act Director's Cut (Part 1 builds/refreshes; Parts 2..N reuse it)
-    eff_parts = total_parts if split_part > 0 else 1
-    plan = chapter_slicer.plan_three_act_series(
+    # 2. Story-First Full-Movie Blueprint (Part 1 generates unified plan for ALL parts; Part 2..N reuse it)
+    blueprint = story_blueprint.build_or_load_story_blueprint(
         source_path=source_path,
-        allowed_start=allowed_range[0],
-        allowed_end=allowed_range[1],
+        bounds=bounds,
         total_parts=eff_parts,
         base_slug=slug,
         work_title=rights_rec.work_title,
@@ -920,55 +955,67 @@ def run_chapter_commentary(
         mock_llm=mock_llm,
         force=(force and split_part <= 1),
     )
+    (out_dir / "story_blueprint.json").write_text(
+        blueprint.model_dump_json(indent=2) + "\n", encoding="utf-8"
+    )
 
-    part_idx = max(0, min(len(plan.parts) - 1, (split_part - 1) if split_part > 0 else 0))
-    act_plan = plan.parts[part_idx]
-    prev_cliff = plan.parts[part_idx - 1].cliffhanger_summary if part_idx > 0 else ""
-    next_cliff = act_plan.cliffhanger_summary
+    part_idx = max(0, min(len(blueprint.part_plans) - 1, (split_part - 1) if split_part > 0 else 0))
+    part_plan = blueprint.part_plans[part_idx]
+    prev_cliff = blueprint.part_plans[part_idx - 1].cliffhanger_or_payoff_summary if part_idx > 0 else ""
+    next_cliff = part_plan.cliffhanger_or_payoff_summary
 
-    part_work = work_dir / f"part_{act_plan.part_number}"
+    part_work = work_dir / f"part_{part_plan.part_number}"
     part_work.mkdir(parents=True, exist_ok=True)
 
-    # 3. Assemble intact chronological scenes with 0.12s crossfades & word-level speech-safe timing
-    chapter_raw, _map_path, timeline_map = chapter_slicer.assemble_condensed_chapter(
+    # 3. Assemble [0.0s bright high-motion flash-forward hook] + [chronological ordered_clips] strictly inside bounds
+    content_bounds.assert_clips_within_bounds(
+        [(c.src_start_sec, c.src_end_sec) for c in part_plan.ordered_clips],
+        bounds,
+        label=f"{slug} Part {part_plan.part_number}",
+    )
+    chapter_raw, _map_path, timeline_map = chapter_slicer.assemble_blueprint_chapter(
         source_path=source_path,
-        act_plan=act_plan,
+        part_plan=part_plan,
+        bounds=bounds,
         dialogue_segments=dialogue_segments,
         project_dir=project_dir,
         work_dir=part_work,
         config=cfg,
         mock_whisper=mock_llm,
-        allowed_start=allowed_range[0],
-        allowed_end=allowed_range[1],
     )
     assembled_dur = float(timeline_map["assembled_duration_sec"])
     busy_intervals = list(timeline_map.get("busy_intervals", []))
     chapter_words = list(timeline_map.get("chapter_words", []))
+    ordered_clips_meta = list(timeline_map.get("ordered_clips", []))
     last_movie_word_end = float(timeline_map.get("last_movie_word_end_sec", 0.0))
     ending_cov_pct = timeline_map.get("ending_coverage_pct")
+    verified_badge = timeline_map.get("verified_callout_badge")
+    callout_start_sec = timeline_map.get("callout_start_sec")
     ch_slice = ChapterSlice(
-        part_number=act_plan.part_number,
-        total_parts=act_plan.total_parts,
+        part_number=part_plan.part_number,
+        total_parts=part_plan.total_parts,
         start_sec=0.0,
         end_sec=assembled_dur,
         duration_sec=assembled_dur,
-        top_headline=act_plan.top_headline,
+        top_headline=part_plan.top_headline,
     )
 
-    # 3b. Detect baked-in letterbox bars & compute reconciled 63.5/36.5 full-bleed layout
+    # 3b. Detect baked-in letterbox bars, smart horizontal subject center & maximized vertical stage layout
     crop_box = None if mock_llm else chapter_composer.detect_active_crop(chapter_raw)
+    subject_cx = 0.5 if mock_llm else chapter_composer.detect_subject_center_x(chapter_raw)
     raw_info = ffutil.probe(chapter_raw)
     raw_v = next((s for s in raw_info.get("streams", []) if s.get("codec_type") == "video"), {})
     active_w = crop_box[0] if crop_box else int(raw_v.get("width", 1920))
     active_h = crop_box[1] if crop_box else int(raw_v.get("height", 1080))
     layout = chapter_composer.compute_vertical_layout(active_w, active_h)
     log.info(
-        "Part %d/%d 63.5/36.5 full-bleed layout (active=%dx%d, crop=%s): %s",
-        act_plan.part_number,
-        act_plan.total_parts,
+        "Part %d/%d layout (active=%dx%d, crop=%s, subject_cx=%.3f): %s",
+        part_plan.part_number,
+        part_plan.total_parts,
         active_w,
         active_h,
         crop_box,
+        subject_cx,
         layout,
     )
 
@@ -978,12 +1025,12 @@ def run_chapter_commentary(
     if mock_llm:
         sheet_interval = float(cfg.get("chapter_commentary", {}).get("contact_sheet_interval_sec", 2.0))
         sheets = chapter_slicer.extract_chapter_contact_sheets(
-            chapter_raw, assembled_dur, sheet_interval, part_work, prefix=f"part_{act_plan.part_number}_sheet"
+            chapter_raw, assembled_dur, sheet_interval, part_work, prefix=f"part_{part_plan.part_number}_sheet"
         )
     else:
         video_proxy = chapter_slicer.build_gemini_video_proxy(
             chapter_raw,
-            part_work / f"part_{act_plan.part_number}_gemini_proxy.mp4",
+            part_work / f"part_{part_plan.part_number}_gemini_proxy.mp4",
             height=480,
             fps=5,
             audio_bitrate="64k",
@@ -991,8 +1038,8 @@ def run_chapter_commentary(
         )
 
     cc_cfg = cfg.get("chapter_commentary", {})
-    min_share_req = float(cc_cfg.get("min_commentary_share", 0.35))
-    max_share_req = float(cc_cfg.get("max_commentary_share", 0.65))
+    min_share_req = float(cc_cfg.get("min_commentary_share", 0.42))
+    max_share_req = float(cc_cfg.get("max_commentary_share", 0.88))
     chapter_scene_cuts = list(timeline_map.get("scene_cuts", []))
     max_synth_passes = 1 if mock_llm else 3
     pre_render_feedback = ""
@@ -1005,6 +1052,7 @@ def run_chapter_commentary(
         "issues": [],
         "verdicts": [],
     }
+    qv_report_dict: dict[str, Any] = {"passed": True, "failures": [], "warnings": [], "checks": {}}
 
     for synth_pass in range(1, max_synth_passes + 1):
         script = chapter_commentator.generate_chapter_commentary(
@@ -1020,18 +1068,20 @@ def run_chapter_commentary(
             last_movie_word_end=last_movie_word_end,
             previous_cliffhanger=prev_cliff,
             next_cliffhanger_goal=next_cliff,
-            genre_hint=plan.genre,
-            top_headline=act_plan.top_headline,
+            genre_hint=blueprint.genre,
+            top_headline=part_plan.top_headline,
             mock_llm=mock_llm,
             extra_feedback=pre_render_feedback,
             previous_script_json=prev_script_json,
+            story_blueprint=blueprint,
+            part_plan=part_plan,
+            ordered_clips=ordered_clips_meta,
         )
-        out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / f"part{act_plan.part_number}_script.json").write_text(
+        (out_dir / f"part{part_plan.part_number}_script.json").write_text(
             script.model_dump_json(indent=2) + "\n", encoding="utf-8"
         )
 
-        # 5. Synthesize consistent-voice commentary + freeze-frame timeline expansion + clean 1-word pop captions
+        # 5. Synthesize consistent-voice commentary + freeze-frame timeline expansion + 2-4 word phrase captions
         full_wav, timings_json, ass_path = chapter_commentator.synthesize_timed_commentary(
             script,
             assembled_dur,
@@ -1047,11 +1097,29 @@ def run_chapter_commentary(
         expanded_dur = float(expansion_meta["expanded_duration_sec"])
         freeze_events = list(expansion_meta.get("freeze_events", []))
 
+        # 5b. Pre-render 5-gate Story-First QA Critic (viral hook, zero credits, narrative, pacing, grounding!)
+        qv_res = qa_validator.validate_storyboard_and_audio(
+            blueprint=blueprint,
+            part_plan=part_plan,
+            script=script,
+            timings=timings,
+            total_duration_sec=expanded_dur,
+            config=cfg,
+            chapter_video_path=None if mock_llm else chapter_raw,
+            timeline_clips=ordered_clips_meta,
+            callout_start_sec=float(callout_start_sec) if callout_start_sec is not None else None,
+            mock_mode=mock_llm,
+        )
+        qv_report_dict = qv_res.model_dump()
+        (out_dir / f"part{part_plan.part_number}_qa_validator.json").write_text(
+            json.dumps(qv_report_dict, indent=2) + "\n", encoding="utf-8"
+        )
+
         if mock_llm:
             break
 
-        # Fast pre-render real-TTS + narration-sync gate (saves ~8m video render if cues misalign!)
-        rt_issues: list[str] = []
+        # Fast pre-render real-TTS + Story-First QA Critic + narration-sync gate (BEFORE 1080p FFmpeg render!)
+        rt_issues: list[str] = list(qv_res.failures)
         rt_share = float(expansion_meta.get("commentary_share", 0.0))
         rt_gap = float(expansion_meta.get("max_silent_gap_sec", 0.0))
         rt_drift = float(expansion_meta.get("max_raw_drift_sec", 0.0))
@@ -1060,29 +1128,28 @@ def run_chapter_commentary(
         rt_pre_early = float(expansion_meta.get("max_pre_event_early_sec", 0.0))
         rt_late_start = float(expansion_meta.get("max_late_start_after_event_end_sec", 0.0))
         rt_post_spill = float(expansion_meta.get("max_post_event_spill_sec", 0.0))
-        if rt_share < min_share_req + 0.005:
-            need_extra_w = max(22, round((min_share_req + 0.08 - rt_share) * expanded_dur * 3.7))
+
+        if rt_share < min_share_req:
+            need_extra_w = max(18, round((min_share_req + 0.10 - rt_share) * expanded_dur * 3.7))
             rt_issues.append(
                 f"Real edge-tts measured only {rt_share:.1%} active commentary (< {min_share_req:.0%} floor)! "
-                f"ADD ~{need_extra_w} MORE WORDS (2-4 crisp 9-13 word cues inside OPEN_GAPs or freeze_frame=true)!"
+                f"ADD ~{need_extra_w} MORE WORDS (2-3 crisp 8-12 word cues) to eliminate dead air!"
             )
-        elif rt_share > max_share_req - 0.01:
+        elif rt_share > max_share_req:
             rt_issues.append(
-                f"Real edge-tts measured {rt_share:.1%} active commentary (> {max_share_req:.0%} ceiling)! Trim cues to 7-11 words."
-            )
-        if rt_gap > 18.0:
-            rt_issues.append(
-                f"Real edge-tts measured max silent gap {rt_gap:.1f}s (> 18.0s)! Insert a freeze_frame=true cue in the longest silent stretch."
+                f"Real edge-tts measured {rt_share:.1%} active commentary (> {max_share_req:.0%} ceiling)! Trim cues slightly to 7-10 words."
             )
         if rt_drift > 2.9:
-            rt_issues.append(f"Real edge-tts raw cue drift {rt_drift:.2f}s (> 2.9s); place cues strictly inside OPEN_GAPs or freeze_frame=true.")
+            rt_issues.append(
+                f"Real edge-tts raw cue drift {rt_drift:.2f}s (> 2.9s); place cues strictly inside OPEN_GAPs or freeze_frame=true."
+            )
         if rt_ov > 0.44:
             rt_issues.append(f"Real edge-tts dialogue overlap {rt_ov:.2f}s (> 0.44s); avoid BUSY_DIALOGUE windows.")
         if rt_frz < 2:
             rt_issues.append(f"Only {rt_frz} freeze roasts rendered (need >= 2).")
         if rt_pre_early > 0.05:
             rt_issues.append(
-                f"Narration started {rt_pre_early:.2f}s BEFORE visual_event_sec; ALWAYS set start_sec >= visual_event_sec + 0.45s."
+                f"Narration started {rt_pre_early:.2f}s BEFORE visual_event_sec; ALWAYS set start_sec >= visual_event_sec + 0.35s."
             )
         if rt_late_start > 0.10:
             rt_issues.append(
@@ -1101,7 +1168,7 @@ def run_chapter_commentary(
                 assembled_dur,
                 cfg,
                 mock_llm=mock_llm,
-                label=f"narration_sync_audit_p{act_plan.part_number}_pass{synth_pass}",
+                label=f"narration_sync_audit_p{part_plan.part_number}_pass{synth_pass}",
             )
             expansion_meta["narration_sync_audit"] = sync_audit
             (part_work / "03_timeline_expansion.json").write_text(
@@ -1115,14 +1182,14 @@ def run_chapter_commentary(
 
         if not rt_issues:
             log.info(
-                "Part %d/%d pre-render real-TTS & visual-sync check PASSED "
-                "(share=%.1f%%, max_gap=%.1fs, max_drift=%.2fs, spill=%.2fs, voice=%s, freezes=%d, visual_audit=%s).",
-                act_plan.part_number,
-                act_plan.total_parts,
+                "Part %d/%d pre-render Story-First QA Critic & visual-sync PASSED "
+                "(dur=%.1fs, share=%.1f%%, max_gap=%.2fs, drift=%.2fs, voice=%s, freezes=%d, visual_audit=%s).",
+                part_plan.part_number,
+                part_plan.total_parts,
+                expanded_dur,
                 rt_share * 100.0,
                 rt_gap,
                 rt_drift,
-                rt_post_spill,
                 expansion_meta.get("voice_used", ""),
                 rt_frz,
                 "PASS" if sync_audit.get("audited") else "SKIP",
@@ -1131,18 +1198,18 @@ def run_chapter_commentary(
 
         if synth_pass == max_synth_passes:
             log.warning(
-                "Part %d/%d pre-render sync check exhausted %d passes with remaining issues (QA gate will verify): %s",
-                act_plan.part_number,
-                act_plan.total_parts,
+                "Part %d/%d pre-render Story-First QA exhausted %d passes with remaining issues (QA gate will verify): %s",
+                part_plan.part_number,
+                part_plan.total_parts,
                 max_synth_passes,
                 rt_issues,
             )
             break
 
         log.warning(
-            "Part %d/%d pre-render real-TTS & visual-sync check (pass %d/%d) failed before video render: %s",
-            act_plan.part_number,
-            act_plan.total_parts,
+            "Part %d/%d pre-render Story-First QA (pass %d/%d) failed before video render: %s",
+            part_plan.part_number,
+            part_plan.total_parts,
             synth_pass,
             max_synth_passes,
             rt_issues,
@@ -1150,7 +1217,7 @@ def run_chapter_commentary(
         pre_render_feedback = " ".join(rt_issues)
         prev_script_json = script.model_dump_json(indent=2)
 
-    # 6. Expand chapter video with ease-out 1.00x->1.12x zoom freeze-frame roasts & warm contrast/vignette pop
+    # 6. Expand chapter video with ease-out 1.00x->1.12x zoom freeze-frame roasts
     chapter_expanded = chapter_composer.expand_movie_with_freezes(
         chapter_raw,
         freeze_events,
@@ -1159,7 +1226,7 @@ def run_chapter_commentary(
         crop_box=crop_box,
     )
 
-    # 7. Render 1080x810 Kiko 2.0 reactive host overlay (progress bar rendered STRICTLY BEHIND Kiko!)
+    # 7. Render 1080x810 Kiko 3.0 reactive host overlay (instant t=0.0s entrance pop + progress bar behind head!)
     host_mp4 = host_animator.render_host_booth_video(
         full_wav,
         timings,
@@ -1176,7 +1243,7 @@ def run_chapter_commentary(
     )
     host_alpha_mp4 = host_animator.host_alpha_path_for(host_mp4)
 
-    # 8. Single-pass 63.5/36.5 full-bleed composite + 3D pop-out alphamerge + surgical auto-profanity bleep
+    # 8. Single-pass 63.5/36.5 full-bleed composite + smart subject-centered crop + smooth audio ducking
     final_mp4 = out_dir / "final_short.mp4"
     chapter_composer.compose_chapter_short(
         chapter_expanded,
@@ -1189,16 +1256,17 @@ def run_chapter_commentary(
         final_mp4,
         part_work,
         cfg,
-        top_headline=script.top_headline or act_plan.top_headline,
+        top_headline=script.top_headline or part_plan.top_headline,
         expansion_meta=expansion_meta,
         source_is_assembled=True,
         chapter_words=chapter_words,
         layout=layout,
         crop_box=crop_box,
         host_alpha_mp4=host_alpha_mp4,
+        subject_center_x=subject_cx,
     )
 
-    # 9. Hard QA gate (sync neither before nor after scene, single consistent voice, drift <=3.0s, gap <=18.5s, freezes >=2)
+    # 9. Hard QA gate (Story-First QA Critic + sync + voice consistency + pacing + loudness)
     qa_rep = qa_gate.run_chapter_qa_gate(
         final_mp4=final_mp4,
         script=script,
@@ -1208,28 +1276,39 @@ def run_chapter_commentary(
         config=cfg,
         strict=True,
         mock_llm=mock_llm,
-        part_number=act_plan.part_number,
-        total_parts=act_plan.total_parts,
+        part_number=part_plan.part_number,
+        total_parts=part_plan.total_parts,
         ass_path=ass_path,
         bleeped_words=list(expansion_meta.get("bleeped_words", [])),
         ending_coverage_pct=float(ending_cov_pct) if ending_cov_pct is not None else None,
         scene_cuts=chapter_scene_cuts,
         narration_sync_audit=sync_audit,
+        qa_validator_report=qv_report_dict,
     )
+    # Attach verified callout badge metadata & bounds summary for viral_packager & observability
+    qa_rep.setdefault("metrics", {})["verified_callout_badge"] = verified_badge
+    qa_rep["metrics"]["callout_start_sec"] = callout_start_sec
+    qa_rep["metrics"]["content_bounds"] = {
+        "story_start_sec": bounds.story_start_sec,
+        "story_end_sec": bounds.story_end_sec,
+        "credits_start_sec": bounds.credits_start_sec,
+    }
+    qa_rep["metrics"]["kiko_viral_hook"] = part_plan.kiko_viral_hook.hook_text
+    qa_rep["metrics"]["subject_center_x"] = subject_cx
 
     # Export per-part artifacts for multi-part series upload
     log.info(
         "Part %d/%d PASSED QA GATE: %s",
-        act_plan.part_number,
-        act_plan.total_parts,
+        part_plan.part_number,
+        part_plan.total_parts,
         json.dumps(qa_rep.get("metrics", {})),
     )
-    part_mp4 = out_dir / f"part{act_plan.part_number}_final_short.mp4"
+    part_mp4 = out_dir / f"part{part_plan.part_number}_final_short.mp4"
     shutil.copy2(final_mp4, part_mp4)
-    (out_dir / f"part{act_plan.part_number}_qa_report.json").write_text(
+    (out_dir / f"part{part_plan.part_number}_qa_report.json").write_text(
         json.dumps(qa_rep, indent=2) + "\n", encoding="utf-8"
     )
-    (out_dir / f"part{act_plan.part_number}_cue_timings.json").write_text(
+    (out_dir / f"part{part_plan.part_number}_cue_timings.json").write_text(
         json.dumps(timings, indent=2) + "\n", encoding="utf-8"
     )
     return final_mp4, script, qa_rep

@@ -184,10 +184,11 @@ jobs:
           )
           out_dir = Path("/tmp/recap_work") / slug / "output"
           qa_path = out_dir / "qa_summary.json"
-          plan_path = out_dir / "three_act_plan.json"
+          plan_path = out_dir / "story_blueprint.json"
+          legacy_plan_path = out_dir / "three_act_plan.json"
 
           assert qa_path.exists(), f"Missing {qa_path}"
-          assert plan_path.exists(), f"Missing {plan_path}"
+          assert plan_path.exists() or legacy_plan_path.exists(), f"Missing {plan_path}"
           summary = json.loads(qa_path.read_text(encoding="utf-8"))
           print("=== QA_SUMMARY_JSON_START ===")
           print(json.dumps(summary, indent=2))
@@ -247,16 +248,18 @@ jobs:
           print(f"ALL {len(selected)} SELECTED PART(S) {selected} PASSED NARRATION SYNC, VOICE & QA GATE FOR {slug}!")
           PY
 
-      - name: Upload 3-part Reels, 3-Act plan & QA summary artifacts
+      - name: Upload series Reels, Story Blueprint & QA summary artifacts
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: series-${{ inputs.slug }}-reels
           path: |
             /tmp/recap_work/${{ inputs.slug }}/output/part*_final_short.mp4
-            /tmp/recap_work/${{ inputs.slug }}/output/three_act_plan.json
+            /tmp/recap_work/${{ inputs.slug }}/output/content_bounds.json
+            /tmp/recap_work/${{ inputs.slug }}/output/story_blueprint.json
             /tmp/recap_work/${{ inputs.slug }}/output/qa_summary.json
             /tmp/recap_work/${{ inputs.slug }}/output/part*_qa_report.json
+            /tmp/recap_work/${{ inputs.slug }}/output/part*_qa_validator.json
             /tmp/recap_work/${{ inputs.slug }}/output/part*_cue_timings.json
             /tmp/recap_work/${{ inputs.slug }}/output/part*_script.json
             /tmp/recap_work/${{ inputs.slug }}/output/part*_viral_package.json

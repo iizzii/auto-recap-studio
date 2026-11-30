@@ -118,9 +118,9 @@ def resolve_frame_emotion_state(
     *,
     facepalm_release_sec: float = 2.2,
     speaking_facepalm_max_sec: float = 1.6,
-    silent_watch_cycle_sec: float = 4.0,
+    silent_watch_cycle_sec: float = 2.8,
 ) -> tuple[str, bool, bool]:
-    """Resolve ``(emotion, is_speaking, is_freeze)`` at time *t* with stuck-facepalm & >4s attentive-watch cycling."""
+    """Resolve ``(emotion, is_speaking, is_freeze)`` at time *t* with active 0.0s hook & stuck-facepalm release."""
     is_freeze = False
     for ev in freeze_events or ():
         es = float(ev.get("expanded_start_sec", -1.0))
@@ -132,7 +132,11 @@ def resolve_frame_emotion_state(
     if not cue_timings:
         return ("neutral", False, is_freeze)
 
-    emotion = str(cue_timings[0].get("emotion", "neutral"))
+    first_emo = str(cue_timings[0].get("emotion", "shocked"))
+    first_start = float(cue_timings[0].get("start_sec", 0.0))
+    if first_start <= 0.20 and first_emo in ("neutral", "idle", "sad", "facepalm"):
+        first_emo = "shocked"
+    emotion = first_emo
     is_speaking = False
     pause_since: float | None = None
     next_emotion: str | None = None
@@ -141,7 +145,7 @@ def resolve_frame_emotion_state(
         cs = float(c.get("start_sec", 0.0))
         ce = float(c.get("end_sec", 0.0))
         if cs <= t <= ce:
-            emotion = str(c.get("emotion", "neutral"))
+            emotion = first_emo if idx == 0 else str(c.get("emotion", "neutral"))
             is_speaking = True
             # Never hold facepalm pose through a long spoken cue; release cleanly into unobstructed exasperated rant
             if emotion == "facepalm" and (t - cs) > speaking_facepalm_max_sec:
@@ -161,9 +165,9 @@ def resolve_frame_emotion_state(
         # Never leave Kiko stuck in facepalm during silent pauses > 2.2s
         if emotion == "facepalm" and silent_elapsed > facepalm_release_sec:
             emotion = next_emotion if next_emotion in _ACTIVE_WATCH_FALLBACKS else "suspicious"
-        # After >4.0s of silence, cycle out of smiling/neutral pause poses into attentive movie-watching poses
+        # After >2.2s of silence, shift out of smiling/neutral pause poses into attentive movie-watching poses
         elif silent_elapsed > silent_watch_cycle_sec and emotion in _FROZEN_SMILE_EMOTIONS:
-            phase = int((silent_elapsed - silent_watch_cycle_sec) // 3.5)
+            phase = int((silent_elapsed - silent_watch_cycle_sec) // 2.8)
             emotion = (
                 next_emotion
                 if (phase == 0 and next_emotion in _ACTIVE_WATCH_FALLBACKS)
@@ -874,13 +878,18 @@ def render_host_booth_video(
     proc_alpha = subprocess.Popen(alpha_cmd, stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
     assert proc_rgb.stdin is not None and proc_alpha.stdin is not None
 
-    prev_emotion = str(cue_timings[0].get("emotion", "neutral")) if cue_timings else "neutral"
+    first_cue_start = float(cue_timings[0].get("start_sec", 99.0)) if cue_timings else 99.0
+    raw_first_em = str(cue_timings[0].get("emotion", "shocked")) if cue_timings else "neutral"
+    if first_cue_start <= 0.20 and raw_first_em in ("neutral", "idle", "sad", "facepalm"):
+        raw_first_em = "shocked"
+    prev_emotion = raw_first_em
     emotion_start_t = 0.0
     xfade_from_emotion = prev_emotion
     xfade_frames_left = 0
-    snap_frame_idx = len(ELASTIC_SNAP_SCALE_Y)
+    # Instant t=0.0s viral hook entrance snap & slight micro-zoom!
+    snap_frame_idx = 0 if first_cue_start <= 0.20 else len(ELASTIC_SNAP_SCALE_Y)
     cur_tilt = 0.0
-    cur_zoom = 1.00
+    cur_zoom = 1.12 if first_cue_start <= 0.20 else 1.00
     rms_smooth = 0.0
     rot_cache: dict[tuple[str, int], Image.Image] = {}
     scale_cache: dict[tuple[str, int, int, int], Image.Image] = {}

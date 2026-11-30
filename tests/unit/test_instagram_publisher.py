@@ -869,7 +869,7 @@ def test_instagram_before_publish_hook_runs_after_finished_and_before_media_publ
     env = {"IG_USER_ID": "17841400001234567", "IG_ACCESS_TOKEN": "EAA_VALID_TOKEN_XYZ"}
     with (
         patch.dict(os.environ, env, clear=False),
-        patch("pipeline.instagram_publisher._prepare_meta_strict_mp4", return_value=(mp4, False)),
+        patch("pipeline.instagram_publisher._prepare_instagram_mp4", return_value=(mp4, False)),
         patch("pipeline.instagram_publisher.requests.get", side_effect=fake_get),
         patch("pipeline.instagram_publisher.requests.post", side_effect=fake_post),
     ):

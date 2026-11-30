@@ -357,12 +357,19 @@ def chroma_key_and_align(
 
     bg_mask = np.isin(labels, list(border_labels))
 
-    # Also key bright pure-neon-#00FF00 enclosed pockets (headphone arch gaps, boom mic loop, armpits)
-    # while strictly protecting Kiko's emerald eyes (tightened eye_zone y=33%..55%, x=28%..72%).
+    # Also key ANY enclosed green-chroma pocket outside the eye zone (headphone arch gaps,
+    # boom mic loop, hair-tuft gaps, armpits) by expanding bright-green seeds across connected
+    # green-chroma pixels so anti-aliased lime fringes around hair tufts vanish completely,
+    # while strictly protecting Kiko's emerald eyes (eye_zone y=38%..57%, x=30%..70%).
     eye_zone = np.zeros((h, w), dtype=bool)
-    eye_zone[int(h * 0.33) : int(h * 0.55), int(w * 0.28) : int(w * 0.72)] = True
-    pure_neon_hole = (g_excess > 85.0) & (gf > 165.0) & (rf < 110.0) & (bf < 110.0) & (~eye_zone)
-    bg_mask = bg_mask | pure_neon_hole
+    eye_zone[int(h * 0.38) : int(h * 0.57), int(w * 0.30) : int(w * 0.70)] = True
+    enclosed_green = is_green_chroma & (~eye_zone)
+    _n_enc, enc_labels = cv2.connectedComponents(enclosed_green.astype(np.uint8), connectivity=4)
+    bright_seed = enclosed_green & (g_excess > 55.0) & (gf > 130.0)
+    seed_labels = {int(x) for x in np.unique(enc_labels[bright_seed])}
+    seed_labels.discard(0)
+    if seed_labels:
+        bg_mask = bg_mask | np.isin(enc_labels, list(seed_labels))
 
     fg_binary = (~bg_mask).astype(np.uint8)
     # Remove tiny stray 1-2px green-screen speckles
@@ -372,8 +379,8 @@ def chroma_key_and_align(
     # Soft anti-aliased edge alpha along 3px outer boundary of foreground
     dist_in = cv2.distanceTransform(fg_clean, cv2.DIST_L2, 3)
     alpha = (fg_clean.astype(np.float32)) * 255.0
-    edge_band = (fg_clean == 1) & (dist_in <= 3.2)
-    edge_soft = np.clip(1.0 - np.maximum(0.0, g_excess - 10.0) / 52.0, 0.0, 1.0) * 255.0
+    edge_band = (fg_clean == 1) & (dist_in <= 3.5)
+    edge_soft = np.clip(1.0 - np.maximum(0.0, g_excess - 6.0) / 44.0, 0.0, 1.0) * 255.0
     alpha = np.where(edge_band, np.minimum(alpha, edge_soft), alpha)
 
     # Light 1px anti-alias feather + 1px dark-edge cleanup on semi-transparent boundary pixels
@@ -382,18 +389,19 @@ def chroma_key_and_align(
     alpha = np.where(near_edge, alpha_blur, alpha)
     alpha = np.where(bg_mask, 0.0, alpha)
 
-    # Edge green-despill ONLY within 7px of background (keeps emerald eyes 100% rich & vibrant!)
-    despill_band = (fg_clean == 1) & (dist_in <= 7.0) & (g_excess > 4.0)
+    # Edge green-despill within 10px of background (outside eye_zone -> keeps emerald eyes 100% rich!)
+    despill_band = (fg_clean == 1) & (dist_in <= 10.0) & (g_excess > 2.0) & (~eye_zone)
     out_r = rf.copy()
     out_g = gf.copy()
     out_b = bf.copy()
     if np.any(despill_band):
         spill = np.maximum(0.0, gf - max_rb)
-        new_g = np.minimum(gf, max_rb + 4.0)
+        warm_fur = rf > (bf + 20.0)
+        new_g = np.where(warm_fur, np.minimum(gf, max_rb * 0.94), np.minimum(gf, max_rb + 1.0))
         # Warm neutral energy replacement so ginger fur edges stay silky warm
         out_g = np.where(despill_band, new_g, out_g)
-        out_r = np.where(despill_band, np.clip(rf + spill * 0.22, 0.0, 255.0), out_r)
-        out_b = np.where(despill_band, np.clip(bf + spill * 0.08, 0.0, 255.0), out_b)
+        out_r = np.where(despill_band, np.clip(rf + spill * 0.25, 0.0, 255.0), out_r)
+        out_b = np.where(despill_band, np.clip(bf + spill * 0.06, 0.0, 255.0), out_b)
 
     # 1px dark/halo fringe cleanup on outer translucent edge by pulling inner clean fur color outward
     outer_rim = (alpha > 0.0) & (alpha < 190.0) & (dist_in <= 1.8)

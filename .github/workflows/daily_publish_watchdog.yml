@@ -1,0 +1,165 @@
+name: Daily Publish Watchdog (6:00 PM IST)
+
+on:
+  schedule:
+    # Independent workflow with its own GitHub Actions cron registration:
+    # Check #1: 12:49 UTC (6:19 PM IST) — 19 min after 6:00 PM IST target
+    - cron: "49 12 * * *"
+    # Check #2: 13:23 UTC (6:53 PM IST) — 53 min after 6:00 PM IST target
+    - cron: "23 13 * * *"
+  workflow_dispatch:
+    inputs:
+      force_dispatch:
+        description: "Force-trigger daily_publisher.yml even if today is already published (for testing)"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: daily-publish-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GH_TOKEN: ${{ github.token }}
+      GH_SECRETS_PAT: ${{ secrets.GH_SECRETS_PAT }}
+      FORCE_DISPATCH: ${{ inputs.force_dispatch }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Verify today's 6:00 PM IST publish and auto-recover if missed
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, os, subprocess, urllib.parse, urllib.request
+          from pathlib import Path
+
+          IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+          def bday(ts: dt.datetime) -> dt.date:
+              if ts.tzinfo is None:
+                  ts = ts.replace(tzinfo=dt.timezone.utc)
+              return (ts.astimezone(IST) - dt.timedelta(hours=6)).date()
+
+          def send_telegram(text: str) -> None:
+              tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+              cid = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+              if not tok or not cid:
+                  print("Telegram secrets missing; skipping alert.")
+                  return
+              data = urllib.parse.urlencode({"chat_id": cid, "text": text}).encode("utf-8")
+              req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendMessage", data=data)
+              try:
+                  with urllib.request.urlopen(req, timeout=20):
+                      print("Telegram watchdog alert sent.")
+              except Exception as exc:
+                  print(f"Telegram alert failed (non-fatal): {exc}")
+
+          now_utc = dt.datetime.now(dt.timezone.utc)
+          now_ist = now_utc.astimezone(IST)
+          today_bday = bday(now_utc)
+          force_dispatch = os.environ.get("FORCE_DISPATCH", "false").lower() == "true"
+
+          hist_path = Path("published_history.json")
+          published_today: list[str] = []
+          if hist_path.exists():
+              data = json.loads(hist_path.read_text(encoding="utf-8"))
+              for rec in data.get("records", []):
+                  for ps in (rec.get("platforms") or {}).values():
+                      if ps.get("published") and ps.get("published_at"):
+                          try:
+                              ts = dt.datetime.fromisoformat(str(ps["published_at"]).replace("Z", "+00:00"))
+                              if bday(ts) == today_bday:
+                                  published_today.append(str(rec.get("slug", "unknown")))
+                                  break
+                          except ValueError:
+                              pass
+
+          if published_today and not force_dispatch:
+              print(
+                  f"OK: Today's broadcast day ({today_bday} IST) already published: "
+                  f"{', '.join(published_today)} (checked at {now_ist.strftime('%H:%M:%S IST')})."
+              )
+              raise SystemExit(0)
+
+          # Check whether daily_publisher.yml already has an active run in progress / queued
+          active_runs: list[dict] = []
+          res_list = subprocess.run(
+              ["gh", "run", "list", "-w", "daily_publisher.yml", "--limit", "10", "--json", "databaseId,status,event"],
+              capture_output=True,
+              text=True,
+              check=False,
+          )
+          if res_list.returncode == 0:
+              try:
+                  runs = json.loads(res_list.stdout)
+                  active_runs = [
+                      r for r in runs if str(r.get("status", "")).lower() in ("in_progress", "queued", "waiting", "pending")
+                  ]
+              except Exception:
+                  active_runs = []
+
+          if active_runs and not force_dispatch:
+              ids = ", ".join(str(r.get("databaseId")) for r in active_runs)
+              msg = (
+                  f"Watchdog ({now_ist.strftime('%H:%M IST')}): Today's Reel ({today_bday}) is not live yet, "
+                  f"but Daily Publisher run(s) [{ids}] are currently in progress."
+              )
+              print(msg)
+              send_telegram(msg)
+              raise SystemExit(0)
+
+          # Missed 6:00 PM IST publish with no active run -> auto-dispatch daily_publisher.yml immediately!
+          cmd = [
+              "gh",
+              "workflow",
+              "run",
+              "daily_publisher.yml",
+              "-f",
+              "publish_target=all_socials",
+              "-f",
+              "wait_for_6pm_ist=false",
+          ]
+          dispatched = False
+          err_detail = ""
+          res_dispatch = subprocess.run(cmd, capture_output=True, text=True, check=False)
+          if res_dispatch.returncode == 0:
+              dispatched = True
+          else:
+              err_detail = (res_dispatch.stderr or res_dispatch.stdout).strip()[:200]
+              pat = os.environ.get("GH_SECRETS_PAT", "").strip()
+              if pat:
+                  env_pat = dict(os.environ)
+                  env_pat["GH_TOKEN"] = pat
+                  res_pat = subprocess.run(cmd, env=env_pat, capture_output=True, text=True, check=False)
+                  if res_pat.returncode == 0:
+                      dispatched = True
+                  else:
+                      err_detail = (res_pat.stderr or res_pat.stdout).strip()[:200]
+
+          repo_url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/workflows/daily_publisher.yml"
+          if dispatched:
+              msg = (
+                  f"WATCHDOG RECOVERY ({now_ist.strftime('%H:%M IST')}): 6:00 PM IST Reel for {today_bday} was missed "
+                  f"(likely GitHub cron drop). Auto-dispatched daily_publisher.yml immediately!\n{repo_url}"
+              )
+              print(msg)
+              send_telegram(msg)
+          else:
+              msg = (
+                  f"CRITICAL WATCHDOG ALERT ({now_ist.strftime('%H:%M IST')}): 6:00 PM IST Reel for {today_bday} was missed "
+                  f"AND auto-dispatch failed ({err_detail})! Please trigger manually:\n{repo_url}"
+              )
+              print(msg)
+              send_telegram(msg)
+              raise SystemExit(1)
+          PY

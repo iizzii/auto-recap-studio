@@ -27,10 +27,10 @@ _YT_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,20}$")
 
 
 def wait_until_publish_time_ist(
-    target_hhmm: str = "16:00",
+    target_hhmm: str = "18:00",
     *,
     lead_sec: int = 15,
-    max_wait_sec: int = 3900,
+    max_wait_sec: int = 5100,
     now_utc: dt.datetime | None = None,
     sleep_fn: Any = None,
 ) -> float:
@@ -81,10 +81,42 @@ def wait_until_publish_time_ist(
     return remaining
 
 
-def is_within_ist_publish_window(
-    target_hhmm: str = "16:00",
+def compute_ist_publish_at_utc(
+    target_hhmm: str = "18:00",
     *,
-    early_margin_min: int = 65,
+    min_lead_sec: int = 90,
+    max_lead_sec: int = 10800,
+    now_utc: dt.datetime | None = None,
+) -> str | None:
+    """Return RFC 3339 UTC timestamp for today's *target_hhmm* IST if within ``[min_lead_sec, max_lead_sec]`` ahead.
+
+    Used to lock YouTube Data API v3 ``status.publishAt`` to the exact second (e.g. ``18:00:00 IST``)
+    when uploading ahead of the target slot.
+    """
+    raw = target_hhmm.strip()
+    if not raw or ":" not in raw:
+        return None
+    parts = raw.split(":", 1)
+    hour, minute = int(parts[0]), int(parts[1])
+    if not (0 <= hour <= 23 and 0 <= minute <= 59):
+        raise ValueError(f"Invalid IST time format: {target_hhmm!r} (expected HH:MM)")
+
+    cur_utc = now_utc or dt.datetime.now(dt.timezone.utc)
+    if cur_utc.tzinfo is None:
+        cur_utc = cur_utc.replace(tzinfo=dt.timezone.utc)
+    cur_ist = cur_utc.astimezone(_IST)
+    target_ist = cur_ist.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    target_utc = target_ist.astimezone(dt.timezone.utc)
+    remaining = (target_utc - cur_utc).total_seconds()
+    if float(min_lead_sec) <= remaining <= float(max_lead_sec):
+        return target_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return None
+
+
+def is_within_ist_publish_window(
+    target_hhmm: str = "18:00",
+    *,
+    early_margin_min: int = 85,
     late_margin_min: int = 240,
     now_utc: dt.datetime | None = None,
 ) -> tuple[bool, str]:
@@ -428,14 +460,42 @@ def retire_youtube_video(video_id: str) -> dict[str, Any]:
             return {"status": "failed", "video_id": vid, "error": str(upd_exc)[:200]}
 
 
+def _post_youtube_first_comment(yt: Any, video_id: str, pinned_comment: str) -> str:
+    """Post the viral debate-starter first comment on a public YouTube video."""
+    if not video_id or not pinned_comment:
+        return "skipped"
+    client = yt or _build_youtube_client()
+    if client is None:
+        return "skipped"
+    try:
+        client.commentThreads().insert(
+            part="snippet",
+            body={
+                "snippet": {
+                    "videoId": video_id,
+                    "topLevelComment": {
+                        "snippet": {"textOriginal": pinned_comment[:10000]},
+                    },
+                }
+            },
+        ).execute()
+        log.info("Posted viral debate-starter first comment on YouTube video %s.", video_id)
+        return "posted"
+    except Exception as exc:
+        log.warning("YouTube first comment skipped (%s); video uploaded cleanly.", str(exc)[:180])
+        return "unavailable"
+
+
 def _publish_youtube(
     final_mp4: Path,
     thumb_jpg: Path,
     meta: dict[str, Any],
     privacy: str,
     config: dict[str, Any],
+    *,
+    publish_at_utc: str | None = None,
 ) -> dict[str, Any]:
-    """Upload video to YouTube Data API v3 using refresh-token OAuth."""
+    """Upload video to YouTube Data API v3 using refresh-token OAuth (with optional native publishAt)."""
     yt = _build_youtube_client()
     if yt is None:
         return {"status": "skipped", "reason": "YouTube OAuth secrets missing"}
@@ -445,6 +505,14 @@ def _publish_youtube(
     yt_cfg = config.get("publishing", {}).get("youtube", {})
     raw_tags = meta.get("youtube_tags") or [t.lstrip("#") for t in meta.get("hashtags", [])]
     clean_tags = [str(t).lstrip("#").strip() for t in raw_tags if str(t).strip()][:15]
+    use_publish_at = bool(publish_at_utc) and privacy == "public"
+    status_payload: dict[str, Any] = {
+        "privacyStatus": "private" if use_publish_at else privacy,
+        "containsSyntheticMedia": True,
+    }
+    if use_publish_at:
+        status_payload["publishAt"] = str(publish_at_utc)
+
     body = {
         "snippet": {
             "title": meta["title"][:100],
@@ -452,17 +520,34 @@ def _publish_youtube(
             "tags": clean_tags,
             "categoryId": str(yt_cfg.get("category_id", "1")),
         },
-        "status": {
-            "privacyStatus": privacy,
-            "containsSyntheticMedia": True,
-        },
+        "status": status_payload,
     }
-    media = MediaFileUpload(str(final_mp4), mimetype="video/mp4", resumable=True)
-    req = yt.videos().insert(part="snippet,status", body=body, media_body=media)
-    resp = req.execute()
+    scheduled_publish_at: str | None = str(publish_at_utc) if use_publish_at else None
+    try:
+        media = MediaFileUpload(str(final_mp4), mimetype="video/mp4", resumable=True)
+        resp = yt.videos().insert(part="snippet,status", body=body, media_body=media).execute()
+    except Exception as exc:
+        if not use_publish_at:
+            raise
+        log.warning(
+            "YouTube scheduled publishAt=%s rejected (%s); falling back to immediate public upload.",
+            publish_at_utc,
+            str(exc)[:180],
+        )
+        scheduled_publish_at = None
+        body["status"] = {"privacyStatus": privacy, "containsSyntheticMedia": True}
+        media = MediaFileUpload(str(final_mp4), mimetype="video/mp4", resumable=True)
+        resp = yt.videos().insert(part="snippet,status", body=body, media_body=media).execute()
+
     vid_id = resp.get("id")
     actual_privacy = resp.get("status", {}).get("privacyStatus", privacy)
-    if privacy == "public" and actual_privacy != "public":
+    if scheduled_publish_at:
+        log.info(
+            "Scheduled YouTube Short %s for exact server-side release at %s.",
+            vid_id,
+            scheduled_publish_at,
+        )
+    elif privacy == "public" and actual_privacy != "public":
         log.warning(
             "YouTube forced upload %s to '%s' (unverified API project restriction).",
             vid_id,
@@ -480,33 +565,22 @@ def _publish_youtube(
 
     first_comment_status = "skipped"
     pinned_comment = str(meta.get("pinned_comment") or "").strip()
-    if vid_id and pinned_comment and actual_privacy == "public":
-        try:
-            yt.commentThreads().insert(
-                part="snippet",
-                body={
-                    "snippet": {
-                        "videoId": vid_id,
-                        "topLevelComment": {
-                            "snippet": {"textOriginal": pinned_comment[:10000]},
-                        },
-                    }
-                },
-            ).execute()
-            first_comment_status = "posted"
-            log.info("Posted viral debate-starter first comment on YouTube video %s.", vid_id)
-        except Exception as exc:
-            first_comment_status = "unavailable"
-            log.warning("YouTube first comment skipped (%s); video uploaded cleanly.", str(exc)[:180])
+    if scheduled_publish_at and vid_id and pinned_comment:
+        first_comment_status = "deferred_until_publish_at"
+    elif vid_id and pinned_comment and actual_privacy == "public":
+        first_comment_status = _post_youtube_first_comment(yt, vid_id, pinned_comment)
 
-    return {
+    result: dict[str, Any] = {
         "status": "uploaded",
         "video_id": vid_id,
-        "privacy": actual_privacy,
+        "privacy": "scheduled_public" if scheduled_publish_at else actual_privacy,
         "requested_privacy": privacy,
         "first_comment_status": first_comment_status,
         "uploaded_at": dt.datetime.now(dt.timezone.utc).isoformat(),
     }
+    if scheduled_publish_at:
+        result["scheduled_publish_at"] = scheduled_publish_at
+    return result
 
 
 def _extract_frame_jpg(video_path: Path, out_jpg: Path, at_sec: float = 1.5) -> Path:
@@ -535,7 +609,7 @@ def _deliver_targets(
     *,
     wait_ist_time: str = "",
 ) -> dict[str, Any]:
-    """Deliver a rendered MP4 + metadata to requested targets with optional IST time gate."""
+    """Deliver a rendered MP4 + metadata to requested targets with synchronized IST release."""
     if publish_target == "artifact_only":
         return {"artifact": {"status": "ready", "path": str(final_mp4)}}
 
@@ -549,10 +623,13 @@ def _deliver_targets(
     else:
         targets = [publish_target]
 
-    # Precision daily publish gate (e.g. "16:00" IST -> holds right before going live)
+    # Precision daily publish gate (e.g. "18:00" IST):
+    # Pre-upload starting 6 min early (17:54 IST): YouTube locks exact server-side publishAt=18:00:00 IST,
+    # Instagram uploads & finishes transcoding early then fires media_publish right at 18:00:00 IST!
     eff_wait = wait_ist_time.strip() or os.environ.get("PUBLISH_AT_IST", "").strip()
-    if eff_wait and any(t in targets for t in ("youtube_public", "youtube_private", "instagram")):
-        wait_until_publish_time_ist(eff_wait)
+    has_social = any(t in targets for t in ("youtube_public", "youtube_private", "instagram"))
+    if eff_wait and has_social:
+        wait_until_publish_time_ist(eff_wait, lead_sec=360)
 
     results: dict[str, Any] = {}
     errors: list[str] = []
@@ -576,20 +653,47 @@ def _deliver_targets(
             else:
                 log.warning("Downgrading youtube_public to private: %s", reason)
                 results["approval_downgrade_reason"] = reason
+        publish_at_utc = compute_ist_publish_at_utc(eff_wait) if (eff_wait and privacy == "public") else None
+        if eff_wait and privacy == "public" and publish_at_utc is None:
+            # Too close (<90s) for publishAt: hold until ~20s before target so immediate upload lands on time
+            wait_until_publish_time_ist(eff_wait, lead_sec=20)
         try:
-            results["youtube"] = _publish_youtube(final_mp4, thumb_jpg, meta, privacy, config)
+            yt_kwargs: dict[str, Any] = {}
+            if publish_at_utc:
+                yt_kwargs["publish_at_utc"] = publish_at_utc
+            results["youtube"] = _publish_youtube(final_mp4, thumb_jpg, meta, privacy, config, **yt_kwargs)
         except Exception as exc:
             errors.append(f"youtube: {exc}")
             results["youtube"] = {"status": "failed", "error": str(exc)}
 
     if "instagram" in targets:
+        ig_kwargs: dict[str, Any] = {"r2_url": r2_url}
+        if eff_wait:
+            ig_kwargs["before_publish_hook"] = lambda: wait_until_publish_time_ist(eff_wait, lead_sec=1)
         try:
             results["instagram"] = instagram_publisher.publish_instagram_reel(
-                final_mp4, meta, config, r2_url=r2_url
+                final_mp4, meta, config, **ig_kwargs
             )
         except Exception as exc:
             errors.append(f"instagram: {exc}")
             results["instagram"] = {"status": "failed", "error": str(exc)}
+
+    # If YouTube used native publishAt, wait until right after target IST (+6s grace) and post first comment
+    yt_res = results.get("youtube", {})
+    if (
+        eff_wait
+        and yt_res.get("status") == "uploaded"
+        and yt_res.get("scheduled_publish_at")
+        and yt_res.get("video_id")
+    ):
+        wait_until_publish_time_ist(eff_wait, lead_sec=0)
+        pinned_comment = str(meta.get("pinned_comment") or "").strip()
+        if pinned_comment and yt_res.get("first_comment_status") == "deferred_until_publish_at":
+            time.sleep(6.0)
+            yt_res["first_comment_status"] = _post_youtube_first_comment(
+                None, str(yt_res["video_id"]), pinned_comment
+            )
+        yt_res["privacy"] = "public"
 
     if "telegram" in targets:
         live_lines: list[str] = []

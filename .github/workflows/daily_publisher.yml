@@ -2,12 +2,17 @@ name: Daily Publisher
 
 on:
   schedule:
-    # Primary: 09:43 UTC (3:13 PM IST) — off-beat minute to minimize GitHub Actions cron lag,
-    # 47 min early for live render + wait gate -> publishes right around 10:30 UTC (4:00 PM IST).
-    - cron: "43 9 * * *"
-    # Backup: 10:37 UTC (4:07 PM IST) — catches missed/delayed primary cron; instant no-op if
-    # today's reel was already published (1-part/IST-day cadence guard).
-    - cron: "37 10 * * *"
+    # 6 staggered off-beat crons spanning 4:53 PM – 6:37 PM IST (11:23 – 13:07 UTC).
+    # Why 6? GitHub Actions occasionally drops individual scheduled crons under peak load.
+    # Every slot after the first live publish exits in ~20s via the 1-part/IST-day guard.
+    # Pre-rendered morning artifacts upload at 5:54 PM IST (YouTube native publishAt=18:00:00 IST
+    # + Instagram pre-transcoded container held until 17:59:59 IST -> live right at 6:00:00 PM IST!).
+    - cron: "23 11 * * *"   # 4:53 PM IST (67m early: live-render buffer or exact 6:00 PM gate)
+    - cron: "49 11 * * *"   # 5:19 PM IST (41m early: backup #1)
+    - cron: "11 12 * * *"   # 5:41 PM IST (19m early: backup #2, ample time for pre-rendered slot)
+    - cron: "24 12 * * *"   # 5:54 PM IST (6m early: final pre-6pm exact-launch shot)
+    - cron: "43 12 * * *"   # 6:13 PM IST (13m late: immediate catch-up if all pre-6pm crons dropped)
+    - cron: "07 13 * * *"   # 6:37 PM IST (37m late: final daily catch-up before Watchdog)
   workflow_dispatch:
     inputs:
       dry_run:
@@ -28,8 +33,8 @@ on:
           - youtube_private
           - telegram
           - artifact_only
-      wait_for_4pm_ist:
-        description: "Hold publish until ~4:00 PM IST (always true on scheduled runs)"
+      wait_for_6pm_ist:
+        description: "Hold publish until exact 6:00 PM IST (always true on scheduled runs)"
         required: false
         type: boolean
         default: false
@@ -41,7 +46,7 @@ concurrency:
 jobs:
   daily-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     permissions:
       contents: write
       actions: read
@@ -73,10 +78,72 @@ jobs:
           python-version: "3.11"
           cache: pip
 
+      - name: Fast pre-check (skip heavy setup if today's IST slot already published)
+        id: precheck
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          PUBLISH_TARGET: ${{ inputs.publish_target || 'all_socials' }}
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, os
+          from pathlib import Path
+
+          if os.environ.get("DRY_RUN") == "true" or os.environ.get("PUBLISH_TARGET") == "artifact_only":
+              print("should_run=true")
+              with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as fh:
+                  fh.write("should_run=true\n")
+              raise SystemExit(0)
+
+          IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+          def bday(ts: dt.datetime) -> dt.date:
+              if ts.tzinfo is None:
+                  ts = ts.replace(tzinfo=dt.timezone.utc)
+              return (ts.astimezone(IST) - dt.timedelta(hours=6)).date()
+
+          now_utc = dt.datetime.now(dt.timezone.utc)
+          today_bday = bday(now_utc)
+          hist_path = Path("published_history.json")
+          published_today = []
+          if hist_path.exists():
+              data = json.loads(hist_path.read_text(encoding="utf-8"))
+              for rec in data.get("records", []):
+                  for ps in (rec.get("platforms") or {}).values():
+                      if ps.get("published") and ps.get("published_at"):
+                          try:
+                              ts = dt.datetime.fromisoformat(str(ps["published_at"]).replace("Z", "+00:00"))
+                              if bday(ts) == today_bday:
+                                  published_today.append(rec.get("slug", "unknown"))
+                                  break
+                          except ValueError:
+                              pass
+          if published_today:
+              print(f"Already published today ({today_bday} IST): {', '.join(published_today)}. Exiting cleanly.")
+              with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as fh:
+                  fh.write("should_run=false\n")
+              raise SystemExit(0)
+
+          # Also reject off-hours delayed scheduled crons before installing apt/pip packages
+          if os.environ.get("EVENT_NAME") == "schedule":
+              cur_ist = now_utc.astimezone(IST)
+              cur_min = cur_ist.hour * 60 + cur_ist.minute + cur_ist.second / 60.0
+              diff_min = (cur_min - 18 * 60 + 720.0) % 1440.0 - 720.0
+              if not (-85.0 <= diff_min <= 240.0):
+                  print(f"Skipping off-hours delayed cron at {cur_ist.strftime('%H:%M:%S IST')} (outside 16:35-22:00 IST).")
+                  with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as fh:
+                      fh.write("should_run=false\n")
+                  raise SystemExit(0)
+
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as fh:
+              fh.write("should_run=true\n")
+          PY
+
       - name: Install system dependencies
+        if: steps.precheck.outputs.should_run == 'true'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core libass9 fontconfig
 
       - name: Cache Whisper models, BGM, and fonts
+        if: steps.precheck.outputs.should_run == 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -86,6 +153,7 @@ jobs:
           key: recap-daily-cache-v2
 
       - name: Install Montserrat ExtraBold font
+        if: steps.precheck.outputs.should_run == 'true'
         run: |
           mkdir -p assets/fonts ~/.local/share/fonts
           if [ ! -s assets/fonts/Montserrat-ExtraBold.ttf ] || [ "$(wc -c < assets/fonts/Montserrat-ExtraBold.ttf)" -lt 20000 ]; then
@@ -101,21 +169,23 @@ jobs:
           fi
 
       - name: Install Python dependencies
+        if: steps.precheck.outputs.should_run == 'true'
         run: pip install -r requirements.txt
 
-      - name: Run Next Day Slot (Around 4:00 PM IST Publish)
+      - name: Run Next Day Slot (Exact 6:00 PM IST Publish)
+        if: steps.precheck.outputs.should_run == 'true'
         env:
           DRY_RUN: ${{ inputs.dry_run }}
           PUBLISH_TARGET: ${{ inputs.publish_target || 'all_socials' }}
-          WAIT_4PM: ${{ inputs.wait_for_4pm_ist }}
+          WAIT_6PM: ${{ inputs.wait_for_6pm_ist }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           ARGS=(run-next-day --publish-target "$PUBLISH_TARGET" --mode chapter_commentary)
           if [ "$DRY_RUN" = "true" ]; then
             ARGS+=(--dry-run)
           fi
-          if [ "$EVENT_NAME" = "schedule" ] || [ "$WAIT_4PM" = "true" ]; then
-            ARGS+=(--wait-ist "16:00")
+          if [ "$EVENT_NAME" = "schedule" ] || [ "$WAIT_6PM" = "true" ]; then
+            ARGS+=(--wait-ist "18:00")
           fi
           if [ "$EVENT_NAME" = "schedule" ]; then
             ARGS+=(--enforce-ist-window)
@@ -123,7 +193,7 @@ jobs:
           python main.py "${ARGS[@]}"
 
       - name: Report Narration Sync & Voice QA Summary (if rendered)
-        if: always()
+        if: always() && steps.precheck.outputs.should_run == 'true'
         run: |
           python - <<'PY'
           import json, os
@@ -168,7 +238,7 @@ jobs:
 
       - name: Upload daily video artifact
         uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.precheck.outputs.should_run == 'true'
         with:
           name: daily-publisher-output
           path: |
@@ -182,8 +252,41 @@ jobs:
           retention-days: 2
 
       - name: Commit calendar and history updates
+        if: steps.precheck.outputs.should_run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add release_calendar_365.json published_history.json projects/ || true
-          git diff --cached --quiet || (git commit -m "chore(daily): update calendar and history [skip ci]" && git pull --rebase origin main && git push)
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(daily): update calendar and history [skip ci]"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              sleep 5
+            done
+          fi
+
+      - name: Send Telegram failure alert
+        if: failure()
+        run: |
+          python - <<'PY'
+          import os, urllib.parse, urllib.request
+
+          tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          cid = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+          if not tok or not cid:
+              raise SystemExit(0)
+          run_url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
+          msg = (
+              "Daily Publisher (6:00 PM IST) FAILED!\n"
+              f"Event: {os.environ.get('GITHUB_EVENT_NAME', 'unknown')}\n"
+              f"Run: {run_url}\n"
+              "Next backup cron / Watchdog will auto-retry if today's slot is still unpublished."
+          )
+          data = urllib.parse.urlencode({"chat_id": cid, "text": msg}).encode("utf-8")
+          req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendMessage", data=data)
+          try:
+              with urllib.request.urlopen(req, timeout=20):
+                  pass
+          except Exception as exc:
+              print(f"Telegram alert failed (non-fatal): {exc}")
+          PY

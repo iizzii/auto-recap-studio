@@ -9,10 +9,15 @@ on:
         type: boolean
         default: true
       booths_only:
-        description: "Upgrade ONLY the 4 Studio 2.0 booths (1080x700) without touching Kiko 2.0 sprites"
+        description: "Upgrade ONLY the 4 Studio 2.0 booths (1080x700) without touching Kiko sprites"
         required: false
         type: boolean
         default: false
+      from_raw_dir:
+        description: "Optional path to curated raw green-screen Kiko 3.0 sprites (e.g. assets/host/raw_v3)"
+        required: false
+        type: string
+        default: ""
 
 jobs:
   generate-kiko-assets:
@@ -36,15 +41,17 @@ jobs:
           cache: pip
 
       - name: Install Blender 3D Cycles (fallback if Gemini image quota is 0)
+        if: ${{ inputs.from_raw_dir == '' }}
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends blender
 
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Generate 3D Pixar-style Kiko 2.0 sprites and Studio 2.0 booths
+      - name: Generate 3D Pixar-style Kiko 3.0 sprites and Studio 2.0 booths
         env:
           FORCE_REGEN: ${{ inputs.force }}
           BOOTHS_ONLY: ${{ inputs.booths_only }}
+          FROM_RAW_DIR: ${{ inputs.from_raw_dir }}
         run: |
           EXTRA_FLAGS=""
           if [ "$FORCE_REGEN" = "true" ]; then
@@ -52,6 +59,9 @@ jobs:
           fi
           if [ "$BOOTHS_ONLY" = "true" ]; then
             EXTRA_FLAGS="$EXTRA_FLAGS --booths-only"
+          fi
+          if [ -n "$FROM_RAW_DIR" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --from-raw-dir $FROM_RAW_DIR"
           fi
           python scripts/generate_host_assets_ai.py $EXTRA_FLAGS
 
@@ -133,4 +143,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/host/sprites/*.png assets/host/booths/*.png assets/host/host_preview_sheet.jpg
-          git diff --cached --quiet || (git commit -m "chore(assets): upgrade Studio 2.0 3D cinema podcast booths [skip ci]" && git pull --rebase origin main && git push)
+          git diff --cached --quiet || (git commit -m "chore(assets): upgrade Kiko 3.0 Pixar 3D sprites & booths [skip ci]" && git pull --rebase origin main && git push)

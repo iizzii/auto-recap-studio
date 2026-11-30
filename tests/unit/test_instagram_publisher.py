@@ -676,48 +676,48 @@ def test_viral_packager_omits_release_clock_time_and_never_overlays_over_kiko(tm
     assert "neon_progress_bar" not in joined_cmd
 
 
-def test_is_within_ist_publish_window_4pm_blocks_overnight_drift() -> None:
-    """4:00 PM IST window guard allows 14:55–20:00 IST and rejects 2:22 AM IST delayed crons."""
+def test_is_within_ist_publish_window_6pm_blocks_overnight_drift() -> None:
+    """6:00 PM IST window guard allows 16:35–22:00 IST and rejects 2:22 AM IST delayed crons."""
     import datetime as dt
 
     import yaml
 
     cfg = yaml.safe_load(Path("config.yaml").read_text(encoding="utf-8"))
-    assert cfg["publishing"]["daily_publish_time_ist"] == "16:00"
+    assert cfg["publishing"]["daily_publish_time_ist"] == "18:00"
 
     # 20:52 UTC == 02:22 IST (delayed GitHub cron) -> MUST reject
     t_2am = dt.datetime(2026, 11, 29, 20, 52, 0, tzinfo=dt.timezone.utc)
-    ok_2am, _ = publisher.is_within_ist_publish_window("16:00", now_utc=t_2am)
+    ok_2am, _ = publisher.is_within_ist_publish_window("18:00", now_utc=t_2am)
     assert ok_2am is False
 
-    # 09:24 UTC == 14:54 IST (66 min early) -> reject; 09:25 UTC == 14:55 IST (65 min early) -> allow
-    t_too_early = dt.datetime(2026, 11, 30, 9, 24, 0, tzinfo=dt.timezone.utc)
-    t_edge_early = dt.datetime(2026, 11, 30, 9, 25, 0, tzinfo=dt.timezone.utc)
-    assert publisher.is_within_ist_publish_window("16:00", now_utc=t_too_early)[0] is False
-    assert publisher.is_within_ist_publish_window("16:00", now_utc=t_edge_early)[0] is True
+    # 11:04 UTC == 16:34 IST (86 min early) -> reject; 11:05 UTC == 16:35 IST (85 min early) -> allow
+    t_too_early = dt.datetime(2026, 12, 1, 11, 4, 0, tzinfo=dt.timezone.utc)
+    t_edge_early = dt.datetime(2026, 12, 1, 11, 5, 0, tzinfo=dt.timezone.utc)
+    assert publisher.is_within_ist_publish_window("18:00", now_utc=t_too_early)[0] is False
+    assert publisher.is_within_ist_publish_window("18:00", now_utc=t_edge_early)[0] is True
 
-    # 09:43 UTC == 15:13 IST (primary cron) -> allowed & waits 46m45s (2805s) until 15:59:45 IST
-    t_primary = dt.datetime(2026, 11, 30, 9, 43, 0, tzinfo=dt.timezone.utc)
-    assert publisher.is_within_ist_publish_window("16:00", now_utc=t_primary)[0] is True
+    # 11:23 UTC == 16:53 IST (primary cron) -> allowed & waits 61m (3660s) until 17:54:00 IST (lead_sec=360)
+    t_primary = dt.datetime(2026, 12, 1, 11, 23, 0, tzinfo=dt.timezone.utc)
+    assert publisher.is_within_ist_publish_window("18:00", now_utc=t_primary)[0] is True
     slept: list[float] = []
-    waited = publisher.wait_until_publish_time_ist("16:00", lead_sec=15, now_utc=t_primary, sleep_fn=slept.append)
-    assert waited == 2805.0
-    assert slept == [2805.0]
+    waited = publisher.wait_until_publish_time_ist("18:00", lead_sec=360, now_utc=t_primary, sleep_fn=slept.append)
+    assert waited == 3660.0
+    assert slept == [3660.0]
 
-    # 10:37 UTC == 16:07 IST (backup cron) -> allowed & publishes immediately
-    t_backup = dt.datetime(2026, 11, 30, 10, 37, 0, tzinfo=dt.timezone.utc)
-    assert publisher.is_within_ist_publish_window("16:00", now_utc=t_backup)[0] is True
-    assert publisher.wait_until_publish_time_ist("16:00", lead_sec=15, now_utc=t_backup, sleep_fn=slept.append) == 0.0
+    # 12:43 UTC == 18:13 IST (backup catch-up cron) -> allowed & publishes immediately
+    t_backup = dt.datetime(2026, 12, 1, 12, 43, 0, tzinfo=dt.timezone.utc)
+    assert publisher.is_within_ist_publish_window("18:00", now_utc=t_backup)[0] is True
+    assert publisher.wait_until_publish_time_ist("18:00", lead_sec=360, now_utc=t_backup, sleep_fn=slept.append) == 0.0
 
-    # 14:30 UTC == 20:00 IST (late boundary) -> allow; 14:31 UTC == 20:01 IST -> reject
-    t_edge_late = dt.datetime(2026, 11, 30, 14, 30, 0, tzinfo=dt.timezone.utc)
-    t_too_late = dt.datetime(2026, 11, 30, 14, 31, 0, tzinfo=dt.timezone.utc)
-    assert publisher.is_within_ist_publish_window("16:00", now_utc=t_edge_late)[0] is True
-    assert publisher.is_within_ist_publish_window("16:00", now_utc=t_too_late)[0] is False
+    # 16:30 UTC == 22:00 IST (late boundary) -> allow; 16:31 UTC == 22:01 IST -> reject
+    t_edge_late = dt.datetime(2026, 12, 1, 16, 30, 0, tzinfo=dt.timezone.utc)
+    t_too_late = dt.datetime(2026, 12, 1, 16, 31, 0, tzinfo=dt.timezone.utc)
+    assert publisher.is_within_ist_publish_window("18:00", now_utc=t_edge_late)[0] is True
+    assert publisher.is_within_ist_publish_window("18:00", now_utc=t_too_late)[0] is False
 
 
-def test_broadcast_day_ist_allows_today_4pm_after_early_morning_republish() -> None:
-    """06:00 IST rollover ensures a 3:48 AM IST republish belongs to previous broadcast day, not blocking 4 PM IST."""
+def test_broadcast_day_ist_allows_today_6pm_after_early_morning_republish() -> None:
+    """06:00 IST rollover ensures a 1:08 AM IST publish belongs to previous broadcast day, not blocking 6 PM IST."""
     import datetime as dt
 
     import main as main_mod
@@ -726,38 +726,159 @@ def test_broadcast_day_ist_allows_today_4pm_after_early_morning_republish() -> N
     hist = PublishedHistory(
         records=[
             HistoryRecord(
-                slug="sprite_fright_p2",
-                work_title="Sprite Fright (Part 2/3)",
-                normalized_title="sprite fright part 2 3",
+                slug="sprite_fright_p3",
+                work_title="Sprite Fright (Part 3/3)",
+                normalized_title="sprite fright part 3 3",
                 status="published_all",
                 platforms={
-                    "youtube": PlatformStatus(published=True, published_at="2026-11-29T22:18:05+00:00"),
-                    "instagram": PlatformStatus(published=True, published_at="2026-11-29T22:18:05+00:00"),
+                    # 2026-11-30T19:38:23Z == 2026-12-01 01:08:23 IST (before 06:00 IST rollover -> Nov 30 day!)
+                    "youtube": PlatformStatus(published=True, published_at="2026-11-30T19:38:23+00:00"),
+                    "instagram": PlatformStatus(published=True, published_at="2026-11-30T19:38:23+00:00"),
                 },
             )
         ]
     )
-    # 2026-11-30 15:13 IST (09:43 UTC) -> new broadcast day (Nov 30), so Part 2 at 03:48 AM IST MUST NOT block Part 3!
-    t_nov30_primary = dt.datetime(2026, 11, 30, 9, 43, 0, tzinfo=dt.timezone.utc)
-    assert main_mod._published_today_ist(hist, now_utc=t_nov30_primary) == []
+    # 2026-12-01 16:53 IST (11:23 UTC) -> new broadcast day (Dec 1), so Part 3 at 01:08 AM IST MUST NOT block Day 4!
+    t_dec01_primary = dt.datetime(2026, 12, 1, 11, 23, 0, tzinfo=dt.timezone.utc)
+    assert main_mod._published_today_ist(hist, now_utc=t_dec01_primary) == []
 
-    # Once Part 3 publishes at 2026-11-30 16:00 IST (10:30 UTC), backup cron at 16:07 IST MUST see it and skip!
+    # Once Day 4 publishes at 2026-12-01 18:00 IST (12:30 UTC), backup cron at 18:13 IST MUST see it and skip!
     hist.records.append(
         HistoryRecord(
-            slug="sprite_fright_p3",
-            work_title="Sprite Fright (Part 3/3)",
-            normalized_title="sprite fright part 3 3",
+            slug="big_buck_bunny_p1",
+            work_title="Big Buck Bunny (Part 1/2)",
+            normalized_title="big buck bunny part 1 2",
             status="published_all",
             platforms={
-                "youtube": PlatformStatus(published=True, published_at="2026-11-30T10:30:10+00:00"),
-                "instagram": PlatformStatus(published=True, published_at="2026-11-30T10:30:10+00:00"),
+                "youtube": PlatformStatus(published=True, published_at="2026-12-01T12:30:02+00:00"),
+                "instagram": PlatformStatus(published=True, published_at="2026-12-01T12:30:02+00:00"),
             },
         )
     )
-    t_nov30_backup = dt.datetime(2026, 11, 30, 10, 37, 0, tzinfo=dt.timezone.utc)
-    assert main_mod._published_today_ist(hist, now_utc=t_nov30_backup) == ["sprite_fright_p3"]
+    t_dec01_backup = dt.datetime(2026, 12, 1, 12, 43, 0, tzinfo=dt.timezone.utc)
+    assert main_mod._published_today_ist(hist, now_utc=t_dec01_backup) == ["big_buck_bunny_p1"]
 
-    # Next day 2026-12-01 15:13 IST (09:43 UTC) -> clean new broadcast day for Day 4!
-    t_dec01_primary = dt.datetime(2026, 12, 1, 9, 43, 0, tzinfo=dt.timezone.utc)
-    assert main_mod._published_today_ist(hist, now_utc=t_dec01_primary) == []
+    # Next day 2026-12-02 16:53 IST (11:23 UTC) -> clean new broadcast day for Day 5!
+    t_dec02_primary = dt.datetime(2026, 12, 2, 11, 23, 0, tzinfo=dt.timezone.utc)
+    assert main_mod._published_today_ist(hist, now_utc=t_dec02_primary) == []
 
+
+def test_compute_ist_publish_at_utc_and_youtube_schedule_plus_fallback(tmp_path: Path) -> None:
+    """Verify exact 18:00:00 IST UTC scheduling, YouTube publishAt payload, and automatic fallback."""
+    import datetime as dt
+
+    # 17:54:00 IST (12:24:00 UTC) -> 6 min ahead -> valid publishAt 12:30:00Z
+    t_pre = dt.datetime(2026, 12, 1, 12, 24, 0, tzinfo=dt.timezone.utc)
+    assert publisher.compute_ist_publish_at_utc("18:00", now_utc=t_pre) == "2026-12-01T12:30:00Z"
+
+    # 17:59:00 IST (60s < 90s min_lead_sec) -> None; 18:01:00 IST (past) -> None
+    t_close = dt.datetime(2026, 12, 1, 12, 29, 0, tzinfo=dt.timezone.utc)
+    t_past = dt.datetime(2026, 12, 1, 12, 31, 0, tzinfo=dt.timezone.utc)
+    assert publisher.compute_ist_publish_at_utc("18:00", now_utc=t_close) is None
+    assert publisher.compute_ist_publish_at_utc("18:00", now_utc=t_past) is None
+
+    mp4 = _make_valid_mp4(tmp_path / "reel.mp4")
+    thumb = tmp_path / "thumb.jpg"
+    thumb.write_bytes(b"")
+    meta = {
+        "title": "Big Buck Bunny Chaos",
+        "description": "Test desc",
+        "hashtags": ["#Shorts"],
+        "pinned_comment": "Was the bunny justified?",
+    }
+
+    # Case 1: publishAt succeeds -> uploads private+publishAt and defers first comment
+    fake_yt = MagicMock()
+    inserted_bodies: list[dict[str, Any]] = []
+
+    def _insert_ok(**kwargs: Any) -> MagicMock:
+        inserted_bodies.append(kwargs["body"])
+        m = MagicMock()
+        m.execute.return_value = {"id": "ytSched001", "status": {"privacyStatus": "private"}}
+        return m
+
+    fake_yt.videos.return_value.insert.side_effect = _insert_ok
+    with (
+        patch("pipeline.publisher._build_youtube_client", return_value=fake_yt),
+        patch("googleapiclient.http.MediaFileUpload", return_value=MagicMock()),
+    ):
+        res = publisher._publish_youtube(
+            mp4, thumb, meta, "public", {}, publish_at_utc="2026-12-01T12:30:00Z"
+        )
+    assert res["status"] == "uploaded"
+    assert res["scheduled_publish_at"] == "2026-12-01T12:30:00Z"
+    assert res["first_comment_status"] == "deferred_until_publish_at"
+    assert inserted_bodies[0]["status"]["privacyStatus"] == "private"
+    assert inserted_bodies[0]["status"]["publishAt"] == "2026-12-01T12:30:00Z"
+
+    # Case 2: publishAt rejected by API -> cleanly falls back to immediate public upload + posts comment
+    fake_yt_fb = MagicMock()
+    fb_bodies: list[dict[str, Any]] = []
+
+    def _insert_fb(**kwargs: Any) -> MagicMock:
+        fb_bodies.append(dict(kwargs["body"]["status"]))
+        m = MagicMock()
+        if len(fb_bodies) == 1:
+            m.execute.side_effect = RuntimeError("publishAt invalid")
+        else:
+            m.execute.return_value = {"id": "ytPub002", "status": {"privacyStatus": "public"}}
+        return m
+
+    fake_yt_fb.videos.return_value.insert.side_effect = _insert_fb
+    fake_yt_fb.commentThreads.return_value.insert.return_value.execute.return_value = {"id": "c1"}
+    with (
+        patch("pipeline.publisher._build_youtube_client", return_value=fake_yt_fb),
+        patch("googleapiclient.http.MediaFileUpload", return_value=MagicMock()),
+    ):
+        res_fb = publisher._publish_youtube(
+            mp4, thumb, meta, "public", {}, publish_at_utc="2026-12-01T12:30:00Z"
+        )
+    assert res_fb["status"] == "uploaded"
+    assert "scheduled_publish_at" not in res_fb
+    assert res_fb["privacy"] == "public"
+    assert res_fb["first_comment_status"] == "posted"
+    assert fb_bodies[0]["publishAt"] == "2026-12-01T12:30:00Z"
+    assert "publishAt" not in fb_bodies[1]
+    assert fb_bodies[1]["privacyStatus"] == "public"
+
+
+def test_instagram_before_publish_hook_runs_after_finished_and_before_media_publish(tmp_path: Path) -> None:
+    """Precision publish hook must fire strictly AFTER container polling finishes and BEFORE media_publish."""
+    mp4 = _make_valid_mp4(tmp_path / "reel.mp4")
+    events: list[str] = []
+
+    def fake_get(url: str, **kwargs: Any) -> MagicMock:
+        if url.endswith("/17841400001234567"):
+            return _mock_response(200, {"id": "17841400001234567"})
+        if url.endswith("/17999900001111111"):
+            events.append("poll_finished")
+            return _mock_response(200, {"status_code": "FINISHED"})
+        if url.endswith("/18000000009999999"):
+            return _mock_response(200, {"permalink": "https://www.instagram.com/reel/Exact6PM/"})
+        raise AssertionError(f"Unexpected GET {url}")
+
+    def fake_post(url: str, **kwargs: Any) -> MagicMock:
+        if url.endswith("/media"):
+            events.append("create_container")
+            return _mock_response(200, {"id": "17999900001111111"})
+        if url.endswith("/media_publish"):
+            events.append("media_publish")
+            return _mock_response(200, {"id": "18000000009999999"})
+        raise AssertionError(f"Unexpected POST {url}")
+
+    env = {"IG_USER_ID": "17841400001234567", "IG_ACCESS_TOKEN": "EAA_VALID_TOKEN_XYZ"}
+    with (
+        patch.dict(os.environ, env, clear=False),
+        patch("pipeline.instagram_publisher._prepare_meta_strict_mp4", return_value=(mp4, False)),
+        patch("pipeline.instagram_publisher.requests.get", side_effect=fake_get),
+        patch("pipeline.instagram_publisher.requests.post", side_effect=fake_post),
+    ):
+        res = instagram_publisher.publish_instagram_reel(
+            mp4,
+            {"title": "Test", "description": "Desc", "hashtags": ["#Reels"]},
+            {"publishing": {"instagram": {"upload_mode": "url", "poll_interval_sec": 0.01}}},
+            r2_url="https://cdn.example.com/reel.mp4",
+            before_publish_hook=lambda: events.append("wait_until_18_00_00_ist"),
+        )
+    assert res["status"] == "published"
+    assert events == ["create_container", "poll_finished", "wait_until_18_00_00_ist", "media_publish"]

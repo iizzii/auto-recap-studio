@@ -1212,3 +1212,81 @@ def test_qa_gate_rejects_narration_before_or_after_actual_scene(tmp_path: Path) 
     assert "spilled after actual visual scene ended" in joined
     assert "audio waveform onset/offset" in joined
     assert "multimodal narration-scene sync audit failed" in joined
+
+
+def test_speaking_facepalm_auto_releases_and_ai_slop_banned() -> None:
+    """Kiko must never stay stuck in facepalm through long narration, and AI-slop clichés stay banned."""
+    cues = [
+        {"start_sec": 1.0, "end_sec": 4.5, "emotion": "facepalm", "pause_emotion": "facepalm"},
+    ]
+    # Early in spoken cue (0.8s elapsed <= 1.6s): facepalm briefly allowed
+    assert host_animator.resolve_frame_emotion_state(1.8, cues) == ("facepalm", True, False)
+    # Later in same spoken cue (2.1s elapsed > 1.6s): auto-releases to unobstructed disgusted rant!
+    assert host_animator.resolve_frame_emotion_state(3.1, cues) == ("disgusted", True, False)
+
+    # Anti-AI-slop comedy bans enforced
+    for cliche in ("plot twist", "buckle up", "absolute cinema", "pure chaos", "little did"):
+        assert cliche in chapter_commentator.BANNED_COMMENTARY_CLICHES
+
+    prompt_text = Path("prompts/chapter_commentary_writer.txt").read_text(encoding="utf-8").lower()
+    assert "movie" in prompt_text and "plot twist" in prompt_text
+
+
+def test_kiko_v3_ingest_raw_sprites_locks_geometry_and_keys_headphone_arch(tmp_path: Path) -> None:
+    """ingest_raw_sprites_dir locks mouth geometry to closed base, protects emerald eyes, and keys headphone arch."""
+    from scripts.generate_host_assets_ai import EMOTIONS, ingest_raw_sprites_dir
+
+    def _make_synthetic_kiko(open_mouth: bool = False) -> Image.Image:
+        img = Image.new("RGB", (200, 200), (0, 255, 0))
+        dr = ImageDraw.Draw(img)
+        # Black headphone arch across top leaving bright #00FF00 enclosed pocket around y=42..54 (21%..27%)
+        dr.arc([44, 24, 156, 130], start=180, end=360, fill=(28, 32, 40), width=10)
+        # Orange ginger cat head & dark hoodie torso
+        dr.ellipse([54, 58, 146, 140], fill=(225, 132, 48))
+        dr.rounded_rectangle([40, 134, 160, 198], radius=16, fill=(38, 42, 50))
+        # Vivid emerald-green eyes strictly inside eye_zone (y=33%..55% => 66..110, x=28%..72% => 56..144)
+        dr.ellipse([70, 82, 88, 100], fill=(20, 215, 70))
+        dr.ellipse([112, 82, 130, 100], fill=(20, 215, 70))
+        if open_mouth:
+            dr.ellipse([92, 114, 108, 128], fill=(170, 45, 65))
+        return img
+
+    raw_dir = tmp_path / "raw_v3"
+    out_dir = tmp_path / "sprites"
+    raw_dir.mkdir()
+    for emo in EMOTIONS:
+        _make_synthetic_kiko(False).save(raw_dir / f"{emo}_closed.png")
+        _make_synthetic_kiko(True).save(raw_dir / f"{emo}_half.png")
+        _make_synthetic_kiko(True).save(raw_dir / f"{emo}_open.png")
+    _make_synthetic_kiko(False).save(raw_dir / "neutral_blink.png")
+
+    count = ingest_raw_sprites_dir(raw_dir, out_dir, target_size=256, tone_gain=0.94)
+    assert count == 32
+    assert (out_dir / "blink.png").exists()
+    assert (out_dir / "neutral_blink.png").exists()
+
+    closed_arr = np.array(Image.open(out_dir / "neutral_closed.png").convert("RGBA"))
+    open_arr = np.array(Image.open(out_dir / "neutral_open.png").convert("RGBA"))
+    assert closed_arr.shape == (256, 256, 4)
+    assert open_arr.shape == (256, 256, 4)
+
+    # Identical outer silhouette bounds (0px lip-sync head jitter!)
+    cy0, cx0 = np.where(closed_arr[:, :, 3] > 32)
+    oy0, ox0 = np.where(open_arr[:, :, 3] > 32)
+    assert int(cy0.min()) == int(oy0.min())
+    assert int(cx0.min()) == int(ox0.min())
+
+    # Emerald green eye pixels must remain opaque (g > r + 40 and alpha == 255)
+    green_opaque = (
+        (closed_arr[:, :, 3] == 255)
+        & (closed_arr[:, :, 1].astype(int) > closed_arr[:, :, 0].astype(int) + 60)
+    )
+    assert int(green_opaque.sum()) > 80
+
+    # Pure #00FF00 enclosed pocket inside headphone arch must be keyed out (no neon-green pixels in top 35%)
+    top_band = closed_arr[: int(256 * 0.35), :, :]
+    neon_leftover = (
+        (top_band[:, :, 3] > 32)
+        & (top_band[:, :, 1].astype(int) - np.maximum(top_band[:, :, 0], top_band[:, :, 2]).astype(int) > 90)
+    )
+    assert int(neon_leftover.sum()) == 0

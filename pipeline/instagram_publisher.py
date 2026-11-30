@@ -646,6 +646,7 @@ def publish_instagram_reel(
     config: dict[str, Any] | None = None,
     *,
     r2_url: str | None = None,
+    before_publish_hook: Any = None,
 ) -> dict[str, Any]:
     """Publish a 9:16 MP4 Reel to Instagram via official Meta Graph API.
 
@@ -801,6 +802,10 @@ def publish_instagram_reel(
             poll_interval_sec=poll_interval,
             poll_timeout_sec=poll_timeout,
         )
+
+        # Optional precision gate: container is FINISHED; hold until exact release second before media_publish
+        if before_publish_hook is not None:
+            before_publish_hook()
 
         # Step 5: Publish container to Reels feed
         pub_url = _validate_meta_url(f"https://{api_host}/{api_version}/{ig_user_id}/media_publish")

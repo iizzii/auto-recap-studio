@@ -112,9 +112,9 @@ EMOTION_DIRECTIONS: dict[str, str] = {
         "(always soft furry feline cat paws, NEVER human hands)"
     ),
     "facepalm": (
-        "exasperated comedic disbelief facepalm: head tilted down in cringe, squinting exasperated eyes, "
-        "right fluffy orange-ginger and cream feline cat paw (clearly a soft furry cat paw with tiny rounded pink toe beans — "
-        "NEVER a human hand or fingers!) slapped squarely onto his forehead/brow while headphones and boom mic stay cleanly intact"
+        "exasperated comedic disbelief cringe: BOTH eyes visibly half-squinting in disbelief (eyes, nose, and mouth MUST stay 100% uncovered!), "
+        "furrowed annoyed brows, right fluffy orange-ginger and cream feline cat paw lightly resting against the upper outer edge of his forehead/temple "
+        "(strictly high on the outer temple, NEVER covering his eyes or mouth!) while the left paw gestures 'why?!' outward near his chest"
     ),
     "disgusted": (
         "comedic grossed-out 'ew' cringe reaction, head recoiled slightly back and left, nose visibly scrunched up, "
@@ -301,6 +301,10 @@ def _generate_image_gemini(
 def chroma_key_and_align(
     raw_img: Image.Image,
     target_size: int = SPRITE_SIZE,
+    *,
+    tone_gain: float = 1.0,
+    fixed_geom: tuple[int, int, int, int, float, int, int] | None = None,
+    geom_out: list[tuple[int, int, int, int, float, int, int]] | None = None,
 ) -> tuple[Image.Image, float]:
     """Border-seeded chroma-key removal protecting Kiko's emerald eyes, edge despill & 640x640 alignment.
 
@@ -353,10 +357,11 @@ def chroma_key_and_align(
 
     bg_mask = np.isin(labels, list(border_labels))
 
-    # Also allow tiny pure-neon-#00FF00 holes trapped outside the eye/face zone (e.g., mic loop)
+    # Also key bright pure-neon-#00FF00 enclosed pockets (headphone arch gaps, boom mic loop, armpits)
+    # while strictly protecting Kiko's emerald eyes (tightened eye_zone y=33%..55%, x=28%..72%).
     eye_zone = np.zeros((h, w), dtype=bool)
-    eye_zone[int(h * 0.20) : int(h * 0.62), int(w * 0.22) : int(w * 0.78)] = True
-    pure_neon_hole = (g_excess > 95.0) & (rf < 95.0) & (bf < 95.0) & (~eye_zone)
+    eye_zone[int(h * 0.33) : int(h * 0.55), int(w * 0.28) : int(w * 0.72)] = True
+    pure_neon_hole = (g_excess > 85.0) & (gf > 165.0) & (rf < 110.0) & (bf < 110.0) & (~eye_zone)
     bg_mask = bg_mask | pure_neon_hole
 
     fg_binary = (~bg_mask).astype(np.uint8)
@@ -377,8 +382,8 @@ def chroma_key_and_align(
     alpha = np.where(near_edge, alpha_blur, alpha)
     alpha = np.where(bg_mask, 0.0, alpha)
 
-    # Edge green-despill ONLY within 6px of background (keeps emerald eyes 100% rich & vibrant!)
-    despill_band = (fg_clean == 1) & (dist_in <= 6.5) & (g_excess > 4.0)
+    # Edge green-despill ONLY within 7px of background (keeps emerald eyes 100% rich & vibrant!)
+    despill_band = (fg_clean == 1) & (dist_in <= 7.0) & (g_excess > 4.0)
     out_r = rf.copy()
     out_g = gf.copy()
     out_b = bf.copy()
@@ -399,6 +404,11 @@ def chroma_key_and_align(
         out_g = np.where(outer_rim, 0.55 * out_g + 0.45 * dilated[:, :, 1], out_g)
         out_b = np.where(outer_rim, 0.55 * out_b + 0.45 * dilated[:, :, 2], out_b)
 
+    if abs(tone_gain - 1.0) > 1e-3:
+        out_r = np.clip(out_r * tone_gain, 0.0, 255.0)
+        out_g = np.clip(out_g * tone_gain, 0.0, 255.0)
+        out_b = np.clip(out_b * tone_gain, 0.0, 255.0)
+
     rgba = np.stack(
         [
             np.clip(out_r, 0, 255).astype(np.uint8),
@@ -409,9 +419,24 @@ def chroma_key_and_align(
         axis=2,
     )
 
-    # Crop to foreground bounding box & align consistently by chest/shoulder anchor (do NOT squish raised paws!)
     opaque = rgba[:, :, 3] > 32
     opaque_ratio = float(opaque.mean())
+    if fixed_geom is not None:
+        x0, y0, x1, y1, scale, paste_x, paste_y = fixed_geom
+        x0 = max(0, min(w - 1, x0))
+        y0 = max(0, min(h - 1, y0))
+        x1 = max(x0 + 1, min(w, x1))
+        y1 = max(y0 + 1, min(h, y1))
+        crop_arr = rgba[y0:y1, x0:x1]
+        cropped = Image.fromarray(crop_arr, mode="RGBA")
+        new_w = max(1, round(cropped.width * scale))
+        new_h = max(1, round(cropped.height * scale))
+        resized = cropped.resize((new_w, new_h), Image.Resampling.LANCZOS)
+        canvas = Image.new("RGBA", (target_size, target_size), (0, 0, 0, 0))
+        canvas.alpha_composite(resized, (paste_x, paste_y))
+        return canvas, opaque_ratio
+
+    # Crop to foreground bounding box & align consistently by chest/shoulder anchor (do NOT squish raised paws!)
     ys, xs = np.where(opaque)
     if len(xs) == 0 or len(ys) == 0:
         return Image.new("RGBA", (target_size, target_size), (0, 0, 0, 0)), 0.0
@@ -446,7 +471,88 @@ def chroma_key_and_align(
     paste_x = max(0, min(target_size - new_w, (target_size // 2) - scaled_cx))
     paste_y = target_size - new_h
     canvas.alpha_composite(resized, (paste_x, paste_y))
+    if geom_out is not None:
+        geom_out.append((x0, y0, x1, y1, scale, paste_x, paste_y))
     return canvas, opaque_ratio
+
+
+def ingest_raw_sprites_dir(
+    raw_dir: Path,
+    sprites_dir: Path,
+    *,
+    target_size: int = SPRITE_SIZE,
+    tone_gain: float = 0.94,
+) -> int:
+    """Chroma-key and geometry-lock curated raw green-screen Kiko 3.0 sprites into 640x640 RGBA PNGs.
+
+    Each emotion's ``half`` and ``open`` variants reuse the exact bounding-box crop and scale of its
+    ``closed`` base image so 30fps lip-sync has zero head/ear/paw positional jitter.
+    """
+    sprites_dir.mkdir(parents=True, exist_ok=True)
+    raw_by_stem: dict[str, Path] = {}
+    for ext in ("*.png", "*.jpg", "*.jpeg", "*.webp"):
+        for p in sorted(raw_dir.glob(ext)):
+            raw_by_stem[p.stem] = p
+
+    if not raw_by_stem:
+        raise FileNotFoundError(f"No raw sprite images found in {raw_dir}")
+
+    processed = 0
+    emotion_geoms: dict[str, tuple[int, int, int, int, float, int, int]] = {}
+
+    for emotion in EMOTIONS:
+        base_name = f"{emotion}_closed"
+        base_path = raw_by_stem.get(base_name)
+        if base_path is None:
+            raise FileNotFoundError(f"Missing required raw base sprite: {base_name}.* in {raw_dir}")
+        geom_box: list[tuple[int, int, int, int, float, int, int]] = []
+        with Image.open(base_path) as im:
+            aligned, fg_ratio = chroma_key_and_align(
+                im,
+                target_size=target_size,
+                tone_gain=tone_gain,
+                geom_out=geom_box,
+            )
+        if not (0.14 <= fg_ratio <= 0.92):
+            raise RuntimeError(f"Raw sprite {base_path.name} failed fg_ratio check ({fg_ratio:.3f}).")
+        aligned.save(sprites_dir / f"{base_name}.png", format="PNG")
+        processed += 1
+        locked_geom = geom_box[0] if geom_box else None
+        if locked_geom is not None:
+            emotion_geoms[emotion] = locked_geom
+        log.info("Ingested %s -> %s.png (fg=%.2f)", base_path.name, base_name, fg_ratio)
+
+        for mouth in ("half", "open"):
+            stem = f"{emotion}_{mouth}"
+            sp_path = raw_by_stem.get(stem)
+            if sp_path is None:
+                raise FileNotFoundError(f"Missing required raw mouth sprite: {stem}.* in {raw_dir}")
+            with Image.open(sp_path) as im:
+                m_aligned, m_fg = chroma_key_and_align(
+                    im,
+                    target_size=target_size,
+                    tone_gain=tone_gain,
+                    fixed_geom=locked_geom,
+                )
+            m_aligned.save(sprites_dir / f"{stem}.png", format="PNG")
+            processed += 1
+            log.info("Ingested %s -> %s.png (fg=%.2f, locked to %s)", sp_path.name, stem, m_fg, base_name)
+
+    blink_raw = raw_by_stem.get("neutral_blink") or raw_by_stem.get("blink")
+    if blink_raw is None:
+        raise FileNotFoundError(f"Missing required raw blink sprite: neutral_blink.* in {raw_dir}")
+    with Image.open(blink_raw) as im:
+        b_aligned, b_fg = chroma_key_and_align(
+            im,
+            target_size=target_size,
+            tone_gain=tone_gain,
+            fixed_geom=emotion_geoms.get("neutral"),
+        )
+    b_aligned.save(sprites_dir / "neutral_blink.png", format="PNG")
+    b_aligned.save(sprites_dir / "blink.png", format="PNG")
+    processed += 2
+    log.info("Ingested %s -> neutral_blink.png & blink.png (fg=%.2f)", blink_raw.name, b_fg)
+    return processed
 
 
 def _normalize_dark_booth(img: Image.Image) -> Image.Image:
@@ -603,12 +709,18 @@ def _needs_regen(path: Path, expected_size: tuple[int, int], force: bool) -> boo
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate 3D Pixar-style Kiko 2.0 sprites & Studio 2.0 dark 1080x700 booths.")
+    parser = argparse.ArgumentParser(description="Generate 3D Pixar-style Kiko 3.0 sprites & Studio 2.0 dark 1080x700 booths.")
     parser.add_argument("--force", action="store_true", help="Regenerate targeted assets even if already present.")
     parser.add_argument(
         "--booths-only",
         action="store_true",
-        help="Regenerate ONLY the 4 Studio 2.0 booths (1080x700) and preview sheet without touching Kiko 2.0 sprites.",
+        help="Regenerate ONLY the 4 Studio 2.0 booths (1080x700) and preview sheet without touching Kiko sprites.",
+    )
+    parser.add_argument(
+        "--from-raw-dir",
+        type=str,
+        default="",
+        help="Ingest curated green-screen Kiko 3.0 raw sprites from this directory into 640x640 RGBA PNGs.",
     )
     parser.add_argument("--blender-samples", type=int, default=32, help="Cycles samples if Blender 3D renderer runs.")
     return parser.parse_args(argv)
@@ -617,14 +729,31 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
 
+    SPRITES_DIR.mkdir(parents=True, exist_ok=True)
+    BOOTHS_DIR.mkdir(parents=True, exist_ok=True)
+
+    if args.from_raw_dir.strip():
+        raw_dir = Path(args.from_raw_dir.strip())
+        count = ingest_raw_sprites_dir(raw_dir, SPRITES_DIR, target_size=SPRITE_SIZE, tone_gain=0.94)
+        _build_preview_sheet(SPRITES_DIR, BOOTHS_DIR, PREVIEW_PATH)
+        n_sprites = len(list(SPRITES_DIR.glob("*.png")))
+        n_booths = len(list(BOOTHS_DIR.glob("*.png")))
+        log.info(
+            "Ingested %d curated Kiko 3.0 sprites (%d total PNGs, %d booths) from %s.",
+            count,
+            n_sprites,
+            n_booths,
+            raw_dir,
+        )
+        if n_sprites < 31 or n_booths < 4:
+            raise RuntimeError(f"Asset pack incomplete: {n_sprites} sprites (<31) or {n_booths} booths (<4).")
+        return
+
     keys: list[tuple[str, str]] = []
     for env_name in ("GEMINI_API_KEY", "GEMINI_API_KEY1"):
         val = os.environ.get(env_name, "").strip()
         if val and all(val != existing for _, existing in keys):
             keys.append((env_name, val))
-
-    SPRITES_DIR.mkdir(parents=True, exist_ok=True)
-    BOOTHS_DIR.mkdir(parents=True, exist_ok=True)
 
     clients: list[tuple[str, object]] = []
     gemini_models = list(GEMINI_IMAGE_MODELS)

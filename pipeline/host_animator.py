@@ -117,6 +117,7 @@ def resolve_frame_emotion_state(
     freeze_events: list[dict[str, Any]] | None = None,
     *,
     facepalm_release_sec: float = 2.2,
+    speaking_facepalm_max_sec: float = 1.6,
     silent_watch_cycle_sec: float = 4.0,
 ) -> tuple[str, bool, bool]:
     """Resolve ``(emotion, is_speaking, is_freeze)`` at time *t* with stuck-facepalm & >4s attentive-watch cycling."""
@@ -142,6 +143,9 @@ def resolve_frame_emotion_state(
         if cs <= t <= ce:
             emotion = str(c.get("emotion", "neutral"))
             is_speaking = True
+            # Never hold facepalm pose through a long spoken cue; release cleanly into unobstructed exasperated rant
+            if emotion == "facepalm" and (t - cs) > speaking_facepalm_max_sec:
+                emotion = "disgusted"
             if bool(c.get("freeze_frame", False)):
                 is_freeze = True
             pause_since = None

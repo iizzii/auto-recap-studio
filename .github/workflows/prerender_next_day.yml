@@ -1,0 +1,348 @@
+name: Pre-Render Next Series (Morning)
+
+on:
+  schedule:
+    # Primary morning pre-render: 01:19 UTC (6:49 AM IST) — 11 hours before 6:00 PM IST publish!
+    - cron: "19 1 * * *"
+    # Backup morning pre-render: 04:23 UTC (9:53 AM IST) — instant 5-second no-op if already pre-rendered.
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Optional base_slug override (blank = auto-pick next unrendered calendar series)"
+        required: false
+        type: string
+        default: ""
+      force_rerender:
+        description: "Re-render even if a fresh pre-rendered artifact is already attached"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: prerender-next-day
+  cancel-in-progress: false
+
+jobs:
+  prerender:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY1: ${{ secrets.GEMINI_API_KEY1 }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Select next unrendered series from calendar
+        id: select
+        env:
+          INPUT_SLUG: ${{ inputs.slug }}
+          FORCE_RERENDER: ${{ inputs.force_rerender }}
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, os, subprocess
+          from pathlib import Path
+
+          cal_path = Path("release_calendar_365.json")
+          cal = json.loads(cal_path.read_text(encoding="utf-8"))
+          slots = sorted(cal.get("slots", []), key=lambda s: int(s.get("day_number", 0)))
+
+          hist_published = set()
+          hist_path = Path("published_history.json")
+          if hist_path.exists():
+              hdata = json.loads(hist_path.read_text(encoding="utf-8"))
+              for rec in hdata.get("records", []):
+                  if any(ps.get("published") for ps in (rec.get("platforms") or {}).values()):
+                      hist_published.add(str(rec.get("slug", "")))
+
+          input_slug = os.environ.get("INPUT_SLUG", "").strip()
+          force_rerender = os.environ.get("FORCE_RERENDER", "false").lower() == "true"
+
+          def write_out(kv: dict[str, str]) -> None:
+              with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as fh:
+                  for k, v in kv.items():
+                      fh.write(f"{k}={v}\n")
+
+          def artifact_is_fresh(run_id: int | None) -> bool:
+              if not run_id:
+                  return False
+              res = subprocess.run(
+                  ["gh", "run", "view", str(run_id), "--json", "conclusion,createdAt"],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              if res.returncode != 0:
+                  return False
+              try:
+                  info = json.loads(res.stdout)
+                  if info.get("conclusion") != "success":
+                      return False
+                  created = dt.datetime.fromisoformat(str(info["createdAt"]).replace("Z", "+00:00"))
+                  age_days = (dt.datetime.now(dt.timezone.utc) - created).total_seconds() / 86400.0
+                  return age_days < 12.0
+              except Exception:
+                  return False
+
+          chosen = None
+          for slot in slots:
+              if input_slug:
+                  if slot.get("base_slug") != input_slug:
+                      continue
+                  if not force_rerender and slot.get("status") != "scheduled":
+                      continue
+              else:
+                  if slot.get("status") != "scheduled":
+                      continue
+                  if slot.get("runner_target") != "github_actions":
+                      continue
+                  if slot.get("license") == "public_domain" and not slot.get("pd_verified_by_human"):
+                      continue
+                  part_slug = f"{slot['base_slug']}_p{slot['part_number']}" if int(slot.get("total_parts", 1)) > 1 else slot["base_slug"]
+                  if part_slug in hist_published or slot.get("slot_id") in hist_published:
+                      continue
+              chosen = slot
+              break
+
+          if chosen is None:
+              print("No eligible scheduled series found to pre-render.")
+              write_out({"should_render": "false"})
+              raise SystemExit(0)
+
+          slug = str(chosen["base_slug"])
+          existing_run = chosen.get("artifact_run_id")
+          if not force_rerender and existing_run and artifact_is_fresh(int(existing_run)):
+              print(
+                  f"Next scheduled series '{slug}' (Day {chosen['day_number']}: {chosen['work_title']}) "
+                  f"already has fresh pre-rendered artifact from run {existing_run}. Skipping cleanly!"
+              )
+              write_out({"should_render": "false"})
+              raise SystemExit(0)
+
+          # Ensure projects/<slug>/rights.json exists before rendering
+          proj_dir = Path("projects") / slug
+          proj_dir.mkdir(parents=True, exist_ok=True)
+          rights_path = proj_dir / "rights.json"
+          if not rights_path.exists():
+              rights_rec = {
+                  "work_title": chosen["work_title"],
+                  "creator": chosen.get("source_provider", "unknown"),
+                  "year": int(chosen.get("year") or 2020),
+                  "license": chosen["license"],
+                  "license_url": chosen["license_url"],
+                  "source_page_url": chosen["source_page_url"],
+                  "commercial_use_allowed": True,
+                  "derivatives_allowed": True,
+                  "attribution_text": chosen["attribution_text"],
+                  "pd_verified_by_human": bool(chosen.get("pd_verified_by_human", False)),
+                  "exclude_head_sec": float(chosen.get("exclude_head_sec", 0.0)),
+                  "verified_by": "calendar_365",
+                  "verified_on": dt.date.today().isoformat(),
+              }
+              rights_path.write_text(json.dumps(rights_rec, indent=2) + "\n", encoding="utf-8")
+
+          print(
+              f"Selected '{slug}' ({chosen['work_title']}, {chosen['total_parts']} part(s)) "
+              f"for morning pre-render ahead of 6:00 PM IST publish!"
+          )
+          write_out(
+              {
+                  "should_render": "true",
+                  "slug": slug,
+                  "total_parts": str(int(chosen.get("total_parts", 1))),
+                  "video_url": str(chosen.get("video_url") or ""),
+                  "srt_url": str(chosen.get("srt_url") or ""),
+                  "work_title": str(chosen.get("work_title") or slug),
+                  "artifact_name": f"series-{slug}-reels",
+              }
+          )
+          PY
+
+      - name: Reclaim disk space if needed
+        if: steps.select.outputs.should_render == 'true'
+        run: |
+          FREE_GB=$(df -BG /tmp | awk 'NR==2 {gsub("G","",$4); print $4}')
+          if [ "$FREE_GB" -lt 15 ]; then
+            sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android || true
+          fi
+
+      - name: Install FFmpeg and font dependencies
+        if: steps.select.outputs.should_render == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core libass9 fontconfig
+
+      - name: Cache Whisper models, BGM, and fonts
+        if: steps.select.outputs.should_render == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/recap_bgm
+            assets/fonts
+          key: recap-series-cache-v2
+
+      - name: Install Montserrat ExtraBold font
+        if: steps.select.outputs.should_render == 'true'
+        run: |
+          mkdir -p assets/fonts ~/.local/share/fonts
+          if [ ! -s assets/fonts/Montserrat-ExtraBold.ttf ] || [ "$(wc -c < assets/fonts/Montserrat-ExtraBold.ttf)" -lt 20000 ]; then
+            curl -fsSL -o assets/fonts/Montserrat-ExtraBold.ttf \
+              "https://cdn.jsdelivr.net/fontsource/fonts/montserrat@latest/latin-800-normal.ttf" \
+              || curl -fsSL -o assets/fonts/Montserrat-ExtraBold.ttf \
+                "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-ExtraBold.ttf" \
+              || echo "Montserrat download failed; falling back to DejaVu Sans Bold"
+          fi
+          if [ -s assets/fonts/Montserrat-ExtraBold.ttf ]; then
+            cp assets/fonts/Montserrat-ExtraBold.ttf ~/.local/share/fonts/Montserrat-ExtraBold.ttf
+            fc-cache -fv
+          fi
+
+      - name: Install Python dependencies
+        if: steps.select.outputs.should_render == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Pre-render all parts of series (Kiko 3.0 + Strict QA Gate)
+        if: steps.select.outputs.should_render == 'true'
+        env:
+          SLUG: ${{ steps.select.outputs.slug }}
+          PARTS: ${{ steps.select.outputs.total_parts }}
+          VIDEO_URL: ${{ steps.select.outputs.video_url }}
+          SRT_URL: ${{ steps.select.outputs.srt_url }}
+        run: |
+          ARGS=(
+            run-series
+            --slug "$SLUG"
+            --parts "$PARTS"
+            --mode chapter_commentary
+            --publish-target artifact_only
+            --force
+          )
+          if [ -n "$VIDEO_URL" ]; then
+            ARGS+=(--video-source "$VIDEO_URL")
+          fi
+          if [ -n "$SRT_URL" ]; then
+            ARGS+=(--srt-source "$SRT_URL")
+          fi
+          python main.py "${ARGS[@]}"
+
+      - name: Assert pre-rendered parts passed QA Gate
+        if: steps.select.outputs.should_render == 'true'
+        env:
+          SLUG: ${{ steps.select.outputs.slug }}
+          PARTS: ${{ steps.select.outputs.total_parts }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          slug = os.environ["SLUG"]
+          parts = int(os.environ["PARTS"])
+          out_dir = Path("/tmp/recap_work") / slug / "output"
+          qa_path = out_dir / "qa_summary.json"
+          assert qa_path.exists(), f"Missing {qa_path}"
+          summary = json.loads(qa_path.read_text(encoding="utf-8"))
+          assert summary.get("all_passed") is True, f"Pre-render QA failed: {summary}"
+          for k in range(1, parts + 1):
+              mp4 = out_dir / f"part{k}_final_short.mp4"
+              assert mp4.exists() and mp4.stat().st_size > 500_000, f"Invalid or missing {mp4}"
+          print(f"Pre-render QA PASSED for {slug} ({parts} part(s))!")
+          PY
+
+      - name: Upload pre-rendered series artifact (14-day retention)
+        if: steps.select.outputs.should_render == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.select.outputs.artifact_name }}
+          path: |
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_final_short.mp4
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/three_act_plan.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/qa_summary.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_qa_report.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_cue_timings.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_script.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_viral_package.json
+            projects/${{ steps.select.outputs.slug }}/part_*_timeline_map.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Stamp artifact_run_id into release_calendar_365.json and push
+        if: steps.select.outputs.should_render == 'true'
+        env:
+          SLUG: ${{ steps.select.outputs.slug }}
+          ARTIFACT_NAME: ${{ steps.select.outputs.artifact_name }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          slug = os.environ["SLUG"]
+          art_name = os.environ["ARTIFACT_NAME"]
+          run_id = int(os.environ["RUN_ID"])
+
+          cal_path = Path("release_calendar_365.json")
+          cal = json.loads(cal_path.read_text(encoding="utf-8"))
+          updated = 0
+          for slot in cal.get("slots", []):
+              if slot.get("base_slug") == slug and slot.get("status") == "scheduled":
+                  slot["artifact_run_id"] = run_id
+                  slot["artifact_name"] = art_name
+                  updated += 1
+          cal_path.write_text(json.dumps(cal, indent=2) + "\n", encoding="utf-8")
+          print(f"Stamped artifact_run_id={run_id} ({art_name}) onto {updated} scheduled slot(s) of '{slug}'.")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release_calendar_365.json "projects/$SLUG/rights.json" || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(prerender): attach pre-rendered artifact for $SLUG [skip ci]"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              sleep 5
+            done
+          fi
+
+      - name: Send Telegram warning on pre-render failure
+        if: failure()
+        run: |
+          python - <<'PY'
+          import os, urllib.parse, urllib.request
+
+          tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          cid = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+          if not tok or not cid:
+              raise SystemExit(0)
+          run_url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
+          msg = (
+              "Morning Pre-Render FAILED (non-fatal: Daily Publisher still has 4:53 PM IST live-render fallback).\n"
+              f"Run: {run_url}"
+          )
+          data = urllib.parse.urlencode({"chat_id": cid, "text": msg}).encode("utf-8")
+          req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendMessage", data=data)
+          try:
+              with urllib.request.urlopen(req, timeout=20):
+                  pass
+          except Exception as exc:
+              print(f"Telegram alert failed (non-fatal): {exc}")
+          PY
+
+      - name: Cleanup work directory
+        if: always()
+        run: rm -rf /tmp/recap_work

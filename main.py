@@ -1591,7 +1591,7 @@ def publish_rendered_part_cmd(
     total_parts: int = typer.Option(3, "--total-parts", help="Total parts in series."),
     artifact_dir: Path = typer.Option(..., "--artifact-dir", help="Directory containing downloaded series artifact."),
     publish_target: str = typer.Option("all_socials", "--publish-target", help="Delivery target."),
-    wait_ist: str = typer.Option("", "--wait-ist", help="Optional IST HH:MM publish gate (e.g. 16:00)."),
+    wait_ist: str = typer.Option("", "--wait-ist", help="Optional IST HH:MM publish gate (e.g. 18:00)."),
     mark_calendar: bool = typer.Option(True, "--mark-calendar/--no-mark-calendar", help="Mark matching calendar slot published."),
     retire_youtube_id: str = typer.Option("", "--retire-youtube-id", help="Optional previous YouTube video ID to delete/private before republishing."),
     viral_enhance: bool = typer.Option(True, "--viral-enhance/--no-viral-enhance", help="Apply Viral Engine 3.0 spoken Kiko outro CTA, hook pill, comment badge & progress bar."),
@@ -1650,7 +1650,7 @@ def publish_rendered_part_cmd(
 def run_next_day(
     publish_target: str = typer.Option("all_socials", "--publish-target", help="Delivery target."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Select next slot without rendering."),
-    wait_ist: str = typer.Option("", "--wait-ist", help="Optional IST HH:MM publish gate (e.g. 16:00)."),
+    wait_ist: str = typer.Option("", "--wait-ist", help="Optional IST HH:MM publish gate (e.g. 18:00)."),
     enforce_ist_window: bool = typer.Option(
         False,
         "--enforce-ist-window/--no-enforce-ist-window",
@@ -1782,6 +1782,12 @@ def run_next_day(
                 mark_calendar=False,
             )
             typer.echo(json.dumps(pub_res, indent=2))
+            if publish_target in ("all_socials", "youtube_and_instagram"):
+                yt_ok = (pub_res.get("youtube") or {}).get("status") == "uploaded"
+                ig_ok = (pub_res.get("instagram") or {}).get("status") == "published"
+                if not (yt_ok or ig_ok):
+                    log.error("Both YouTube and Instagram failed for %s Part %d; leaving slot scheduled for retry.", chosen.base_slug, chosen.part_number)
+                    raise typer.Exit(code=1)
             chosen.status = "published" if publish_target != "artifact_only" else "rendered"
             cal_path.write_text(cal.model_dump_json(indent=2) + "\n", encoding="utf-8")
             return

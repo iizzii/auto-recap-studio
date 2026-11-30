@@ -202,7 +202,7 @@ publishing:
   default_target: all_socials
   max_public_uploads_per_week: 14
   auto_approve_daily: true
-  daily_publish_time_ist: "16:00"
+  daily_publish_time_ist: "18:00"
   youtube:
     category_id: "1"
     default_privacy: public

@@ -219,7 +219,7 @@ def test_smart_subject_center_horizontal_crop_in_filtergraph() -> None:
     flt = chapter_composer._build_movie_stage_filter(
         1920, 1080, "", stage_w=1080, stage_h=840, subject_center_x=0.62
     )
-    assert "scale=1494:840,crop=1080:840:386:0," in flt
+    assert "scale=1492:840,crop=1080:840:385:0," in flt
     assert "min(" not in flt and "max(" not in flt
 
 

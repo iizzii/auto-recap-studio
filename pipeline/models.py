@@ -342,6 +342,8 @@ class CommentaryCue(BaseModel):
     pause_emotion: HostEmotion = "neutral"
     freeze_frame: bool = False
     freeze_duration_sec: float = 0.0
+    visual_event_sec: Optional[float] = None
+    visual_event_end_sec: Optional[float] = None
 
     @model_validator(mode="after")
     def _validate_freeze(self) -> CommentaryCue:
@@ -349,6 +351,12 @@ class CommentaryCue(BaseModel):
             self.freeze_duration_sec = 0.0
         elif self.freeze_duration_sec <= 0.0:
             self.freeze_duration_sec = 2.0
+        if (
+            self.visual_event_sec is not None
+            and self.visual_event_end_sec is not None
+            and self.visual_event_end_sec < self.visual_event_sec
+        ):
+            self.visual_event_end_sec = self.visual_event_sec
         return self
 
 

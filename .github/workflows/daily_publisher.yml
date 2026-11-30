@@ -122,6 +122,50 @@ jobs:
           fi
           python main.py "${ARGS[@]}"
 
+      - name: Report Narration Sync & Voice QA Summary (if rendered)
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          reports = sorted(Path("/tmp/recap_work").glob("*/output/*qa_report.json"))
+          if not reports:
+              print("No fresh local render QA report found (dry-run, skipped, or pre-rendered artifact).")
+              raise SystemExit(0)
+
+          lines = [
+              "## Daily Publisher — Narration Sync & Voice Consistency QA",
+              "",
+              "| Report | Voice(s) | Pitch/Rate Spread | Early | Late Start | Spill | Visual Audit | Status |",
+              "|---|---|---:|---:|---:|---:|---|---|",
+          ]
+          any_fail = False
+          for rp in reports:
+              rep = json.loads(rp.read_text(encoding="utf-8"))
+              m = rep.get("metrics", {})
+              voices = m.get("distinct_voices") or ([m.get("voice_used")] if m.get("voice_used") else [])
+              audit = m.get("narration_sync_audit") or {}
+              audit_lbl = "PASS" if audit.get("audited") and audit.get("passed", True) else ("FAIL" if audit.get("audited") else "SKIP")
+              ok = bool(rep.get("passed"))
+              if not ok:
+                  any_fail = True
+              lines.append(
+                  f"| `{rp.parent.parent.name}/{rp.name}` | `{', '.join(voices)}` | "
+                  f"`{m.get('voice_pitch_spread_hz', 0)}Hz / {m.get('voice_rate_spread_pct', 0)}%` | "
+                  f"`{float(m.get('max_pre_event_early_sec', 0.0)):.2f}s` | "
+                  f"`{float(m.get('max_late_start_after_event_end_sec', 0.0)):.2f}s` | "
+                  f"`{float(m.get('max_post_event_spill_sec', 0.0)):.2f}s` | `{audit_lbl}` | {'PASS' if ok else 'FAIL'} |"
+              )
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+          if summary_file:
+              with Path(summary_file).open("a", encoding="utf-8") as fh:
+                  fh.write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          if any_fail:
+              raise SystemExit(1)
+          PY
+
       - name: Upload daily video artifact
         uses: actions/upload-artifact@v4
         if: always()
@@ -132,6 +176,8 @@ jobs:
             /tmp/recap_work/*/output/part*_final_short.mp4
             /tmp/recap_work/*/output/metadata.json
             /tmp/recap_work/*/output/qa_report.json
+            /tmp/recap_work/*/output/part*_qa_report.json
+            /tmp/recap_work/*/output/part*_cue_timings.json
           if-no-files-found: ignore
           retention-days: 2
 

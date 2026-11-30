@@ -403,9 +403,10 @@ def _synth_outro_voice_wav(
     out_wav: Path,
     work_dir: Path,
     *,
+    voice_name: str | None = None,
     mock_tts: bool = False,
 ) -> tuple[Path, float]:
-    """Synthesize Kiko's hyped spoken Outro CTA WAV (48kHz stereo PCM) and return ``(wav_path, dur_sec)``."""
+    """Synthesize Kiko's spoken Outro CTA WAV (48kHz stereo PCM) matching the video's locked voice & consistent timbre."""
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     if mock_tts:
         dur = max(2.2, min(4.2, len(text.split()) / 3.6))
@@ -426,12 +427,16 @@ def _synth_outro_voice_wav(
 
     raw_mp3 = work_dir / "outro_voice_raw.mp3"
 
-    async def _gen(voice_name: str) -> None:
-        comm = edge_tts.Communicate(text, voice=voice_name, rate="+13%", pitch="+8Hz")
+    async def _gen(v_name: str) -> None:
+        comm = edge_tts.Communicate(text, voice=v_name, rate="+9%", pitch="+0Hz")
         await comm.save(str(raw_mp3))
 
+    candidates = [
+        *( [voice_name] if voice_name else [] ),
+        *[v for v in chapter_commentator.VOICE_FALLBACK_CHAIN if v != voice_name],
+    ]
     last_err: Exception | None = None
-    for voice in chapter_commentator.VOICE_FALLBACK_CHAIN:
+    for voice in candidates:
         try:
             asyncio.run(_gen(voice))
             if raw_mp3.exists() and raw_mp3.stat().st_size > 1000:
@@ -673,6 +678,7 @@ def enhance_reel_for_virality(
     viral_pkg: ViralPackage,
     config: dict[str, Any],
     append_spoken_outro: bool = True,
+    voice_name: str | None = None,
     mock_tts: bool = False,
 ) -> Path:
     """Upgrade a 1080x1920 30fps Reel with opening hook pill, Kiko spoken Follow-CTA Outro & comment badge.
@@ -687,11 +693,13 @@ def enhance_reel_for_virality(
     outro_mp4: Path | None = None
     outro_dur = 0.0
     if append_spoken_outro:
-        # 1. Synthesize Kiko's hyped spoken "Hit follow for Part N!" outro WAV
+        locked_voice = voice_name or str(config.get("tts", {}).get("voice") or chapter_commentator.VOICE_FALLBACK_CHAIN[0])
+        # 1. Synthesize Kiko's spoken "Hit follow for Part N!" outro WAV using the exact same locked voice
         outro_wav, outro_dur = _synth_outro_voice_wav(
             viral_pkg.outro_spoken_cta,
             work_dir / "outro_voice.wav",
             work_dir,
+            voice_name=locked_voice,
             mock_tts=mock_tts,
         )
         # 2. Extract final cliffhanger frame of main MP4

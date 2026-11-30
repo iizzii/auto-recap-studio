@@ -31,16 +31,16 @@ VOICE_FALLBACK_CHAIN: tuple[str, ...] = (
 )
 
 EMOTION_VOICE_PROSODY: dict[str, tuple[str, str]] = {
-    "laughing": ("+15%", "+12Hz"),
-    "shocked": ("+16%", "+10Hz"),
-    "hyped": ("+16%", "+10Hz"),
-    "horrified": ("+13%", "+7Hz"),
-    "disgusted": ("+6%", "-4Hz"),
-    "smug": ("+5%", "-3Hz"),
-    "suspicious": ("+5%", "-3Hz"),
-    "facepalm": ("+5%", "-3Hz"),
-    "sad": ("-4%", "-6Hz"),
-    "neutral": ("+8%", "+1Hz"),
+    "laughing": ("+10%", "+0Hz"),
+    "shocked": ("+10%", "+0Hz"),
+    "hyped": ("+10%", "+0Hz"),
+    "horrified": ("+9%", "+0Hz"),
+    "disgusted": ("+7%", "+0Hz"),
+    "smug": ("+8%", "+0Hz"),
+    "suspicious": ("+7%", "+0Hz"),
+    "facepalm": ("+7%", "+0Hz"),
+    "sad": ("+6%", "+0Hz"),
+    "neutral": ("+8%", "+0Hz"),
 }
 
 _GENRE_VOICES: dict[str, tuple[str, str]] = {
@@ -93,6 +93,8 @@ _CTA_HINTS: tuple[str, ...] = (
 # google-genai==1.14.0 rejects exclusiveMinimum in response_schema).
 class _GeminiCommentaryCue(BaseModel):
     cue_id: int
+    visual_event_sec: float
+    visual_event_end_sec: float
     start_sec: float
     max_duration_sec: float
     text: str
@@ -119,6 +121,17 @@ class _GeminiChapterCommentaryScript(BaseModel):
     top_headline: str
     cliffhanger_summary: str
     cues: list[_GeminiCommentaryCue]
+
+
+class _GeminiTimingCueVerdict(BaseModel):
+    cue_id: int
+    status: Literal["ON_TIME", "TOO_EARLY", "TOO_LATE"]
+    observed_event_sec: float
+    reason: str
+
+
+class _GeminiTimingAuditReport(BaseModel):
+    verdicts: list[_GeminiTimingCueVerdict]
 
 
 def _extract_status_code(exc: Exception) -> str:
@@ -419,10 +432,10 @@ def align_cues_after_scene_cuts(
     chapter_duration: float,
     *,
     reaction_lag_sec: float = 0.35,
-    pre_cut_guard_sec: float = 0.65,
+    pre_cut_guard_sec: float = 0.70,
     post_cut_pad_sec: float = 0.45,
 ) -> list[CommentaryCue]:
-    """Shift mid-chapter cues cleanly AFTER visual scene cuts & reaction lag so narration NEVER starts before the scene."""
+    """Align mid-chapter cues strictly AFTER visual onset and BEFORE visual scene end (never before/after the actual)."""
     sorted_cuts = sorted(float(c) for c in (scene_cuts or []) if 0.25 < float(c) < chapter_duration - 0.5)
     aligned: list[CommentaryCue] = []
     for idx, cue in enumerate(cues):
@@ -433,21 +446,47 @@ def align_cues_after_scene_cuts(
             continue
 
         target = orig
-        # 1. Pre-cut spoiler guard: if a new shot cuts in right AT or up to pre_cut_guard_sec AFTER orig,
+        ev_start = (
+            max(0.0, min(chapter_duration, float(cue.visual_event_sec)))
+            if cue.visual_event_sec is not None
+            else None
+        )
+        ev_end = (
+            max(0.0, min(chapter_duration, float(cue.visual_event_end_sec)))
+            if cue.visual_event_end_sec is not None
+            else None
+        )
+
+        # 1. Explicit visual-event onset guard: NEVER start before the referenced action/prop appears!
+        if ev_start is not None:
+            target = max(target, ev_start + max(0.35, reaction_lag_sec))
+
+        # 2. Pre-cut spoiler guard: if a new shot cuts in right AT or up to pre_cut_guard_sec AFTER orig,
         #    let the new shot visibly land on screen for post_cut_pad_sec FIRST before Kiko reacts or freezes!
         for ct in sorted_cuts:
             if orig - 0.05 <= ct <= orig + pre_cut_guard_sec:
-                target = max(target, ct + post_cut_pad_sec)
+                # Only snap across the cut if no explicit earlier scene bound says this cue belongs strictly before ct
+                if ev_start is None or ev_start >= ct - 0.50:
+                    target = max(target, ct + post_cut_pad_sec)
                 break
 
-        # 2. Natural human reaction-lag floor (prevents jumping the gun on mid-scene visual gags too)
-        if reaction_lag_sec > 0.0:
+        # 3. Natural human reaction-lag floor (prevents jumping the gun on mid-scene visual gags too)
+        if ev_start is None and reaction_lag_sec > 0.0:
             target = max(target, orig + reaction_lag_sec)
+
+        # 4. Post-event guard: NEVER let shifting push cue start AFTER the visual scene already ended!
+        if ev_end is not None:
+            floor_start = (ev_start + 0.35) if ev_start is not None else orig
+            if ev_end > floor_start + 0.15 and target >= ev_end - 0.15:
+                target = max(floor_start, ev_end - 0.30)
+                if not cue.freeze_frame:
+                    cue.freeze_frame = True
+                    cue.freeze_duration_sec = round(max(1.8, cue.freeze_duration_sec or 2.4), 2)
 
         max_pos = max(orig, chapter_duration - 1.8)
         target = min(target, max_pos)
 
-        # 3. For non-freeze cues that started clean, avoid pushing them into an upcoming BUSY_DIALOGUE block
+        # 5. For non-freeze cues that started clean, avoid pushing them into an upcoming BUSY_DIALOGUE block
         if not cue.freeze_frame and busy and target > orig:
             fit_dur = max(1.0, len(cue.text.split()) / 3.55) / 1.15
             orig_ov = compute_busy_overlap(orig, orig + fit_dur, busy)
@@ -456,6 +495,8 @@ def align_cues_after_scene_cuts(
                 steps = max(1, int(round((target - orig) / 0.05)))
                 for k in range(steps, 0, -1):
                     cand = orig + (target - orig) * (k / float(steps))
+                    if ev_start is not None and cand < ev_start + 0.30:
+                        break
                     if compute_busy_overlap(cand, cand + fit_dur, busy) <= 0.35:
                         best_clean = cand
                         break
@@ -585,13 +626,23 @@ def resolve_dialogue_collisions_and_cta(
         used_intervals: list[tuple[float, float]] = []
         freeze_times: list[float] = [c.start_sec for c in cues if c.freeze_frame]
 
-        def _find_clean_gap_slot(target_t: float, est_d: float, max_dist: float) -> float | None:
-            """Search strictly FORWARD in [target_t, target_t + max_dist] so narration NEVER precedes the scene."""
+        def _find_clean_gap_slot(
+            target_t: float,
+            est_d: float,
+            max_dist: float,
+            *,
+            max_start_cap: float | None = None,
+        ) -> float | None:
+            """Search strictly FORWARD in [target_t, target_t + max_dist] without crossing visual_event_end_sec."""
             best_c: float | None = None
             best_d = 9999.0
             fit_d = est_d / 1.15
             lo_win = max(0.0, target_t)
             hi_win = min(chapter_duration - 1.5, target_t + max_dist)
+            if max_start_cap is not None:
+                hi_win = min(hi_win, max_start_cap)
+            if hi_win < lo_win:
+                return None
             for gs, ge in eff_gaps:
                 if ge - gs < 0.7 or ge < lo_win or gs > hi_win:
                     continue
@@ -651,7 +702,12 @@ def resolve_dialogue_collisions_and_cta(
 
             # Pass 1 (FORWARD-ONLY HARD CAP +1.8s for dialogue collision; +2.0s inside OPEN_GAP to clear prev cue tail)
             nudge_cap = 2.0 if (overlap <= 0.35 and crashes_prev) else 1.8
-            best_cand = _find_clean_gap_slot(orig_t, est_dur, max_dist=nudge_cap)
+            ev_end_cap = (
+                (float(cue.visual_event_end_sec) - 0.25)
+                if cue.visual_event_end_sec is not None and float(cue.visual_event_end_sec) > orig_t + 0.25
+                else None
+            )
+            best_cand = _find_clean_gap_slot(orig_t, est_dur, max_dist=nudge_cap, max_start_cap=ev_end_cap)
             if best_cand is not None:
                 cue.start_sec = round(best_cand, 2)
                 used_intervals.append((cue.start_sec, cue.start_sec + fit_dur + 0.18))
@@ -1023,6 +1079,12 @@ def generate_chapter_commentary(
             st = max(0.0, min(dur, float(c.get("start_sec", 0.0))))
             if idx == 1:
                 st = 0.0
+            ev_s_raw = c.get("visual_event_sec")
+            ev_e_raw = c.get("visual_event_end_sec")
+            ev_s = round(max(0.0, min(dur, float(ev_s_raw))), 2) if ev_s_raw is not None else None
+            ev_e = round(max(0.0, min(dur, float(ev_e_raw))), 2) if ev_e_raw is not None else None
+            if ev_s is not None and ev_e is not None and ev_e < ev_s:
+                ev_e = ev_s
             max_d = max(1.0, float(c.get("max_duration_sec", 3.5)))
             is_frz = bool(c.get("freeze_frame", False))
             fdur = float(c.get("freeze_duration_sec", 0.0)) if is_frz else 0.0
@@ -1040,6 +1102,8 @@ def generate_chapter_commentary(
                     "pause_emotion": c.get("pause_emotion", "neutral"),
                     "freeze_frame": is_frz,
                     "freeze_duration_sec": fdur,
+                    "visual_event_sec": ev_s,
+                    "visual_event_end_sec": ev_e,
                 }
             )
 
@@ -1121,6 +1185,118 @@ def generate_chapter_commentary(
     )
 
 
+def audit_narration_scene_alignment(
+    video_proxy_path: Path | None,
+    timings: list[dict[str, Any]],
+    chapter_duration: float,
+    config: dict[str, Any],
+    *,
+    mock_llm: bool = False,
+    label: str = "narration_sync_audit",
+) -> dict[str, Any]:
+    """Independent multimodal QA audit verifying no cue narrates BEFORE or AFTER the actual on-screen moment."""
+    if mock_llm or video_proxy_path is None or not video_proxy_path.exists() or not timings:
+        return {
+            "audited": False,
+            "passed": True,
+            "too_early_count": 0,
+            "too_late_count": 0,
+            "issues": [],
+            "verdicts": [],
+        }
+
+    cue_lines: list[str] = []
+    for idx, t in enumerate(timings):
+        cid = int(t.get("cue_id", idx + 1))
+        raw_s = float(t.get("placed_raw_sec", t.get("raw_start_sec", t.get("start_sec", 0.0))))
+        is_frz = bool(t.get("freeze_frame", False))
+        raw_e = raw_s if is_frz else float(t.get("raw_end_sec", raw_s + max(0.0, float(t.get("end_sec", 0.0)) - float(t.get("start_sec", 0.0)))))
+        role = "OPENING_HOOK (exempt from pre-event rule)" if idx == 0 and raw_s <= 0.5 else (
+            "ENDING_CTA" if idx == len(timings) - 1 else (
+                f"FREEZE_FRAME_ROAST (video freezes ON frame {raw_s:.2f}s while Kiko speaks)"
+                if is_frz
+                else f"LIVE_OVERLAY (video plays from {raw_s:.2f}s to {raw_e:.2f}s while Kiko speaks)"
+            )
+        )
+        cue_lines.append(
+            f"- Cue {cid} [{role}] raw={raw_s:.2f}s..{raw_e:.2f}s | text: \"{t.get('text', '')}\""
+        )
+
+    prompt = (
+        "You are a strict Video-Audio Sync QA Auditor.\n"
+        "You are watching the assembled chapter MP4 (duration "
+        f"{chapter_duration:.2f}s) with a burned-in MM:SS.d timecode badge in the bottom-right corner.\n"
+        "Inspect EVERY commentary cue below against the ACTUAL video frames at its exact raw timestamp:\n\n"
+        + "\n".join(cue_lines)
+        + "\n\nGRADING RULES (BE STRICT & OBJECTIVE):\n"
+        "1. Cue 1 (OPENING_HOOK at ~0.0s) and the final ENDING_CTA are always ON_TIME unless they contradict the video.\n"
+        "2. For FREEZE_FRAME_ROAST cues: the movie freezes at `raw_start_sec` for the entire spoken line.\n"
+        "   - Mark TOO_EARLY if the prop/face/action Kiko describes has NOT appeared yet at `raw_start_sec`.\n"
+        "   - Mark TOO_LATE if the prop/face/action Kiko describes already disappeared BEFORE `raw_start_sec`.\n"
+        "   - Otherwise mark ON_TIME.\n"
+        "3. For LIVE_OVERLAY cues (`raw_start_sec..raw_end_sec`):\n"
+        "   - Mark TOO_EARLY if Kiko starts talking about a visual/prop/action >0.3s BEFORE it appears on screen.\n"
+        "   - Mark TOO_LATE if Kiko starts talking AFTER that visual/scene already ended, OR keeps talking about an old scene for >1.8s after the video moved to an unrelated scene.\n"
+        "   - Otherwise mark ON_TIME.\n"
+        "4. For any TOO_EARLY or TOO_LATE cue, set `observed_event_sec` to the exact MM:SS.d timestamp (in seconds) where that visual moment ACTUALLY begins on screen.\n"
+        "Return ONLY valid JSON matching _GeminiTimingAuditReport with one verdict per cue_id."
+    )
+
+    try:
+        raw = call_gemini_structured(
+            prompt,
+            [],
+            _GeminiTimingAuditReport,
+            config,
+            video_path=video_proxy_path,
+            label=label,
+        )
+    except Exception as exc:
+        log.warning("Multimodal narration sync audit unavailable (%s); continuing with deterministic sync gate.", exc)
+        return {
+            "audited": False,
+            "passed": True,
+            "too_early_count": 0,
+            "too_late_count": 0,
+            "issues": [],
+            "verdicts": [],
+            "error": str(exc)[:200],
+        }
+
+    verdicts = list(raw.get("verdicts", []))
+    issues: list[str] = []
+    too_early = 0
+    too_late = 0
+    first_cid = int(timings[0].get("cue_id", 1))
+    last_cid = int(timings[-1].get("cue_id", len(timings)))
+    for v in verdicts:
+        cid = int(v.get("cue_id", 0))
+        status = str(v.get("status", "ON_TIME")).upper()
+        obs = float(v.get("observed_event_sec", 0.0))
+        reason = str(v.get("reason", "")).strip()
+        if cid in (first_cid, last_cid):
+            continue
+        if status == "TOO_EARLY":
+            too_early += 1
+            issues.append(
+                f"Cue {cid} is TOO_EARLY (narrates BEFORE actual visual at {obs:.2f}s): {reason}"
+            )
+        elif status == "TOO_LATE":
+            too_late += 1
+            issues.append(
+                f"Cue {cid} is TOO_LATE (narrates AFTER actual visual at {obs:.2f}s): {reason}"
+            )
+
+    return {
+        "audited": True,
+        "passed": len(issues) == 0,
+        "too_early_count": too_early,
+        "too_late_count": too_late,
+        "issues": issues,
+        "verdicts": verdicts,
+    }
+
+
 async def _list_edge_voices() -> set[str]:
     import edge_tts
 
@@ -1160,7 +1336,7 @@ def resolve_expressive_voice(
 
 
 def get_emotion_prosody(emotion: str) -> tuple[str, str]:
-    """Return dynamic (rate, pitch) for edge-tts based on cue emotion."""
+    """Return consistent (rate, pitch) for edge-tts based on cue emotion (locked +0Hz pitch)."""
     return EMOTION_VOICE_PROSODY.get(emotion, EMOTION_VOICE_PROSODY["neutral"])
 
 
@@ -1180,8 +1356,9 @@ def _synth_cue_wav(
     pitch: str = "+0Hz",
     mock_tts: bool = False,
     sr: int = 48000,
+    allow_voice_fallback: bool = False,
 ) -> float:
-    """Synthesize a single cue to 48kHz mono WAV (dynamic rate+pitch, silence trim, -16 LUFS)."""
+    """Synthesize a single cue to 48kHz mono WAV with a strictly locked voice (no mid-video voice swap)."""
     if mock_tts:
         dur = max(0.9, min(3.0, len(text.split()) * 0.26))
         n = round(dur * sr)
@@ -1197,8 +1374,12 @@ def _synth_cue_wav(
 
     tmp_mp3 = out_wav.with_suffix(".mp3")
     last_exc: Exception | None = None
-    # Try requested voice first, falling back along VOICE_FALLBACK_CHAIN on persistent errors
-    voice_candidates = [voice, *[v for v in VOICE_FALLBACK_CHAIN if v != voice]]
+    # Strictly retry the SAME locked voice across all attempts unless chapter-level fallback explicitly opted in
+    voice_candidates = (
+        [voice, *[v for v in VOICE_FALLBACK_CHAIN if v != voice]]
+        if allow_voice_fallback
+        else [voice]
+    )
     for attempt in range(4):
         cur_voice = voice_candidates[min(attempt // 2, len(voice_candidates) - 1)]
         eff_pitch = "+0Hz" if "Multilingual" in cur_voice else pitch
@@ -1214,7 +1395,7 @@ def _synth_cue_wav(
                 log.warning("edge-tts attempt %d/4 (%s) failed (%s); retrying in %.1fs", attempt + 1, cur_voice, exc, delay)
                 time.sleep(delay)
     else:
-        raise RuntimeError(f"edge-tts failed after 4 retries for cue '{text[:40]}': {last_exc}")
+        raise RuntimeError(f"edge-tts failed after 4 retries on locked voice '{voice}' for cue '{text[:40]}': {last_exc}")
 
     ffutil.run(
         [
@@ -1313,6 +1494,12 @@ def _speed_up_wav(
     return out_wav, ffutil.duration(out_wav)
 
 
+def _parse_prosody_int(val: str) -> int:
+    """Parse integer value from edge-tts prosody strings like '+8%' or '+0Hz'."""
+    m = re.search(r"([+-]?\d+)", str(val or "0"))
+    return int(m.group(1)) if m else 0
+
+
 def synthesize_timed_commentary(
     script: ChapterCommentaryScript,
     chapter_duration: float,
@@ -1321,13 +1508,14 @@ def synthesize_timed_commentary(
     mock_tts: bool = False,
     *,
     busy_intervals: list[tuple[float, float]] | list[list[float]] | None = None,
+    scene_cuts: list[float] | None = None,
     seam_y: int | None = None,
 ) -> tuple[Path, Path, Path]:
-    """Synthesize dynamic-prosody cues onto freeze-expanded timeline -> (full_wav, timings_json, ass_path).
+    """Synthesize consistent-voice cues onto freeze-expanded timeline -> (full_wav, timings_json, ass_path).
 
-    Applies warm broadcast vocal EQ/compression, punchy -8 dBFS record-scratch/pop freeze SFX,
-    bounded +-1.5s collision nudge (hard 2.5s raw-drift drop guard — zero cue cascade!),
-    unclipped ending CTAs (+0.55s hold), and writes ``03_timeline_expansion.json``.
+    Locks a single TTS voice + +0Hz pitch across every cue, prevents both pre-scene spoilers and
+    post-scene spillover, enforces bounded collision resolution (zero cue cascade), verifies actual
+    waveform onset/offset alignment, and writes ``03_timeline_expansion.json``.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     cc_cfg = config.get("chapter_commentary", {})
@@ -1337,25 +1525,44 @@ def synthesize_timed_commentary(
     sr = 48000
 
     busy = normalize_busy_intervals(busy_intervals)
+    sorted_scene_cuts = sorted(float(c) for c in (scene_cuts or []) if 0.25 < float(c) < chapter_duration - 0.3)
     voice_pref = str(config.get("tts", {}).get("voice") or script.voice_name or VOICE_FALLBACK_CHAIN[0])
     chosen_voice = resolve_expressive_voice(voice_pref, mock_tts=mock_tts)
     cues = sorted(script.cues, key=lambda c: c.start_sec)
 
-    # 1. Synthesize each cue WAV with dynamic emotion-driven rate & pitch
-    synth_cues: list[tuple[CommentaryCue, Path, float]] = []
-    for cue in cues:
-        rate_str, pitch_str = get_emotion_prosody(cue.emotion)
-        raw_wav = out_dir / f"cue_{cue.cue_id:03d}.wav"
-        dur = _synth_cue_wav(
-            cue.text,
-            chosen_voice,
-            rate_str,
-            raw_wav,
-            pitch=pitch_str,
-            mock_tts=mock_tts,
-            sr=sr,
-        )
-        synth_cues.append((cue, raw_wav, dur))
+    # 1. Synthesize ALL cues with ONE strictly locked voice (if voice fails, restart whole chapter on fallback)
+    voice_chain = [chosen_voice, *[v for v in VOICE_FALLBACK_CHAIN if v != chosen_voice]]
+    synth_cues: list[tuple[CommentaryCue, Path, float, str, str]] = []
+    active_voice = chosen_voice
+    for candidate_voice in (voice_chain if not mock_tts else [chosen_voice]):
+        synth_cues = []
+        try:
+            for cue in cues:
+                rate_str, pitch_str = get_emotion_prosody(cue.emotion)
+                raw_wav = out_dir / f"cue_{cue.cue_id:03d}.wav"
+                dur = _synth_cue_wav(
+                    cue.text,
+                    candidate_voice,
+                    rate_str,
+                    raw_wav,
+                    pitch=pitch_str,
+                    mock_tts=mock_tts,
+                    sr=sr,
+                    allow_voice_fallback=False,
+                )
+                synth_cues.append((cue, raw_wav, dur, rate_str, pitch_str))
+            active_voice = candidate_voice
+            break
+        except Exception as exc:
+            if candidate_voice == voice_chain[-1] or mock_tts:
+                raise
+            log.warning(
+                "Locked voice %s failed (%s); restarting ALL %d cues on next fallback voice to preserve 100%% voice consistency.",
+                candidate_voice,
+                exc,
+                len(cues),
+            )
+    chosen_voice = active_voice
 
     # 2. Compute freeze-frame timeline expansion & bounded drift-safe exact placement (ZERO cascade!)
     cumulative_shift = 0.0
@@ -1373,7 +1580,7 @@ def synthesize_timed_commentary(
     max_wall_rt = _longest_dialogue_wall_sec(busy, chapter_duration)
     dialogue_walled_rt = bool(busy and chapter_duration >= 40.0 and (open_gap_ratio_rt < 0.40 or max_wall_rt >= 22.0))
     has_dialogue_wall_rt = max_wall_rt >= 12.0
-    preapproved_mid_freezes = sum(1 for c, _, _ in synth_cues[:-1] if c.freeze_frame)
+    preapproved_mid_freezes = sum(1 for c, *_ in synth_cues[:-1] if c.freeze_frame)
     base_mid_freezes = (
         5
         if dialogue_walled_rt
@@ -1385,11 +1592,21 @@ def synthesize_timed_commentary(
         else base_mid_freezes
     )
 
-    for idx, (cue, wav_path, dur) in enumerate(synth_cues):
+    for idx, (cue, wav_path, dur, rate_str, pitch_str) in enumerate(synth_cues):
         is_last = idx == len(synth_cues) - 1
         max_raw_pos = chapter_duration if (is_last and cue.freeze_frame) else (chapter_duration - 0.5)
         orig_start_sec = round(max(0.0, min(max(0.0, max_raw_pos), float(cue.start_sec))), 3)
         t_raw = orig_start_sec
+        ev_start = (
+            round(max(0.0, min(chapter_duration, float(cue.visual_event_sec))), 3)
+            if cue.visual_event_sec is not None
+            else None
+        )
+        ev_end = (
+            round(max(0.0, min(chapter_duration, float(cue.visual_event_end_sec))), 3)
+            if cue.visual_event_end_sec is not None
+            else None
+        )
 
         want_freeze = (
             cue.freeze_frame
@@ -1423,6 +1640,8 @@ def synthesize_timed_commentary(
                         cand_t = be + 0.05
                         if (cand_t - orig_start_sec) > 1.8 or cand_t + (dur / max_speed) > chapter_duration - 0.5:
                             break
+                        if ev_end is not None and cand_t >= ev_end - 0.15:
+                            break
                         if compute_busy_overlap(cand_t, cand_t + dur, busy) <= 0.35:
                             t_raw = round(cand_t, 3)
                             fixed = True
@@ -1455,6 +1674,7 @@ def synthesize_timed_commentary(
                     if (
                         chapter_duration >= 10.0
                         and (frz_target - orig_start_sec) <= 2.45
+                        and (ev_end is None or frz_target < ev_end - 0.10)
                         and len(freeze_events) < eff_mid_cap_rt
                         and (frz_target - last_freeze_raw) >= 4.0
                     ):
@@ -1475,6 +1695,32 @@ def synthesize_timed_commentary(
 
         if skip_cue:
             continue
+
+        # Prevent post-scene spillover on non-freeze mid-chapter cues when visual_event_end_sec is known
+        if not want_freeze and not is_last and idx > 0 and ev_end is not None:
+            ev_s_eff = ev_start if ev_start is not None else orig_start_sec
+            if ev_end > ev_s_eff + 0.30:
+                tent_raw_chk = round(max(0.0, max(cursor_exp, t_raw + cumulative_shift) - cumulative_shift), 3)
+                if tent_raw_chk >= ev_end - 0.12:
+                    log.warning(
+                        "Dropping cue %d (raw=%.2fs >= visual_event_end=%.2fs) to prevent narrating AFTER the scene ended.",
+                        cue.cue_id,
+                        tent_raw_chk,
+                        ev_end,
+                    )
+                    continue
+                spill = (tent_raw_chk + dur) - ev_end
+                if spill > 1.25:
+                    if (tent_raw_chk + (dur / max_speed)) - ev_end <= 1.25:
+                        sped_wav = out_dir / f"cue_{cue.cue_id:03d}_scenefit.wav"
+                        wav_path, dur = _speed_up_wav(wav_path, max_speed, sped_wav, sr=sr, mock_tts=mock_tts)
+                    elif (
+                        chapter_duration >= 10.0
+                        and len(freeze_events) < max_mid_freezes
+                        and (tent_raw_chk - last_freeze_raw) >= 4.0
+                    ):
+                        want_freeze = True
+                        t_raw = round(min(tent_raw_chk, ev_end - 0.22), 3)
 
         # Protect the FINAL non-freeze cue from EVER overflowing the video end (zero chopped-off endings!)
         if is_last and not want_freeze:
@@ -1513,25 +1759,24 @@ def synthesize_timed_commentary(
                 continue
 
         if want_freeze:
-            # Speed up overly long freeze cues BEFORE computing freeze hold so full audio + >=0.45s pad ALWAYS fits
-            pre_target = 3.85 if is_last else 2.75
+            # Gentle tempo cap (<=1.18x) preserves consistent vocal timbre while fitting freeze hold cleanly
+            pre_target = 3.90 if is_last else 2.85
             if dur > pre_target:
-                pre_spd = min(1.28 if is_last else 1.22, dur / max(1.0, pre_target - 0.10))
+                pre_spd = min(1.18, dur / max(1.0, pre_target - 0.10))
                 if pre_spd > 1.01:
                     sped_wav = out_dir / f"cue_{cue.cue_id:03d}_sped.wav"
                     wav_path, dur = _speed_up_wav(wav_path, pre_spd, sped_wav, sr=sr, mock_tts=mock_tts)
 
-            # Dynamic freeze hold: ending CTA max(1.8, dur + 0.60) capped at 4.5s -> guarantees >=0.45s tail pad!
-            max_hold = 4.5 if is_last else 3.4
+            # Dynamic freeze hold: guarantees >=0.45s tail pad without unnatural chipmunk speedup
+            max_hold = 4.6 if is_last else 3.6
             min_hold = 1.8 if is_last else 1.5
             raw_hold = min(max_hold, max(min_hold, dur + 0.60))
             freeze_frames = max(int(round(min_hold * fps)), min(int(round(max_hold * fps)), round(raw_hold * fps)))
             freeze_dur = round(freeze_frames / fps, 6)
 
-            # Final safety speedup if a huge cue still leaves < 0.45s breathing room inside freeze_dur
-            usable_window = max(0.9, freeze_dur - 0.58)
+            usable_window = max(0.9, freeze_dur - 0.55)
             if dur > usable_window:
-                needed_speed = min(1.35, dur / usable_window)
+                needed_speed = min(1.22, dur / usable_window)
                 if needed_speed > 1.01:
                     sped_wav = out_dir / f"cue_{cue.cue_id:03d}_sped2.wav"
                     wav_path, dur = _speed_up_wav(wav_path, needed_speed, sped_wav, sr=sr, mock_tts=mock_tts)
@@ -1541,6 +1786,12 @@ def synthesize_timed_commentary(
             raw_drift_sec = round(abs(placed_raw_sec - orig_start_sec), 3)
             voice_start = round(t_exp + 0.12, 3)
             voice_end = round(min(t_exp + freeze_dur - 0.05, voice_start + dur), 3)
+            pre_early = round(max(0.0, ev_start - placed_raw_sec), 3) if (ev_start is not None and idx > 0) else 0.0
+            late_start = (
+                round(max(0.0, placed_raw_sec - ev_end), 3)
+                if (ev_end is not None and idx > 0 and not is_last)
+                else 0.0
+            )
 
             freeze_events.append(
                 {
@@ -1565,12 +1816,21 @@ def synthesize_timed_commentary(
                         "placed_raw_sec": placed_raw_sec,
                         "raw_drift_sec": raw_drift_sec,
                         "raw_start_sec": placed_raw_sec,
+                        "raw_end_sec": placed_raw_sec,
+                        "visual_event_sec": ev_start,
+                        "visual_event_end_sec": ev_end,
+                        "pre_event_early_sec": pre_early,
+                        "late_start_after_event_end_sec": late_start,
+                        "post_event_spill_sec": 0.0,
                         "start_sec": voice_start,
                         "end_sec": voice_end,
                         "text": cue.text,
                         "emphasis_word": cue.emphasis_word,
                         "emotion": cue.emotion,
                         "pause_emotion": cue.pause_emotion,
+                        "voice_name": chosen_voice,
+                        "voice_rate": rate_str,
+                        "voice_pitch": pitch_str,
                         "freeze_frame": True,
                         "freeze_duration_sec": round(freeze_dur, 3),
                         "dialogue_overlap_sec": 0.0,
@@ -1620,11 +1880,23 @@ def synthesize_timed_commentary(
 
             voice_start = round(t_exp, 3)
             voice_end = round(voice_start + dur, 3)
+            raw_end_sec = round(min(chapter_duration, placed_raw_sec + dur), 3)
             cursor_exp = voice_end + min_gap
-            last_placed_raw_end = max(last_placed_raw_end, placed_raw_sec + dur)
+            last_placed_raw_end = max(last_placed_raw_end, raw_end_sec)
 
             ov = compute_busy_overlap(placed_raw_sec, placed_raw_sec + dur, busy)
             max_dialogue_overlap = max(max_dialogue_overlap, ov)
+            pre_early = round(max(0.0, ev_start - placed_raw_sec), 3) if (ev_start is not None and idx > 0) else 0.0
+            late_start = (
+                round(max(0.0, placed_raw_sec - ev_end), 3)
+                if (ev_end is not None and idx > 0 and not is_last)
+                else 0.0
+            )
+            post_spill = (
+                round(max(0.0, raw_end_sec - ev_end), 3)
+                if (ev_end is not None and idx > 0 and not is_last)
+                else 0.0
+            )
 
             placed_entries.append(
                 (
@@ -1634,12 +1906,21 @@ def synthesize_timed_commentary(
                         "placed_raw_sec": placed_raw_sec,
                         "raw_drift_sec": raw_drift_sec,
                         "raw_start_sec": placed_raw_sec,
+                        "raw_end_sec": raw_end_sec,
+                        "visual_event_sec": ev_start,
+                        "visual_event_end_sec": ev_end,
+                        "pre_event_early_sec": pre_early,
+                        "late_start_after_event_end_sec": late_start,
+                        "post_event_spill_sec": post_spill,
                         "start_sec": voice_start,
                         "end_sec": voice_end,
                         "text": cue.text,
                         "emphasis_word": cue.emphasis_word,
                         "emotion": cue.emotion,
                         "pause_emotion": cue.pause_emotion,
+                        "voice_name": chosen_voice,
+                        "voice_rate": rate_str,
+                        "voice_pitch": pitch_str,
                         "freeze_frame": False,
                         "freeze_duration_sec": 0.0,
                         "dialogue_overlap_sec": ov,
@@ -1654,6 +1935,7 @@ def synthesize_timed_commentary(
 
     placed_timings: list[dict[str, Any]] = []
     active_commentary_sec = 0.0
+    max_audio_sync_drift = 0.0
 
     for entry, wav_path in placed_entries:
         if entry["start_sec"] >= expanded_duration - 0.10:
@@ -1669,6 +1951,26 @@ def synthesize_timed_commentary(
             timeline_audio[s_idx:e_idx] += pcm[: e_idx - s_idx]
         actual_end = round(min(expanded_duration, entry["start_sec"] + (e_idx - s_idx) / sr), 3)
         entry["end_sec"] = actual_end
+        if not entry["freeze_frame"]:
+            entry["raw_end_sec"] = round(
+                min(chapter_duration, float(entry["placed_raw_sec"]) + max(0.0, actual_end - entry["start_sec"])),
+                3,
+            )
+            if entry.get("visual_event_end_sec") is not None and entry["cue_id"] > 1:
+                entry["post_event_spill_sec"] = round(
+                    max(0.0, float(entry["raw_end_sec"]) - float(entry["visual_event_end_sec"])),
+                    3,
+                )
+        # Verify placed waveform energy starts/ends tightly inside [start_sec, end_sec]
+        seg_slice = timeline_audio[s_idx:e_idx]
+        if len(seg_slice) > 0:
+            active_idx = np.flatnonzero(np.abs(seg_slice) > 0.008)
+            if len(active_idx) > 0:
+                onset_drift = float(active_idx[0]) / float(sr)
+                offset_drift = float((len(seg_slice) - 1) - active_idx[-1]) / float(sr)
+                cue_audio_drift = round(max(onset_drift, offset_drift), 3)
+                entry["audio_sync_drift_sec"] = cue_audio_drift
+                max_audio_sync_drift = max(max_audio_sync_drift, cue_audio_drift)
         active_commentary_sec += max(0.0, actual_end - entry["start_sec"])
         placed_timings.append(entry)
 
@@ -1706,6 +2008,16 @@ def synthesize_timed_commentary(
     last_cue_end = max((float(t["end_sec"]) for t in placed_timings), default=0.0)
     cta_end_offset = round(max(0.0, expanded_duration - last_cue_end), 3)
     max_raw_drift = round(max((float(t.get("raw_drift_sec", 0.0)) for t in placed_timings), default=0.0), 3)
+    max_pre_event_early = round(max((float(t.get("pre_event_early_sec", 0.0)) for t in placed_timings), default=0.0), 3)
+    max_late_start = round(
+        max((float(t.get("late_start_after_event_end_sec", 0.0)) for t in placed_timings), default=0.0), 3
+    )
+    max_post_spill = round(max((float(t.get("post_event_spill_sec", 0.0)) for t in placed_timings), default=0.0), 3)
+    distinct_voices = sorted({str(t.get("voice_name", chosen_voice)) for t in placed_timings}) or [chosen_voice]
+    pitches_hz = [_parse_prosody_int(str(t.get("voice_pitch", "+0Hz"))) for t in placed_timings] or [0]
+    rates_pct = [_parse_prosody_int(str(t.get("voice_rate", "+8%"))) for t in placed_timings] or [8]
+    voice_pitch_spread_hz = max(pitches_hz) - min(pitches_hz)
+    voice_rate_spread_pct = max(rates_pct) - min(rates_pct)
 
     # Measure actual max silent gap on the placed expanded timeline
     silent_gaps: list[float] = []
@@ -1726,6 +2038,10 @@ def synthesize_timed_commentary(
         "raw_duration_sec": round(chapter_duration, 3),
         "expanded_duration_sec": expanded_duration,
         "voice_used": chosen_voice,
+        "distinct_voices": distinct_voices,
+        "voice_pitch_spread_hz": voice_pitch_spread_hz,
+        "voice_rate_spread_pct": voice_rate_spread_pct,
+        "scene_cuts": sorted_scene_cuts,
         "freeze_events": freeze_events,
         "freeze_timestamps": freeze_ts_list,
         "freeze_sfx_timestamps": freeze_ts_list,
@@ -1734,6 +2050,10 @@ def synthesize_timed_commentary(
         "commentary_share": round(active_commentary_sec / max(0.1, expanded_duration), 4),
         "max_dialogue_overlap_sec": round(max_dialogue_overlap, 3),
         "max_raw_drift_sec": max_raw_drift,
+        "max_pre_event_early_sec": max_pre_event_early,
+        "max_late_start_after_event_end_sec": max_late_start,
+        "max_post_event_spill_sec": max_post_spill,
+        "max_audio_sync_drift_sec": round(max_audio_sync_drift, 3),
         "max_silent_gap_sec": max_silent_gap,
         "cta_end_offset_sec": cta_end_offset,
         "cta_end_padding_sec": cta_end_offset,

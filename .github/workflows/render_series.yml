@@ -164,7 +164,7 @@ jobs:
           fi
           python main.py "${ARGS[@]}"
 
-      - name: Assert all rendered parts passed QA Gate
+      - name: Assert all rendered parts passed Narration Sync, Voice & QA Gate
         env:
           SLUG: ${{ inputs.slug }}
           PARTS: ${{ inputs.parts }}
@@ -195,10 +195,56 @@ jobs:
           assert summary.get("all_passed") is True, f"QA failed: {summary}"
           assert len(summary.get("parts", [])) == len(selected), f"Expected {len(selected)} parts in qa_summary.json"
 
+          md_lines = [
+              f"## Narration Sync & Voice Consistency QA — `{slug}`",
+              "",
+              "| Part | Voice(s) | Pitch / Rate Spread | Early (before) | Late Start | Spill (after) | Pre-Cut Violations | Visual Audit | Status |",
+              "|---|---|---:|---:|---:|---:|---:|---|---|",
+          ]
+
           for k in selected:
               mp4 = out_dir / f"part{k}_final_short.mp4"
               assert mp4.exists() and mp4.stat().st_size > 500_000, f"Invalid or missing {mp4}"
-          print(f"ALL {len(selected)} SELECTED PART(S) {selected} PASSED QA GATE FOR {slug}!")
+              rep_path = out_dir / f"part{k}_qa_report.json"
+              assert rep_path.exists(), f"Missing {rep_path}"
+              rep = json.loads(rep_path.read_text(encoding="utf-8"))
+              m = rep.get("metrics", {})
+              voices = m.get("distinct_voices") or ([m.get("voice_used")] if m.get("voice_used") else [])
+              pitch_sp = int(m.get("voice_pitch_spread_hz", 0))
+              rate_sp = int(m.get("voice_rate_spread_pct", 0))
+              early_s = float(m.get("max_pre_event_early_sec", 0.0))
+              late_s = float(m.get("max_late_start_after_event_end_sec", 0.0))
+              spill_s = float(m.get("max_post_event_spill_sec", 0.0))
+              pre_cuts = list(m.get("pre_cut_violations", []))
+              audit = m.get("narration_sync_audit") or {}
+              audit_ok = bool(audit.get("passed", True))
+              audit_lbl = (
+                  "PASS"
+                  if audit.get("audited") and audit_ok
+                  else ("FAIL" if audit.get("audited") else "SKIP")
+              )
+
+              assert rep.get("passed") is True, f"Part {k} QA failed: {rep.get('failures')}"
+              assert len(voices) <= 1, f"Part {k} used multiple voices: {voices}"
+              assert pitch_sp <= 2, f"Part {k} pitch spread {pitch_sp}Hz > 2Hz"
+              assert rate_sp <= 6, f"Part {k} rate spread {rate_sp}% > 6%"
+              assert early_s <= 0.05, f"Part {k} narration started {early_s:.2f}s BEFORE visual event"
+              assert late_s <= 0.10, f"Part {k} narration started {late_s:.2f}s AFTER visual event ended"
+              assert spill_s <= 1.50, f"Part {k} narration spilled {spill_s:.2f}s AFTER visual event ended"
+              assert not pre_cuts, f"Part {k} pre-cut narration violations: {pre_cuts}"
+              assert audit_ok, f"Part {k} multimodal visual timing audit failed: {audit.get('issues')}"
+
+              md_lines.append(
+                  f"| Part {k}/{parts} | `{', '.join(voices)}` | `{pitch_sp}Hz / {rate_sp}%` | "
+                  f"`{early_s:.2f}s` | `{late_s:.2f}s` | `{spill_s:.2f}s` | `{len(pre_cuts)}` | `{audit_lbl}` | PASS |"
+              )
+
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+          if summary_file:
+              with Path(summary_file).open("a", encoding="utf-8") as fh:
+                  fh.write("\n".join(md_lines) + "\n")
+
+          print(f"ALL {len(selected)} SELECTED PART(S) {selected} PASSED NARRATION SYNC, VOICE & QA GATE FOR {slug}!")
           PY
 
       - name: Upload 3-part Reels, 3-Act plan & QA summary artifacts
@@ -211,6 +257,7 @@ jobs:
             /tmp/recap_work/${{ inputs.slug }}/output/three_act_plan.json
             /tmp/recap_work/${{ inputs.slug }}/output/qa_summary.json
             /tmp/recap_work/${{ inputs.slug }}/output/part*_qa_report.json
+            /tmp/recap_work/${{ inputs.slug }}/output/part*_cue_timings.json
             /tmp/recap_work/${{ inputs.slug }}/output/part*_script.json
             /tmp/recap_work/${{ inputs.slug }}/output/part*_viral_package.json
             projects/${{ inputs.slug }}/part_*_timeline_map.json

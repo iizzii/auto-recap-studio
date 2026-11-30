@@ -296,6 +296,8 @@ def run_chapter_qa_gate(
     ass_path: Path | None = None,
     bleeped_words: list[dict[str, Any]] | None = None,
     ending_coverage_pct: float | None = None,
+    scene_cuts: list[float] | None = None,
+    narration_sync_audit: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run hard QA checks for chapter_commentary mode, write qa_report.json, exit 7 on failure."""
     from pipeline import chapter_commentator
@@ -419,6 +421,102 @@ def run_chapter_qa_gate(
         ending_coverage_pct if ending_coverage_pct is not None else expansion_meta.get("ending_coverage_pct")
     )
 
+    # Voice consistency metrics (single locked voice, <=2Hz pitch spread, <=6% rate spread)
+    def _parse_num(s: Any) -> int:
+        m = re.search(r"([+-]?\d+)", str(s or "0"))
+        return int(m.group(1)) if m else 0
+
+    voice_used = str(expansion_meta.get("voice_used", getattr(script, "voice_name", "")))
+    timing_voices = sorted({str(t["voice_name"]) for t in timings if t.get("voice_name")})
+    distinct_voices = (
+        timing_voices
+        or [str(v) for v in expansion_meta.get("distinct_voices", []) if v]
+        or ([voice_used] if voice_used else [])
+    )
+    timing_pitches = [_parse_num(t["voice_pitch"]) for t in timings if t.get("voice_pitch") is not None]
+    voice_pitch_spread_hz = (
+        (max(timing_pitches) - min(timing_pitches))
+        if timing_pitches
+        else int(expansion_meta.get("voice_pitch_spread_hz", 0))
+    )
+    timing_rates = [_parse_num(t["voice_rate"]) for t in timings if t.get("voice_rate") is not None]
+    voice_rate_spread_pct = (
+        (max(timing_rates) - min(timing_rates))
+        if timing_rates
+        else int(expansion_meta.get("voice_rate_spread_pct", 0))
+    )
+
+    # Narration-to-scene alignment metrics (NEVER before actual visual, NEVER lingering/starting after actual visual)
+    max_pre_event_early = round(
+        max(
+            [
+                float(expansion_meta.get("max_pre_event_early_sec", 0.0)),
+                *[float(t.get("pre_event_early_sec", 0.0)) for t in timings],
+            ],
+            default=0.0,
+        ),
+        3,
+    )
+    max_late_start_after_end = round(
+        max(
+            [
+                float(expansion_meta.get("max_late_start_after_event_end_sec", 0.0)),
+                *[float(t.get("late_start_after_event_end_sec", 0.0)) for t in timings],
+            ],
+            default=0.0,
+        ),
+        3,
+    )
+    max_post_event_spill = round(
+        max(
+            [
+                float(expansion_meta.get("max_post_event_spill_sec", 0.0)),
+                *[float(t.get("post_event_spill_sec", 0.0)) for t in timings],
+            ],
+            default=0.0,
+        ),
+        3,
+    )
+    max_audio_sync_drift = round(
+        max(
+            [
+                float(expansion_meta.get("max_audio_sync_drift_sec", 0.0)),
+                *[float(t.get("audio_sync_drift_sec", 0.0)) for t in timings],
+            ],
+            default=0.0,
+        ),
+        3,
+    )
+
+    eff_cuts = sorted(
+        float(c)
+        for c in (scene_cuts if scene_cuts is not None else expansion_meta.get("scene_cuts", []))
+        if float(c) > 0.25
+    )
+    pre_cut_violations: list[str] = []
+    if eff_cuts and timings:
+        for idx, t in enumerate(timings):
+            if idx == 0 or idx == len(timings) - 1:
+                continue
+            raw_s = float(t.get("placed_raw_sec", t.get("raw_start_sec", t.get("start_sec", 0.0))))
+            ev_s = t.get("visual_event_sec")
+            for ct in eff_cuts:
+                if (ct - 0.55) <= raw_s < (ct + 0.15):
+                    # Allowed only if cue explicitly belongs to an earlier visual moment that started >=0.55s before ct
+                    if ev_s is not None and float(ev_s) <= ct - 0.55:
+                        continue
+                    pre_cut_violations.append(
+                        f"Cue {t.get('cue_id', idx + 1)} starts at {raw_s:.2f}s inside pre-cut zone of scene cut {ct:.2f}s"
+                    )
+                    break
+
+    eff_sync_audit = (
+        narration_sync_audit
+        if narration_sync_audit is not None
+        else expansion_meta.get("narration_sync_audit", {"audited": False, "passed": True, "issues": []})
+    )
+    audit_issues = list(eff_sync_audit.get("issues", [])) if isinstance(eff_sync_audit, dict) else []
+
     if not mock_llm:
         if share < min_share or share > max_share:
             failures.append(
@@ -452,6 +550,44 @@ def run_chapter_qa_gate(
             failures.append(
                 f"Caption tokens contain forbidden trailing '.' or ',': {bad_cap_tokens[:6]}"
             )
+        # Hard Voice Consistency Gate
+        if len(distinct_voices) > 1:
+            failures.append(
+                f"Inconsistent narration voice mid-video: {distinct_voices} (must use ONE consistent voice throughout)."
+            )
+        if voice_pitch_spread_hz > 2:
+            failures.append(
+                f"Inconsistent voice pitch swing across cues ({voice_pitch_spread_hz}Hz > 2Hz limit)."
+            )
+        if voice_rate_spread_pct > 6:
+            failures.append(
+                f"Inconsistent voice rate swing across cues ({voice_rate_spread_pct}% > 6% limit)."
+            )
+        # Hard Neither-Before-Nor-After Narration Sync Gate
+        if max_pre_event_early > 0.05:
+            failures.append(
+                f"Narration started BEFORE actual visual event by {max_pre_event_early:.2f}s (>0.05s limit)."
+            )
+        if pre_cut_violations:
+            failures.append(
+                f"Narration started right BEFORE/AT a visual scene cut: {pre_cut_violations[:4]}"
+            )
+        if max_late_start_after_end > 0.10:
+            failures.append(
+                f"Narration started AFTER actual visual scene ended by {max_late_start_after_end:.2f}s (>0.10s limit)."
+            )
+        if max_post_event_spill > 1.50:
+            failures.append(
+                f"Narration spilled AFTER actual visual scene ended by {max_post_event_spill:.2f}s (>1.50s limit)."
+            )
+        if max_audio_sync_drift > 0.30:
+            failures.append(
+                f"Audio waveform onset/offset drifted {max_audio_sync_drift:.2f}s from cue timings (>0.30s limit)."
+            )
+        if audit_issues:
+            failures.append(
+                f"Multimodal narration-scene sync audit failed ({len(audit_issues)} misaligned cue(s)): {audit_issues[:4]}"
+            )
         if part_number == total_parts and eff_ending_cov is not None and float(eff_ending_cov) < 90.0:
             warnings.append(
                 f"Final part ending_coverage_pct={float(eff_ending_cov):.1f}% (< 90.0%)."
@@ -476,12 +612,21 @@ def run_chapter_qa_gate(
             "commentary_share": round(share, 4),
             "max_dialogue_overlap_sec": round(max_dlg_overlap, 3),
             "max_raw_drift_sec": max_raw_drift,
+            "max_pre_event_early_sec": max_pre_event_early,
+            "max_late_start_after_event_end_sec": max_late_start_after_end,
+            "max_post_event_spill_sec": max_post_event_spill,
+            "max_audio_sync_drift_sec": max_audio_sync_drift,
+            "pre_cut_violations": pre_cut_violations,
+            "narration_sync_audit": eff_sync_audit,
             "max_silent_gap_sec": max_silent_gap,
             "ending_coverage_pct": eff_ending_cov,
             "cta_end_offset_sec": round(cta_end_offset, 3),
             "cta_end_padding_sec": round(cta_end_padding, 3),
             "bleeped_words": bleeped_list,
-            "voice_used": str(expansion_meta.get("voice_used", getattr(script, "voice_name", ""))),
+            "voice_used": voice_used,
+            "distinct_voices": distinct_voices,
+            "voice_pitch_spread_hz": voice_pitch_spread_hz,
+            "voice_rate_spread_pct": voice_rate_spread_pct,
             "distinct_emotions_count": len(distinct_emotions),
             "distinct_emotions": distinct_emotions,
             "top_headline": getattr(script, "top_headline", ""),

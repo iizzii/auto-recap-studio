@@ -240,6 +240,7 @@ def run(
                     viral_pkg=viral_pkg,
                     config=cfg,
                     append_spoken_outro=(not has_follow_cta),
+                    voice_name=ch_script.voice_name or None,
                     mock_tts=mock_tts,
                 )
                 enhanced_mp4.replace(final_mp4)
@@ -992,9 +993,18 @@ def run_chapter_commentary(
     cc_cfg = cfg.get("chapter_commentary", {})
     min_share_req = float(cc_cfg.get("min_commentary_share", 0.35))
     max_share_req = float(cc_cfg.get("max_commentary_share", 0.65))
+    chapter_scene_cuts = list(timeline_map.get("scene_cuts", []))
     max_synth_passes = 1 if mock_llm else 3
     pre_render_feedback = ""
     prev_script_json = ""
+    sync_audit: dict[str, Any] = {
+        "audited": False,
+        "passed": True,
+        "too_early_count": 0,
+        "too_late_count": 0,
+        "issues": [],
+        "verdicts": [],
+    }
 
     for synth_pass in range(1, max_synth_passes + 1):
         script = chapter_commentator.generate_chapter_commentary(
@@ -1006,7 +1016,7 @@ def run_chapter_commentary(
             dialogue_timeline=str(timeline_map.get("dialogue_timeline_text", "")),
             busy_intervals=busy_intervals,
             open_gaps=list(timeline_map.get("open_gaps", [])),
-            scene_cuts=list(timeline_map.get("scene_cuts", [])),
+            scene_cuts=chapter_scene_cuts,
             last_movie_word_end=last_movie_word_end,
             previous_cliffhanger=prev_cliff,
             next_cliffhanger_goal=next_cliff,
@@ -1021,7 +1031,7 @@ def run_chapter_commentary(
             script.model_dump_json(indent=2) + "\n", encoding="utf-8"
         )
 
-        # 5. Synthesize dynamic-prosody commentary + freeze-frame timeline expansion + clean 1-word pop captions (MarginV=775)
+        # 5. Synthesize consistent-voice commentary + freeze-frame timeline expansion + clean 1-word pop captions
         full_wav, timings_json, ass_path = chapter_commentator.synthesize_timed_commentary(
             script,
             assembled_dur,
@@ -1029,6 +1039,7 @@ def run_chapter_commentary(
             cfg,
             mock_tts=mock_tts,
             busy_intervals=busy_intervals,
+            scene_cuts=chapter_scene_cuts,
             seam_y=None,
         )
         timings = json.loads(timings_json.read_text(encoding="utf-8"))
@@ -1036,16 +1047,19 @@ def run_chapter_commentary(
         expanded_dur = float(expansion_meta["expanded_duration_sec"])
         freeze_events = list(expansion_meta.get("freeze_events", []))
 
-        if mock_llm or synth_pass == max_synth_passes:
+        if mock_llm:
             break
 
-        # Fast pre-render real-TTS gate (saves ~8m video render if real edge-tts misses share/gap/drift!)
+        # Fast pre-render real-TTS + narration-sync gate (saves ~8m video render if cues misalign!)
         rt_issues: list[str] = []
         rt_share = float(expansion_meta.get("commentary_share", 0.0))
         rt_gap = float(expansion_meta.get("max_silent_gap_sec", 0.0))
         rt_drift = float(expansion_meta.get("max_raw_drift_sec", 0.0))
         rt_ov = float(expansion_meta.get("max_dialogue_overlap_sec", 0.0))
         rt_frz = int(expansion_meta.get("freeze_count", 0))
+        rt_pre_early = float(expansion_meta.get("max_pre_event_early_sec", 0.0))
+        rt_late_start = float(expansion_meta.get("max_late_start_after_event_end_sec", 0.0))
+        rt_post_spill = float(expansion_meta.get("max_post_event_spill_sec", 0.0))
         if rt_share < min_share_req + 0.005:
             need_extra_w = max(22, round((min_share_req + 0.08 - rt_share) * expanded_dur * 3.7))
             rt_issues.append(
@@ -1066,21 +1080,67 @@ def run_chapter_commentary(
             rt_issues.append(f"Real edge-tts dialogue overlap {rt_ov:.2f}s (> 0.44s); avoid BUSY_DIALOGUE windows.")
         if rt_frz < 2:
             rt_issues.append(f"Only {rt_frz} freeze roasts rendered (need >= 2).")
+        if rt_pre_early > 0.05:
+            rt_issues.append(
+                f"Narration started {rt_pre_early:.2f}s BEFORE visual_event_sec; ALWAYS set start_sec >= visual_event_sec + 0.45s."
+            )
+        if rt_late_start > 0.10:
+            rt_issues.append(
+                f"Narration started {rt_late_start:.2f}s AFTER visual_event_end_sec; place cue earlier inside the shot or set freeze_frame=true."
+            )
+        if rt_post_spill > 1.45:
+            rt_issues.append(
+                f"Narration spilled {rt_post_spill:.2f}s AFTER visual_event_end_sec; tighten to 7-10 words or set freeze_frame=true on that shot."
+            )
+
+        # Independent multimodal visual-audio sync audit on the 480p timecode proxy BEFORE full 1080p render!
+        if not rt_issues or synth_pass == max_synth_passes:
+            sync_audit = chapter_commentator.audit_narration_scene_alignment(
+                video_proxy,
+                timings,
+                assembled_dur,
+                cfg,
+                mock_llm=mock_llm,
+                label=f"narration_sync_audit_p{act_plan.part_number}_pass{synth_pass}",
+            )
+            expansion_meta["narration_sync_audit"] = sync_audit
+            (part_work / "03_timeline_expansion.json").write_text(
+                json.dumps(expansion_meta, indent=2) + "\n", encoding="utf-8"
+            )
+            for audit_err in sync_audit.get("issues", []):
+                rt_issues.append(
+                    f"VISUAL TIMING AUDIT FAILED: {audit_err} "
+                    "(Fix visual_event_sec/visual_event_end_sec/start_sec or use freeze_frame=true so narration happens strictly ON-TIME!)"
+                )
 
         if not rt_issues:
             log.info(
-                "Part %d/%d pre-render real-TTS check PASSED (share=%.1f%%, max_gap=%.1fs, max_drift=%.2fs, freezes=%d).",
+                "Part %d/%d pre-render real-TTS & visual-sync check PASSED "
+                "(share=%.1f%%, max_gap=%.1fs, max_drift=%.2fs, spill=%.2fs, voice=%s, freezes=%d, visual_audit=%s).",
                 act_plan.part_number,
                 act_plan.total_parts,
                 rt_share * 100.0,
                 rt_gap,
                 rt_drift,
+                rt_post_spill,
+                expansion_meta.get("voice_used", ""),
                 rt_frz,
+                "PASS" if sync_audit.get("audited") else "SKIP",
+            )
+            break
+
+        if synth_pass == max_synth_passes:
+            log.warning(
+                "Part %d/%d pre-render sync check exhausted %d passes with remaining issues (QA gate will verify): %s",
+                act_plan.part_number,
+                act_plan.total_parts,
+                max_synth_passes,
+                rt_issues,
             )
             break
 
         log.warning(
-            "Part %d/%d pre-render real-TTS check (pass %d/%d) failed before video render: %s",
+            "Part %d/%d pre-render real-TTS & visual-sync check (pass %d/%d) failed before video render: %s",
             act_plan.part_number,
             act_plan.total_parts,
             synth_pass,
@@ -1138,7 +1198,7 @@ def run_chapter_commentary(
         host_alpha_mp4=host_alpha_mp4,
     )
 
-    # 9. Hard QA gate (drift <=3.0s, gap <=16.0s, freezes >=2, share 35-65%, overlap <=0.45s, CTA tail >=0.35s)
+    # 9. Hard QA gate (sync neither before nor after scene, single consistent voice, drift <=3.0s, gap <=18.5s, freezes >=2)
     qa_rep = qa_gate.run_chapter_qa_gate(
         final_mp4=final_mp4,
         script=script,
@@ -1153,6 +1213,8 @@ def run_chapter_commentary(
         ass_path=ass_path,
         bleeped_words=list(expansion_meta.get("bleeped_words", [])),
         ending_coverage_pct=float(ending_cov_pct) if ending_cov_pct is not None else None,
+        scene_cuts=chapter_scene_cuts,
+        narration_sync_audit=sync_audit,
     )
 
     # Export per-part artifacts for multi-part series upload
@@ -1166,6 +1228,9 @@ def run_chapter_commentary(
     shutil.copy2(final_mp4, part_mp4)
     (out_dir / f"part{act_plan.part_number}_qa_report.json").write_text(
         json.dumps(qa_rep, indent=2) + "\n", encoding="utf-8"
+    )
+    (out_dir / f"part{act_plan.part_number}_cue_timings.json").write_text(
+        json.dumps(timings, indent=2) + "\n", encoding="utf-8"
     )
     return final_mp4, script, qa_rep
 
@@ -1187,6 +1252,14 @@ def build_calendar_cmd(
 
 
 _IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+_BROADCAST_DAY_ROLLOVER_HOUR_IST = 6
+
+
+def _broadcast_day_ist(ts_utc: dt.datetime) -> dt.date:
+    """Return logical IST broadcast date (rolls over at 06:00 IST so late-night fixes don't block 4 PM IST)."""
+    if ts_utc.tzinfo is None:
+        ts_utc = ts_utc.replace(tzinfo=dt.timezone.utc)
+    return (ts_utc.astimezone(_IST) - dt.timedelta(hours=_BROADCAST_DAY_ROLLOVER_HOUR_IST)).date()
 
 
 def _has_explicit_follow_cta(cues: list[Any], part: int, total_parts: int) -> bool:
@@ -1213,11 +1286,9 @@ def _has_explicit_follow_cta(cues: list[Any], part: int, total_parts: int) -> bo
 
 
 def _published_today_ist(h: Any, *, now_utc: dt.datetime | None = None) -> list[str]:
-    """Return list of slugs already published to YouTube or Instagram on today's IST calendar date."""
+    """Return list of slugs already published on today's IST broadcast day (06:00 IST rollover)."""
     cur_utc = now_utc or dt.datetime.now(dt.timezone.utc)
-    if cur_utc.tzinfo is None:
-        cur_utc = cur_utc.replace(tzinfo=dt.timezone.utc)
-    today_ist = cur_utc.astimezone(_IST).date()
+    today_broadcast = _broadcast_day_ist(cur_utc)
     hits: list[str] = []
     for rec in getattr(h, "records", []):
         for p_status in (getattr(rec, "platforms", {}) or {}).values():
@@ -1228,9 +1299,7 @@ def _published_today_ist(h: Any, *, now_utc: dt.datetime | None = None) -> list[
                 continue
             try:
                 ts = dt.datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
-                if ts.tzinfo is None:
-                    ts = ts.replace(tzinfo=dt.timezone.utc)
-                if ts.astimezone(_IST).date() == today_ist:
+                if _broadcast_day_ist(ts) == today_broadcast:
                     if rec.slug not in hits:
                         hits.append(rec.slug)
                     break

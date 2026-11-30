@@ -714,3 +714,50 @@ def test_is_within_ist_publish_window_4pm_blocks_overnight_drift() -> None:
     t_too_late = dt.datetime(2026, 11, 30, 14, 31, 0, tzinfo=dt.timezone.utc)
     assert publisher.is_within_ist_publish_window("16:00", now_utc=t_edge_late)[0] is True
     assert publisher.is_within_ist_publish_window("16:00", now_utc=t_too_late)[0] is False
+
+
+def test_broadcast_day_ist_allows_today_4pm_after_early_morning_republish() -> None:
+    """06:00 IST rollover ensures a 3:48 AM IST republish belongs to previous broadcast day, not blocking 4 PM IST."""
+    import datetime as dt
+
+    import main as main_mod
+    from pipeline.models import HistoryRecord, PlatformStatus, PublishedHistory
+
+    hist = PublishedHistory(
+        records=[
+            HistoryRecord(
+                slug="sprite_fright_p2",
+                work_title="Sprite Fright (Part 2/3)",
+                normalized_title="sprite fright part 2 3",
+                status="published_all",
+                platforms={
+                    "youtube": PlatformStatus(published=True, published_at="2026-11-29T22:18:05+00:00"),
+                    "instagram": PlatformStatus(published=True, published_at="2026-11-29T22:18:05+00:00"),
+                },
+            )
+        ]
+    )
+    # 2026-11-30 15:13 IST (09:43 UTC) -> new broadcast day (Nov 30), so Part 2 at 03:48 AM IST MUST NOT block Part 3!
+    t_nov30_primary = dt.datetime(2026, 11, 30, 9, 43, 0, tzinfo=dt.timezone.utc)
+    assert main_mod._published_today_ist(hist, now_utc=t_nov30_primary) == []
+
+    # Once Part 3 publishes at 2026-11-30 16:00 IST (10:30 UTC), backup cron at 16:07 IST MUST see it and skip!
+    hist.records.append(
+        HistoryRecord(
+            slug="sprite_fright_p3",
+            work_title="Sprite Fright (Part 3/3)",
+            normalized_title="sprite fright part 3 3",
+            status="published_all",
+            platforms={
+                "youtube": PlatformStatus(published=True, published_at="2026-11-30T10:30:10+00:00"),
+                "instagram": PlatformStatus(published=True, published_at="2026-11-30T10:30:10+00:00"),
+            },
+        )
+    )
+    t_nov30_backup = dt.datetime(2026, 11, 30, 10, 37, 0, tzinfo=dt.timezone.utc)
+    assert main_mod._published_today_ist(hist, now_utc=t_nov30_backup) == ["sprite_fright_p3"]
+
+    # Next day 2026-12-01 15:13 IST (09:43 UTC) -> clean new broadcast day for Day 4!
+    t_dec01_primary = dt.datetime(2026, 12, 1, 9, 43, 0, tzinfo=dt.timezone.utc)
+    assert main_mod._published_today_ist(hist, now_utc=t_dec01_primary) == []
+

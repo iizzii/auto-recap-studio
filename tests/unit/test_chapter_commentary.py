@@ -632,12 +632,12 @@ def test_kiko_v2_ten_emotions_prosody_and_reactive_rig() -> None:
         )
         assert cue.emotion == em
         rate, pitch = chapter_commentator.get_emotion_prosody(em)
-        assert rate and pitch
+        assert rate and pitch == "+0Hz"
 
-    assert chapter_commentator.get_emotion_prosody("laughing") == ("+15%", "+12Hz")
-    assert chapter_commentator.get_emotion_prosody("shocked") == ("+16%", "+10Hz")
-    assert chapter_commentator.get_emotion_prosody("disgusted") == ("+6%", "-4Hz")
-    assert chapter_commentator.get_emotion_prosody("suspicious") == ("+5%", "-3Hz")
+    assert chapter_commentator.get_emotion_prosody("laughing") == ("+10%", "+0Hz")
+    assert chapter_commentator.get_emotion_prosody("shocked") == ("+10%", "+0Hz")
+    assert chapter_commentator.get_emotion_prosody("disgusted") == ("+7%", "+0Hz")
+    assert chapter_commentator.get_emotion_prosody("suspicious") == ("+7%", "+0Hz")
 
     # Reactive rig curves & stuck-facepalm auto-release (>2.2s) + >4.0s attentive watch cycle
     assert len(host_animator.ELASTIC_SNAP_SCALE_Y) == 6
@@ -1064,3 +1064,151 @@ def test_progress_bar_renders_strictly_behind_kiko_head_pixels(tmp_path: Path) -
     assert int(head_band[:, 0].min()) > 200
     assert int(head_band[:, 2].max()) < 90
 
+
+def test_consistent_voice_locked_across_all_cues_and_qa_fails_on_drift(tmp_path: Path) -> None:
+    """All cues share ONE locked voice (+0Hz pitch, <=4% rate spread); QA hard-fails on voice or pitch/rate drift."""
+    ch = ChapterSlice(part_number=3, total_parts=3, start_sec=0.0, end_sec=80.0, duration_sec=80.0)
+    script = chapter_commentator.generate_chapter_commentary(
+        tmp_path / "sheet.jpg", ch, "Sprite Fright", {}, mock_llm=True
+    )
+    chapter_commentator.synthesize_timed_commentary(script, 80.0, tmp_path, {}, mock_tts=True)
+    exp_meta = json.loads((tmp_path / "03_timeline_expansion.json").read_text(encoding="utf-8"))
+    timings = json.loads((tmp_path / "03_cue_timings.json").read_text(encoding="utf-8"))
+
+    assert len(exp_meta["distinct_voices"]) == 1
+    assert exp_meta["voice_pitch_spread_hz"] == 0
+    assert exp_meta["voice_rate_spread_pct"] <= 4
+    assert exp_meta["max_audio_sync_drift_sec"] <= 0.15
+    assert all(t["voice_pitch"] == "+0Hz" for t in timings)
+
+    probe_ok = {
+        "streams": [
+            {
+                "codec_type": "video", "width": 1080, "height": 1920,
+                "codec_name": "h264", "pix_fmt": "yuv420p", "r_frame_rate": "30/1", "duration": "86.0",
+            },
+            {"codec_type": "audio", "duration": "86.0"},
+        ]
+    }
+    bad_timings = [dict(t) for t in timings]
+    bad_timings[1]["voice_name"] = "en-US-AndrewNeural"
+    bad_timings[1]["voice_pitch"] = "+12Hz"
+    bad_timings[1]["voice_rate"] = "+20%"
+
+    with (
+        patch("pipeline.ffutil.probe", return_value=probe_ok),
+        patch("pipeline.qa_gate._measure_lufs", return_value=-14.0),
+        patch("pipeline.qa_gate._black_stats", return_value=(0.0, 0.0)),
+    ):
+        rep = qa_gate.run_chapter_qa_gate(
+            tmp_path / "final.mp4",
+            script,
+            bad_timings,
+            {"active_commentary_sec": 39.0, "commentary_share": 0.45, "freeze_count": 3},
+            tmp_path,
+            {},
+            strict=False,
+            mock_llm=False,
+        )
+    assert rep["passed"] is False
+    joined = " | ".join(rep["failures"]).lower()
+    assert "inconsistent narration voice" in joined
+    assert "pitch swing" in joined
+    assert "rate swing" in joined
+
+
+def test_qa_gate_rejects_narration_before_or_after_actual_scene(tmp_path: Path) -> None:
+    """Aligner prevents before/after scene narration, and QA gate hard-fails on early, pre-cut, late-start, spill, or audit errors."""
+    # 1. Aligner enforces visual_event_sec (never before) and visual_event_end_sec (snaps inside & freezes instead of starting after!)
+    cues = [
+        CommentaryCue(
+            cue_id=1, start_sec=0.0, max_duration_sec=2.0,
+            text="Instant opening hook right at zero seconds!",
+            emphasis_word="HOOK", emotion="smug", pause_emotion="neutral",
+            visual_event_sec=0.0, visual_event_end_sec=3.5,
+        ),
+        CommentaryCue(
+            cue_id=2, start_sec=9.8, max_duration_sec=2.5,
+            text="That improvised snack defense has pure John Wick energy!",
+            emphasis_word="WICK", emotion="laughing", pause_emotion="smug",
+            visual_event_sec=10.5, visual_event_end_sec=14.0,
+        ),
+        CommentaryCue(
+            cue_id=3, start_sec=22.4, max_duration_sec=2.5,
+            text="She really brought a whole picnic basket to a boss fight!",
+            emphasis_word="PICNIC", emotion="shocked", pause_emotion="shocked",
+            visual_event_sec=20.0, visual_event_end_sec=22.2,
+        ),
+    ]
+    aligned = chapter_commentator.align_cues_after_scene_cuts(
+        cues, scene_cuts=[10.5, 20.0, 22.2], busy=[], chapter_duration=40.0, reaction_lag_sec=0.35
+    )
+    assert aligned[1].start_sec >= 10.85  # Shifted AFTER visual_event_sec=10.5 + 0.35s!
+    assert aligned[2].start_sec <= 22.0   # Pulled inside [20.0, 22.2] & frozen so it doesn't start AFTER 22.2s!
+    assert aligned[2].freeze_frame is True
+
+    # 2. QA Gate MUST hard-fail on BEFORE (early / pre-cut), AFTER (late start / spill), and multimodal audit failures
+    ch = ChapterSlice(part_number=3, total_parts=3, start_sec=0.0, end_sec=80.0, duration_sec=80.0)
+    script = chapter_commentator.generate_chapter_commentary(
+        tmp_path / "sheet.jpg", ch, "Sprite Fright", {}, mock_llm=True
+    )
+    bad_timings = [
+        {
+            "cue_id": 1, "placed_raw_sec": 0.0, "start_sec": 0.0, "end_sec": 2.5,
+            "emotion": "smug", "voice_name": "en-US-ChristopherNeural", "voice_pitch": "+0Hz", "voice_rate": "+8%",
+        },
+        {
+            "cue_id": 2, "placed_raw_sec": 14.3, "start_sec": 14.3, "end_sec": 17.5,
+            "emotion": "shocked", "voice_name": "en-US-ChristopherNeural", "voice_pitch": "+0Hz", "voice_rate": "+8%",
+            "pre_event_early_sec": 0.65,
+            "late_start_after_event_end_sec": 0.45,
+            "post_event_spill_sec": 2.30,
+            "audio_sync_drift_sec": 0.45,
+        },
+        {
+            "cue_id": 3, "placed_raw_sec": 76.0, "start_sec": 76.0, "end_sec": 79.0,
+            "emotion": "hyped", "voice_name": "en-US-ChristopherNeural", "voice_pitch": "+0Hz", "voice_rate": "+8%",
+        },
+    ]
+    probe_ok = {
+        "streams": [
+            {
+                "codec_type": "video", "width": 1080, "height": 1920,
+                "codec_name": "h264", "pix_fmt": "yuv420p", "r_frame_rate": "30/1", "duration": "84.0",
+            },
+            {"codec_type": "audio", "duration": "84.0"},
+        ]
+    }
+    bad_audit = {
+        "audited": True,
+        "passed": False,
+        "too_early_count": 1,
+        "too_late_count": 1,
+        "issues": ["Cue 2 is TOO_EARLY (narrates BEFORE actual visual at 15.00s): spoke early"],
+        "verdicts": [],
+    }
+    with (
+        patch("pipeline.ffutil.probe", return_value=probe_ok),
+        patch("pipeline.qa_gate._measure_lufs", return_value=-14.0),
+        patch("pipeline.qa_gate._black_stats", return_value=(0.0, 0.0)),
+    ):
+        rep = qa_gate.run_chapter_qa_gate(
+            tmp_path / "final.mp4",
+            script,
+            bad_timings,
+            {"active_commentary_sec": 39.0, "commentary_share": 0.46, "freeze_count": 3},
+            tmp_path,
+            {},
+            strict=False,
+            mock_llm=False,
+            scene_cuts=[14.6],
+            narration_sync_audit=bad_audit,
+        )
+    assert rep["passed"] is False
+    joined = " | ".join(rep["failures"]).lower()
+    assert "before actual visual event" in joined
+    assert "before/at a visual scene cut" in joined
+    assert "started after actual visual scene ended" in joined
+    assert "spilled after actual visual scene ended" in joined
+    assert "audio waveform onset/offset" in joined
+    assert "multimodal narration-scene sync audit failed" in joined

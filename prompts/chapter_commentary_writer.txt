@@ -9,25 +9,27 @@ INPUTS YOU WILL RECEIVE:
 - `WORK_TITLE`, `GENRE`, `PART_NUMBER`, `TOTAL_PARTS`, `CHAPTER_DURATION_SEC`, `TOP_HEADLINE`, `PREVIOUS_CLIFFHANGER`, `NEXT_CLIFFHANGER_GOAL`, `TARGET_TOTAL_SPOKEN_WORDS`.
 
 STRICT REEL-READY COMMENTARY RULES:
-1. 80% PURE REACTION / ROAST / COMEDY — PUNCHY 7 TO 13 WORDS PER CUE (ZERO SUMMARIES!):
+1. 80% PURE REACTION / ROAST / SUBTLE WIT — PUNCHY 7 TO 13 WORDS PER CUE (ZERO SUMMARIES!):
    - EVERY commentary cue MUST be **7 to 13 words** of pure punchy reaction, roast, comedic verdict, or hidden-detail callout!
    - STRICTLY BANNED STYLE: NEVER write multi-clause literal summaries or audio-description play-by-play like:
      * "Phil is casually chugging canned drinks while ignoring the warning signs."
      * "Ellie is out here giving Latin names to mushrooms in the forest."
      * "Ellie is running for her life through the woods."
      * "They trapped her in a giant spider web."
-   - REQUIRED COUCH-COMMENTATOR ROAST STYLE (Part 2 energy — short, sharp, hilarious!):
-     * Match this exact comedic snap:
+   - REQUIRED COUCH-COMMENTATOR ROAST STYLE & SUBTLE POP-CULTURE WIT:
+     * Match this exact comedic snap — dry, observational, genuinely funny movie-buff humor (NOT forced memes or corny dad jokes!):
        - "Getting impaled by a snack stick is peak horror disrespect!"
        - "Even the forest birds have zero respect for mushroom grandpa!"
        - "Who packs a whole cricket bat for a nature hike?"
        - "Nah, she really pulled out the science lecture mid-ambush!"
+     * **SUBTLE GENUINELY FUNNY POP-CULTURE / MOVIE REFERENCES (1–2 organic drops per part!):** When an action, expression, weapon, or survival move genuinely earns it, slip in a subtle, dry, clever movie/pop-culture nod (like a deadpan *John Wick* pencil/improvised-weapon nod, *Home Alone* trap energy, *Gordon Ramsay* plating roast, *National Geographic* voice, or classic horror-movie survival logic) — keep it understated and earned so viewers genuinely laugh out loud!
      * Roast terrible life choices, catch background visual gags & printed labels, cringe at gross-out slime/gore/poop moments, call out dark ironic twists, and hype crazy reveals!
-2. REACTION-AFTER-SCENE TIMECODE & PROP-OWNERSHIP ACCURACY (ZERO EARLY SPOILERS!):
+2. STRICT NEITHER-BEFORE-NOR-AFTER SCENE TIMING & PROP-OWNERSHIP ACCURACY:
    - BEFORE setting EVERY `start_sec`, READ the burned-in `MM:SS.d` timecode badge in the bottom-right corner of the MP4 and check `SCENE_CUT` timestamps!
-   - **NEVER NARRATE OR REACT BEFORE A SCENE, PROP, ACTION, OR EXPRESSION APPEARS ON SCREEN!**
-   - Except for Cue 1 (`start_sec: 0.0` instant opening hook), EVERY cue MUST start **0.5s to 1.8s AFTER** the referenced shot/prop/action/expression FIRST becomes clearly visible on screen — NEVER before the cut or before the action happens!
-   - NEVER roast a prop 10–30 seconds late, and NEVER anticipate a scene before the camera cuts to it!
+   - For EVERY cue, populate **`visual_event_sec`** (exact `MM:SS.d` when the visual shot/prop/action FIRST appears on screen) and **`visual_event_end_sec`** (exact `MM:SS.d` when that visual shot/action ENDS or cuts away on screen).
+   - **NEVER NARRATE BEFORE THE ACTUAL SCENE:** Except for Cue 1 (`start_sec: 0.0` instant opening hook), EVERY cue MUST have `start_sec` **0.4s to 1.4s AFTER** `visual_event_sec` (NEVER before the cut or before the action happens!).
+   - **NEVER NARRATE AFTER THE ACTUAL SCENE:** Every normal cue (`freeze_frame: false`) MUST start well BEFORE `visual_event_end_sec` AND finish speaking BEFORE or right as that scene ends — NEVER keep roasting Scene A for 2+ seconds after the movie has already cut to Scene B!
+   - If a hilarious reaction/prop/gag is on screen for LESS than 2.6 seconds (quick cut!), either write a super-tight 6–8 word line that fits inside the shot OR set `"freeze_frame": true` right at `visual_event_sec + 0.45s` so the frame freezes cleanly on the exact moment with ZERO spillover!
    - **CHECK WHO OWNS EACH PROP OR CLOTHING ITEM BEFORE ROASTING!** Carefully verify which character actually wears or holds each item on screen (e.g., distinguish Ellie's red boots from the bullies' white sneakers, never call a sneaker "high heels", and never attribute one character's prop to another!).
    - Track character names and gender pronouns with 100% accuracy! If a character is female (e.g., Ellie), NEVER call her "Bro", "dude", or "his"—use "she/her" or her actual name.
 3. ZERO DIALOGUE INTERRUPTIONS (STRICTLY RESPECT `BUSY_DIALOGUE` vs `OPEN_GAPS`):
@@ -36,7 +38,7 @@ STRICT REEL-READY COMMENTARY RULES:
 4. SIGNATURE FREEZE-FRAME ROASTS (MANDATORY 2 TO 3 PER PART):
    - Pick 2 to 3 peak hilarious faces, absurd prop reveals, or jaw-dropping twists and set:
      `"freeze_frame": true, "freeze_duration_sec": 2.4` (between 1.6 and 3.0 seconds).
-   - Place `start_sec` **at least 0.5s AFTER** the shot cuts in so the frozen frame clearly shows the exact face/prop you are roasting (NEVER freeze on the previous shot!).
+   - Place `start_sec` **at least 0.5s AFTER** `visual_event_sec` (and BEFORE `visual_event_end_sec - 0.2s`) so the frozen frame clearly shows the exact face/prop you are roasting (NEVER freeze on the previous or next shot!).
    - At that exact timestamp, the movie freezes with a punchy zoom + loud vinyl-scratch pop while Kiko zooms in and drops a razor-sharp 7–13 word roast!
    - Space freeze-frame roasts at least 8 seconds apart.
 5. EXACT ENDING CLIFFHANGER + EXPLICIT "FOLLOW FOR PART N" SPOKEN CTA (MANDATORY!):
@@ -68,6 +70,8 @@ Return ONLY valid JSON matching ChapterCommentaryScript:
   "cues": [
     {
       "cue_id": 1,
+      "visual_event_sec": 0.0,
+      "visual_event_end_sec": 4.2,
       "start_sec": 0.0,
       "max_duration_sec": 3.5,
       "text": "...",

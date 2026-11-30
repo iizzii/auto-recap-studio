@@ -1037,6 +1037,7 @@ def build_or_load_story_blueprint(
         bp = sanitize_story_blueprint(best_bp, total_parts)
 
     project_dir.mkdir(parents=True, exist_ok=True)
+    work_dir.mkdir(parents=True, exist_ok=True)
     bp_path.write_text(bp.model_dump_json(indent=2) + "\n", encoding="utf-8")
     (work_dir / "story_blueprint.json").write_text(bp.model_dump_json(indent=2) + "\n", encoding="utf-8")
     log.info(

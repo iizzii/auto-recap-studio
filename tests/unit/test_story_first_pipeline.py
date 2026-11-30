@@ -25,7 +25,6 @@ def test_content_bounds_strips_intro_and_scrolling_end_credits(tmp_path: Path) -
         video_duration_sec=58.0,
         max_head_pct=0.12,
         max_tail_pct=0.35,
-        sample_fps=2.0,
     )
     assert 3.0 <= bounds.story_start_sec <= 8.0
     assert bounds.credits_start_sec is not None
@@ -45,7 +44,7 @@ def test_sanitize_story_blueprint_clamps_bounds_enforces_inciting_resolution_and
         story_start_sec=18.0,
         story_end_sec=480.0,
         credits_start_sec=482.0,
-        method="hybrid",
+        detection_method="hybrid",
     )
     raw_bp = StoryBlueprint(
         base_slug="big_buck_bunny",
@@ -147,10 +146,9 @@ def test_sanitize_story_blueprint_clamps_bounds_enforces_inciting_resolution_and
     for pp in (p1, p2):
         assert pp.kiko_viral_hook.hook_visual_clip_start >= bounds.story_start_sec
         assert pp.kiko_viral_hook.hook_visual_clip_end <= bounds.story_end_sec
-        content_bounds.assert_clips_within_bounds(
+        assert not content_bounds.assert_clips_within_bounds(
             [(c.src_start_sec, c.src_end_sec) for c in pp.ordered_clips],
             bounds,
-            label=f"Part {pp.part_number}",
         )
 
     # 2. Part 1 has mandatory inciting_incident, trimmed setup <= 9s, and NO lying "WAIT FOR THE ENDING" badge

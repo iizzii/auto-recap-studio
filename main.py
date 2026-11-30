@@ -933,7 +933,7 @@ def run_chapter_commentary(
         bounds.story_start_sec,
         bounds.story_end_sec,
         bounds.credits_start_sec,
-        bounds.method,
+        bounds.detection_method,
     )
 
     # 1. Extract/cache full-film timestamped dialogue once per film (works on dialogue-heavy & dialogue-free)
@@ -968,11 +968,12 @@ def run_chapter_commentary(
     part_work.mkdir(parents=True, exist_ok=True)
 
     # 3. Assemble [0.0s bright high-motion flash-forward hook] + [chronological ordered_clips] strictly inside bounds
-    content_bounds.assert_clips_within_bounds(
+    bound_viols = content_bounds.assert_clips_within_bounds(
         [(c.src_start_sec, c.src_end_sec) for c in part_plan.ordered_clips],
         bounds,
-        label=f"{slug} Part {part_plan.part_number}",
     )
+    if bound_viols:
+        raise RuntimeError(f"{slug} Part {part_plan.part_number} clips violate ContentBounds: {bound_viols}")
     chapter_raw, _map_path, timeline_map = chapter_slicer.assemble_blueprint_chapter(
         source_path=source_path,
         part_plan=part_plan,

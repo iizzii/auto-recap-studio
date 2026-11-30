@@ -240,7 +240,7 @@ def test_freeze_frame_timeline_expansion_and_gold_captions(tmp_path: Path) -> No
 
     ass_text = ass_p.read_text(encoding="utf-8")
     assert r"\c&H4DD8FF&" in ass_text  # Gold #FFD84D emphasis highlight
-    assert r"\fscx92\fscy92" in ass_text  # 2-frame pop-in scale animation
+    assert r"\fscx95\fscy95" in ass_text  # Pop-in phrase scale animation
 
 
 def test_chroma_key_protects_enclosed_emerald_eyes() -> None:
@@ -485,7 +485,7 @@ def test_clean_1word_pop_captions_strip_periods_and_commas(tmp_path: Path) -> No
     assert "WOODS," not in phrase_text
     assert "WE" in phrase_text and "LEFT" in phrase_text
     assert ",76," in phrase_text
-    assert ",2,44,44,805,1" in phrase_text
+    assert ",2,40,40,805,1" in phrase_text
     assert "Dialogue: 0,0:00:00.00," in phrase_text
 
     # 2. Explicit single_word mode remains supported when configured

@@ -233,7 +233,6 @@ def run_validation() -> dict[str, Any]:
             video_duration_sec=58.0,
             max_head_pct=0.12,
             max_tail_pct=0.35,
-            sample_fps=2.0,
         )
         assert bounds.story_start_sec >= 3.0 and bounds.story_start_sec <= 8.0, (
             f"Expected intro stripped around ~4s, got story_start_sec={bounds.story_start_sec}"
@@ -268,11 +267,11 @@ def run_validation() -> dict[str, Any]:
         )
         assert len(bp.part_plans) == 2
         for pp in bp.part_plans:
-            content_bounds.assert_clips_within_bounds(
+            viols = content_bounds.assert_clips_within_bounds(
                 [(c.src_start_sec, c.src_end_sec) for c in pp.ordered_clips],
                 bounds,
-                label=f"Part {pp.part_number}",
             )
+            assert not viols, f"Part {pp.part_number} violated ContentBounds: {viols}"
         assert any(c.role == "inciting_incident" for c in bp.part_plans[0].ordered_clips), (
             "Part 1 MUST include inciting_incident!"
         )

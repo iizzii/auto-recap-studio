@@ -654,26 +654,24 @@ def _build_movie_stage_filter(
     stage_h: int = 612,
     subject_center_x: float = 0.5,
 ) -> str:
-    """Build crisp graded movie stage filter with smart subject-centered horizontal crop (<=30% scope / <=28% 16:9)."""
+    """Build crisp graded movie stage filter with smart subject-centered integer crop (<=30% scope / <=28% 16:9)."""
     aspect = src_w / max(1, src_h)
     grade = "eq=contrast=1.06:saturation=1.18:brightness=0.02,unsharp=5:5:0.6:5:5:0.0"
     max_crop = 0.30 if aspect >= 2.1 else 0.28
     max_scaled_w = round(stage_w / (1.0 - max_crop))
     needed_w_for_full_h = round(stage_h * aspect)
     cx = max(0.36, min(0.64, float(subject_center_x)))
-    crop_x_expr = f"max(0,min(iw-{stage_w},iw*{cx:.3f}-{stage_w}/2))"
 
-    if needed_w_for_full_h <= max_scaled_w + 8:
-        return (
-            f"[mov_stage_in]{pre}scale={stage_w}:{stage_h}:force_original_aspect_ratio=increase,"
-            f"crop={stage_w}:{stage_h}:{crop_x_expr}:(ih-{stage_h})/2,{grade}[mov_crisp]"
-        )
+    fg_h = stage_h if needed_w_for_full_h <= max_scaled_w + 8 else max(2, min(stage_h, int(round(max_scaled_w / aspect)) & ~1))
 
-    fg_h = max(2, min(stage_h, int(round(max_scaled_w / aspect)) & ~1))
-    return (
-        f"[mov_stage_in]{pre}scale={max_scaled_w}:{fg_h}:force_original_aspect_ratio=increase,"
-        f"crop={stage_w}:{fg_h}:{crop_x_expr}:(ih-{fg_h})/2,{grade}[mov_crisp]"
-    )
+    if aspect >= stage_w / max(1, fg_h):
+        scaled_w = max(stage_w, int(round(fg_h * aspect)) & ~1)
+        crop_x = max(0, min(scaled_w - stage_w, int(round(scaled_w * cx - stage_w / 2.0))))
+        return f"[mov_stage_in]{pre}scale={scaled_w}:{fg_h},crop={stage_w}:{fg_h}:{crop_x}:0,{grade}[mov_crisp]"
+
+    scaled_h = max(fg_h, int(round(stage_w / max(0.25, aspect))) & ~1)
+    crop_y = max(0, (scaled_h - fg_h) // 2)
+    return f"[mov_stage_in]{pre}scale={stage_w}:{scaled_h},crop={stage_w}:{fg_h}:0:{crop_y},{grade}[mov_crisp]"
 
 
 def build_chapter_composite_filter_complex(

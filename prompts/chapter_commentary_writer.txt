@@ -32,7 +32,9 @@ CRITICAL STORY-FIRST & ANTI-HALLUCINATION RULES (VIOLATING ANY RULE FAILS QA):
 5. **STRICT NEITHER-BEFORE-NOR-AFTER SCENE TIMING:**
    - For EVERY cue, populate exact `visual_event_sec` and `visual_event_end_sec` matching the burned-in `MM:SS.d` timecode and `ORDERED_CLIPS`!
    - Except Cue 1 (`start_sec: 0.0` over the flash-forward hook), NEVER narrate BEFORE a visual appears (`start_sec >= visual_event_sec + 0.35s`) and NEVER spill >1.4s past `visual_event_end_sec`!
-   - Use **2 crisp `freeze_frame: true` roasts** (`freeze_duration_sec: 1.8–2.2`) on peak faces/twists (keep total expanded Short duration **<= 62 seconds**!).
+   - Use **2 crisp `freeze_frame: true` roasts** (`freeze_duration_sec: 1.8–2.2`) on peak faces/twists (keep total expanded Short duration **<= 60 seconds**!).
+   - **FREEZE CLOCK RULE (CRITICAL!):** A `freeze_frame: true` cue PAUSES the raw video clock (`0.0s` of raw video elapses while Kiko speaks!). So ALWAYS place the NEXT cue within **`<= 1.8s` of raw timestamp** after a freeze cue (`next_cue.start_sec <= freeze_cue.start_sec + 1.8`), NEVER `+4.0s` later!
+   - **ZERO PRE-CTA DEAD AIR:** ALWAYS place a punchy penultimate story cue ending within `1.5s` of the ending cliffhanger/payoff CTA (`CHAPTER_DURATION_SEC - 3.2s` to `CHAPTER_DURATION_SEC - 1.2s`)!
 6. **SHARP ENDING CLIFFHANGER OR FINAL PAYOFF CTA:**
    - **If `PART_NUMBER < TOTAL_PARTS`:** End right at the turning-point cliffhanger (`start_sec = CHAPTER_DURATION_SEC - 0.12`, `freeze_frame: true`, `freeze_duration_sec: 2.2`, `emotion: "hyped"`) with a 9–13 word tease explicitly saying `"hit follow for Part 2"` (or next part) + `"tomorrow"` (**NEVER** mention any clock time or timezone!).
    - **If `PART_NUMBER == TOTAL_PARTS`:** Deliver the genuine punchline reaction to the `RESOLUTION_PAYOFF`, then close in 9–13 words asking viewers to rate the payoff 1–10 in the comments & follow for tomorrow's film (NEVER mention any clock time!).

@@ -1098,7 +1098,26 @@ def run_chapter_commentary(
         expanded_dur = float(expansion_meta["expanded_duration_sec"])
         freeze_events = list(expansion_meta.get("freeze_events", []))
 
-        # 5b. Pre-render 5-gate Story-First QA Critic (viral hook, zero credits, narrative, pacing, grounding!)
+        # 5b. Pre-render 5-gate Story-First QA Critic (align clip impact windows to freeze-expanded timeline!)
+        expanded_clips_meta: list[dict[str, Any]] = []
+        for cm in ordered_clips_meta:
+            raw_cs = float(cm.get("chapter_start_sec", 0.0))
+            raw_ce = float(cm.get("chapter_end_sec", raw_cs))
+            s_shift = sum(float(fe["freeze_dur_sec"]) for fe in freeze_events if float(fe["raw_time_sec"]) <= raw_cs + 1e-4)
+            e_shift = sum(float(fe["freeze_dur_sec"]) for fe in freeze_events if float(fe["raw_time_sec"]) <= raw_ce + 1e-4)
+            expanded_clips_meta.append(
+                {
+                    **cm,
+                    "chapter_start_sec": round(raw_cs + s_shift, 3),
+                    "chapter_end_sec": round(raw_ce + e_shift, 3),
+                }
+            )
+        exp_callout_t = None
+        if callout_start_sec is not None:
+            cs_val = float(callout_start_sec)
+            c_shift = sum(float(fe["freeze_dur_sec"]) for fe in freeze_events if float(fe["raw_time_sec"]) <= cs_val + 1e-4)
+            exp_callout_t = round(cs_val + c_shift, 2)
+
         qv_res = qa_validator.validate_storyboard_and_audio(
             blueprint=blueprint,
             part_plan=part_plan,
@@ -1107,8 +1126,8 @@ def run_chapter_commentary(
             total_duration_sec=expanded_dur,
             config=cfg,
             chapter_video_path=None if mock_llm else chapter_raw,
-            timeline_clips=ordered_clips_meta,
-            callout_start_sec=float(callout_start_sec) if callout_start_sec is not None else None,
+            timeline_clips=expanded_clips_meta,
+            callout_start_sec=exp_callout_t,
             mock_mode=mock_llm,
         )
         qv_report_dict = qv_res.model_dump()
@@ -1287,8 +1306,13 @@ def run_chapter_commentary(
         qa_validator_report=qv_report_dict,
     )
     # Attach verified callout badge metadata & bounds summary for viral_packager & observability
+    final_callout_t = None
+    if callout_start_sec is not None:
+        cs_v = float(callout_start_sec)
+        c_sh = sum(float(fe["freeze_dur_sec"]) for fe in freeze_events if float(fe["raw_time_sec"]) <= cs_v + 1e-4)
+        final_callout_t = round(cs_v + c_sh, 2)
     qa_rep.setdefault("metrics", {})["verified_callout_badge"] = verified_badge
-    qa_rep["metrics"]["callout_start_sec"] = callout_start_sec
+    qa_rep["metrics"]["callout_start_sec"] = final_callout_t
     qa_rep["metrics"]["content_bounds"] = {
         "story_start_sec": bounds.story_start_sec,
         "story_end_sec": bounds.story_end_sec,

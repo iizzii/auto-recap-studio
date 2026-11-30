@@ -559,10 +559,10 @@ def resolve_dialogue_collisions_and_cta(
         est_cta_dur = max(1.6, len(cta_cue.text.split()) / 3.40)
         cta_cue.freeze_duration_sec = round(min(4.5, max(1.8, est_cta_dur + 0.60)), 2)
 
-        # Keep pre-CTA cues cleanly ahead of the final freeze (drop if too close; never pull >1.0s early)
+        # Keep pre-CTA cues cleanly ahead of the final freeze (allow cues up to -0.9s so no pre-CTA dead air!)
         filtered_pre_cta: list[CommentaryCue] = []
         for c in cues:
-            if c.start_sec > chapter_duration - 2.0:
+            if c.start_sec > chapter_duration - 0.9:
                 log.warning("Dropping cue %d at %.2fs too close to ending CTA.", c.cue_id, c.start_sec)
             else:
                 filtered_pre_cta.append(c)
@@ -776,6 +776,45 @@ def resolve_dialogue_collisions_and_cta(
         cues.append(cta_cue)
 
     cues.sort(key=lambda c: c.start_sec)
+
+    # 3. Freeze-clock dead-air guard: a freeze pauses the raw movie clock (0.0s raw time elapses!).
+    # If a mid-video freeze cue sits >2.2s before the next cue in an open gap, unfreeze it so Kiko talks
+    # over live motion instead of leaving a 4-7s dead-air chasm; if needed, move that freeze slot onto a
+    # tight-gap beat (<=2.2s to next cue) so >=2 crisp freezes remain with ZERO post-freeze dead air!
+    if len(cues) >= 3 and chapter_duration >= 25.0:
+        for i in range(len(cues) - 1):
+            c = cues[i]
+            if not c.freeze_frame or i == 0:
+                continue
+            raw_gap_after = float(cues[i + 1].start_sec) - float(c.start_sec)
+            if raw_gap_after <= 2.2:
+                continue
+            est_d = max(1.2, len(c.text.split()) / 3.55)
+            if busy and compute_busy_overlap(c.start_sec, c.start_sec + est_d, busy) > 0.35:
+                continue
+            # Only unfreeze if we still have >=2 freezes OR can swap onto a tight-gap mid-chapter cue!
+            total_frz = sum(1 for x in cues if x.freeze_frame)
+            if total_frz > 2:
+                c.freeze_frame = False
+                c.freeze_duration_sec = 0.0
+                continue
+            # Find a tight-gap candidate cue (<=2.2s before next cue, >=5s away from other freezes)
+            other_frz_ts = [float(x.start_sec) for k, x in enumerate(cues) if x.freeze_frame and k != i]
+            swap_idx: int | None = None
+            for j in range(1, len(cues) - 1):
+                if j == i or cues[j].freeze_frame:
+                    continue
+                gap_j = float(cues[j + 1].start_sec) - float(cues[j].start_sec)
+                if gap_j <= 2.2 and all(abs(float(cues[j].start_sec) - ft) >= 5.0 for ft in other_frz_ts):
+                    swap_idx = j
+                    break
+            if swap_idx is not None:
+                c.freeze_frame = False
+                c.freeze_duration_sec = 0.0
+                est_dj = max(1.2, len(cues[swap_idx].text.split()) / 3.55)
+                cues[swap_idx].freeze_frame = True
+                cues[swap_idx].freeze_duration_sec = round(min(2.8, max(1.6, est_dj + 0.50)), 2)
+
     for new_id, c in enumerate(cues, start=1):
         c.cue_id = new_id
 

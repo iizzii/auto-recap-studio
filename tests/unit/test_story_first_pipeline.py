@@ -215,12 +215,12 @@ def test_viral_packager_omits_lying_opening_pills_and_syncs_verified_badge(tmp_p
 
 
 def test_smart_subject_center_horizontal_crop_in_filtergraph() -> None:
-    """_build_movie_stage_filter must apply smart subject_center_x horizontal crop expression."""
+    """_build_movie_stage_filter must emit pure-integer subject-centered crop coordinates (zero unescaped commas)."""
     flt = chapter_composer._build_movie_stage_filter(
         1920, 1080, "", stage_w=1080, stage_h=840, subject_center_x=0.62
     )
-    assert "iw*0.620-1080/2" in flt
-    assert "crop=1080:840:" in flt
+    assert "scale=1494:840,crop=1080:840:386:0," in flt
+    assert "min(" not in flt and "max(" not in flt
 
 
 def test_full_dry_run_story_first_validator_script() -> None:

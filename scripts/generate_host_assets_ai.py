@@ -358,14 +358,14 @@ def chroma_key_and_align(
     bg_mask = np.isin(labels, list(border_labels))
 
     # Also key ANY enclosed green-chroma pocket outside the eye zone (headphone arch gaps,
-    # boom mic loop, hair-tuft gaps, armpits) by expanding bright-green seeds across connected
-    # green-chroma pixels so anti-aliased lime fringes around hair tufts vanish completely,
-    # while strictly protecting Kiko's emerald eyes (eye_zone y=38%..57%, x=30%..70%).
+    # boom mic loop, hair-tuft gaps, armpits) by expanding bright-green seeds matching the
+    # corner chroma color across connected green-chroma pixels so anti-aliased lime fringes
+    # around hair tufts vanish completely, while strictly protecting Kiko's emerald eyes.
     eye_zone = np.zeros((h, w), dtype=bool)
-    eye_zone[int(h * 0.38) : int(h * 0.57), int(w * 0.30) : int(w * 0.70)] = True
+    eye_zone[int(h * 0.31) : int(h * 0.58), int(w * 0.28) : int(w * 0.72)] = True
     enclosed_green = is_green_chroma & (~eye_zone)
     _n_enc, enc_labels = cv2.connectedComponents(enclosed_green.astype(np.uint8), connectivity=4)
-    bright_seed = enclosed_green & (g_excess > 55.0) & (gf > 130.0)
+    bright_seed = enclosed_green & (corner_dist < 65.0) & (g_excess > 75.0)
     seed_labels = {int(x) for x in np.unique(enc_labels[bright_seed])}
     seed_labels.discard(0)
     if seed_labels:
@@ -403,10 +403,18 @@ def chroma_key_and_align(
         out_r = np.where(despill_band, np.clip(rf + spill * 0.25, 0.0, 255.0), out_r)
         out_b = np.where(despill_band, np.clip(bf + spill * 0.06, 0.0, 255.0), out_b)
 
-    # 1px dark/halo fringe cleanup on outer translucent edge by pulling inner clean fur color outward
+    # 1px dark/halo fringe cleanup on outer translucent edge by pulling ONLY clean inner foreground color outward
     outer_rim = (alpha > 0.0) & (alpha < 190.0) & (dist_in <= 1.8)
     if np.any(outer_rim):
-        inner_rgb = np.stack([out_r, out_g, out_b], axis=2).astype(np.uint8)
+        inner_mask = (fg_clean == 1) & (~bg_mask) & (~outer_rim)
+        inner_rgb = np.stack(
+            [
+                np.where(inner_mask, out_r, 0.0),
+                np.where(inner_mask, out_g, 0.0),
+                np.where(inner_mask, out_b, 0.0),
+            ],
+            axis=2,
+        ).astype(np.uint8)
         dilated = cv2.dilate(inner_rgb, kernel3, iterations=1).astype(np.float32)
         out_r = np.where(outer_rim, 0.55 * out_r + 0.45 * dilated[:, :, 0], out_r)
         out_g = np.where(outer_rim, 0.55 * out_g + 0.45 * dilated[:, :, 1], out_g)
@@ -416,6 +424,12 @@ def chroma_key_and_align(
         out_r = np.clip(out_r * tone_gain, 0.0, 255.0)
         out_g = np.clip(out_g * tone_gain, 0.0, 255.0)
         out_b = np.clip(out_b * tone_gain, 0.0, 255.0)
+
+    # Zero RGB on fully transparent pixels so downstream scalers (PIL/FFmpeg) can never bleed #00FF00
+    is_clear = alpha <= 0.5
+    out_r = np.where(is_clear, 0.0, out_r)
+    out_g = np.where(is_clear, 0.0, out_g)
+    out_b = np.where(is_clear, 0.0, out_b)
 
     rgba = np.stack(
         [

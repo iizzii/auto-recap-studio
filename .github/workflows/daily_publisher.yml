@@ -259,10 +259,18 @@ jobs:
           git add release_calendar_365.json published_history.json projects/ || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(daily): update calendar and history [skip ci]"
+            PUSHED=0
             for i in 1 2 3; do
-              git pull --rebase origin main && git push && break
+              if git pull --rebase --autostash origin main && git push; then
+                PUSHED=1
+                break
+              fi
               sleep 5
             done
+            if [ "$PUSHED" != "1" ]; then
+              echo "Failed to push daily calendar/history update after 3 attempts!" >&2
+              exit 1
+            fi
           fi
 
       - name: Send Telegram failure alert

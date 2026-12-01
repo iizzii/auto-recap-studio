@@ -1259,10 +1259,17 @@ def generate_chapter_commentary(
             )
 
         data["cues"] = norm_cues
-        if headline_str:
+        if headline_str and not any(cl in headline_str.lower() for cl in BANNED_COMMENTARY_CLICHES):
             data["top_headline"] = headline_str
         elif data.get("top_headline"):
-            data["top_headline"] = str(data["top_headline"]).strip().upper()
+            cand_head = str(data["top_headline"]).strip().upper()
+            if any(cl in cand_head.lower() for cl in BANNED_COMMENTARY_CLICHES):
+                cand_head = (
+                    "THEY MESSED WITH THE WRONG ONE"
+                    if chapter_slice.part_number == 1
+                    else "PAYBACK JUST GOT RUTHLESS"
+                )
+            data["top_headline"] = cand_head
 
         script = ChapterCommentaryScript(**data)
         if genre_hint in _GENRE_VOICES:

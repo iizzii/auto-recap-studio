@@ -640,6 +640,9 @@ def sanitize_story_blueprint(
             hook_emo = "shocked" if p_num == 1 else "hyped"
             hook_dur = round(max(1.8, min(3.0, he - hs)), 2)
 
+        if any(cl in hook_text.lower() for cl in chapter_commentator.BANNED_COMMENTARY_CLICHES):
+            hook_text = _clean_hook_text("", p_num, bp.work_title, inciting.description)
+
         viral_hook = KikoViralHook(
             hook_text=hook_text,
             hook_visual_clip_start=hs,
@@ -648,9 +651,10 @@ def sanitize_story_blueprint(
             hook_duration_sec=hook_dur,
         )
 
-        # 6. Sanitize headline & truthful callout badge
+        # 6. Sanitize headline & truthful callout badge (strip any banned AI-slop clichés!)
         raw_head = " ".join(str(src_part.top_headline if src_part else "").strip().upper().split())
-        if len(raw_head.split()) < 3:
+        head_has_cliche = any(cl in raw_head.lower() for cl in chapter_commentator.BANNED_COMMENTARY_CLICHES)
+        if len(raw_head.split()) < 3 or head_has_cliche:
             raw_head = (
                 "THEY MESSED WITH THE WRONG ONE"
                 if p_num == 1

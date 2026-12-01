@@ -551,6 +551,48 @@ def reconcile_crux_with_beat_log(
         out.sort(key=lambda m: m.start_sec)
         next_id += 1
 
+    # Story guard: the moment that makes the hero snap must exist. If analysis missed it, rescue it from the beat log.
+    if not any(m.category == "inciting_offense" for m in out):
+        turn = next((m for m in out if m.category == "emotional_turn"), None)
+        if turn is not None:
+            window_lo = turn.start_sec - 40.0
+            cands = [
+                b
+                for b in (beats or [])
+                if not getattr(b, "is_filler", False)
+                and window_lo <= float(b.start_sec) < turn.start_sec + 2.0
+                and float(getattr(b, "action_intensity", 0.0) or 0.0) >= 5.0
+            ]
+            if cands:
+                b = max(cands, key=lambda x: (float(x.action_intensity), float(x.start_sec)))
+                bs, be = max(lo_b, float(b.start_sec)), min(hi_b, float(b.end_sec))
+                if be - bs >= 2.0:
+                    summary = str(getattr(b, "summary", "") or "The offense that makes the hero snap").strip()
+                    out.append(
+                        CruxMoment(
+                            crux_id=next_id,
+                            start_sec=round(bs, 2),
+                            end_sec=round(min(be, bs + 16.0), 2),
+                            category="inciting_offense",  # type: ignore[arg-type]
+                            title=summary[:60] or "Inciting offense",
+                            what_happens=summary[:300] or "The offense that makes the hero snap",
+                            characters_involved=list(getattr(b, "characters", []) or [])[:6],
+                            peak_moment_sec=round(bs + 0.6 * (min(be, bs + 16.0) - bs), 2),
+                            importance_score=10,
+                            funny_score=max(1, min(10, int(round(float(getattr(b, "funny_score", 3.0) or 3.0))))),
+                            action_score=max(1, min(10, int(round(float(b.action_intensity))))),
+                            must_include=True,
+                            recommended_min_sec=6.0,
+                        )
+                    )
+                    out.sort(key=lambda m: m.start_sec)
+                    log.warning(
+                        "No inciting_offense found by analysis; rescued beat [%.1f-%.1fs] as inciting offense: %s",
+                        bs,
+                        be,
+                        summary[:90],
+                    )
+
     return out
 
 

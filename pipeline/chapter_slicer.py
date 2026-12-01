@@ -1430,7 +1430,7 @@ def assemble_condensed_chapter(
         dialogue_segments, mappings, assembled_dur
     )
     chapter_words = remap_words_to_chapter(dialogue_segments, mappings)
-    if not chapter_words and has_audio and not mock_whisper:
+    if not chapter_words and mapped_dlg and has_audio and not mock_whisper:
         try:
             tr_segs, tr_words = _transcribe_chapter_words(chapter_raw, work_dir, config)
             if tr_words:
@@ -1439,6 +1439,10 @@ def assemble_condensed_chapter(
                 mapped_dlg = tr_segs
         except Exception as exc:
             log.warning("Fallback chapter word transcription skipped (%s).", exc)
+    elif not dialogue_segments:
+        log.info(
+            "Dialogue-free film (0 full-film speech segments) — skipping chapter Whisper re-transcription to prevent SFX hallucinations."
+        )
 
     # Exact merged BUSY_DIALOGUE spans & OPEN_GAPs (prefer word-level phrases when available so natural pauses show up!)
     busy_intervals: list[list[float]] = []

@@ -13,8 +13,9 @@ YOUR JOB:
    - An ordered list of `6-14` crisp `"Cause -> Effect"` links connecting the entire story so a first-time viewer who has NEVER seen this film will NEVER ask *"wait, why did that happen?"* or *"what happened to the other guy?"*
 5. **Identify `main_twists`:**
    - List every genuine surprise, ironic reversal, clever trap reveal, or comedic ending punchline.
-6. **Produce the Master Chronological `crux_moments` List (typically 8 to 16 distinct moments for a 6-15 min film; 5 to 9 for a 2-5 min film):**
+6. **Produce the Master Chronological `crux_moments` List (REQUIRED: 9 to 16 distinct moments for a 6-15 min film; 6 to 10 for a 2-5 min film — NEVER collapse a rich film into only 5-6 vague entries!):**
    - **STRICTLY KEEP EVERY DISTINCT VILLAIN DEFEAT / TAKEDOWN SEPARATE!** If 3 antagonists are defeated one by one, there MUST be **3 separate `villain_defeat` entries** with `must_include=true`!
+   - **KEEP MULTIPLE TRAP/PREP STEPS WHEN FUNNY:** If the hero builds multiple hilarious traps/weapons, log 2 separate `preparation_setup` entries (never squash an entire funny montage into 4 seconds!).
    - **KEEP ALL FUNNY / MISCHIEVOUS / PREP / ACTION PAYOFFS:**
      - `antagonist_mischief` (showing WHY the villains are annoying/funny troublemakers) -> `must_include=true`
      - `inciting_offense` (the exact moment they cross the line!) -> `must_include=true`

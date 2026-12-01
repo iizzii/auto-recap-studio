@@ -1682,4 +1682,28 @@ def build_or_load_story_blueprint(
         len(bp.part_plans),
         bp.logline[:90],
     )
+    for pp in bp.part_plans:
+        tot_s = sum(c.src_end_sec - c.src_start_sec for c in pp.ordered_clips)
+        log.info(
+            "  Part %d/%d [raw_clips=%.1fs, hook=%.1f-%.1fs] '%s' — Goal: %s",
+            pp.part_number,
+            pp.total_parts,
+            tot_s,
+            pp.kiko_viral_hook.hook_visual_clip_start,
+            pp.kiko_viral_hook.hook_visual_clip_end,
+            pp.top_headline,
+            pp.act_goal[:110],
+        )
+        for cl in pp.ordered_clips:
+            log.info(
+                "    Clip %02d [%5.1f-%5.1fs] %-25s crux=%s fun=%.0f act=%.0f: %s",
+                cl.clip_id,
+                cl.src_start_sec,
+                cl.src_end_sec,
+                cl.role,
+                cl.crux_ids,
+                cl.funny_score,
+                cl.action_score,
+                cl.visual_description[:95],
+            )
     return bp

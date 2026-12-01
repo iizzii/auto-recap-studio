@@ -21,7 +21,8 @@ CRITICAL RULES FOR `crux_moments`:
 - **EXACT `peak_moment_sec`:** Pinpoint the EXACT second where the punchline hits, the object impacts, the trap snaps, the butterfly gets squashed, the hero's expression snaps, or the twist is revealed!
 - **INCLUDE SETUP + REACTION IN `[start_sec, end_sec]`:** Start `start_sec` ~2-4 seconds BEFORE the peak so the viewer understands the setup, and end `end_sec` ~2-3 seconds AFTER the peak so the viewer sees the full aftermath/reaction!
 - **EXPLICIT `cause` -> `effect`:** For every crux moment, state what caused it AND what it leads to so a first-time viewer NEVER asks "why did that happen?"
-- **100% FACTUAL:** Describe ONLY what actually happens in the video & audio. Never hallucinate plots, never invent evil motives for innocent animals, never describe rolling credits.
+- **100% LITERAL & FACTUAL (ZERO HALLUCINATED CLICHÉS!):** Describe ONLY physical objects, characters, colors, weapons/traps, and actions ACTUALLY VISIBLE inside the video frames! NEVER invent training clichés like "war paint", "charcoal", "gym", "dark stormy night", or "boxing gloves" unless literally drawn on screen! Never invent evil motives for innocent animals, and never describe rolling credits.
+- **MINIMUM DENSITY:** For a ~80-110s chunk, output **at least 5 chronological `beats`** (roughly one every 12-18s covering the entire chunk start to end) and **at least 2-5 `crux_moments`** whenever mischievous acts, gags, prep/trap steps, confrontations, individual villain takedowns, chases, or twists occur. Do NOT summarize 90 seconds of slapstick action in 1-2 vague lines!
 
 Valid `category` values:
 `setup`, `antagonist_mischief`, `inciting_offense`, `emotional_turn`, `preparation_setup`, `villain_defeat`, `comedy_gag`, `action_setpiece`, `twist_reveal`, `climax`, `resolution_payoff`.

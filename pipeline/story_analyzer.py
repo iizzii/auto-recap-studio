@@ -747,15 +747,44 @@ def analyze_full_story(
             f"FULL_STORY_BOUNDS: [{bounds.story_start_sec:.1f}s, {bounds.story_end_sec:.1f}s]\n"
             f"DIALOGUE IN THIS CHUNK:\n{dlg_block}\n"
         )
-        raw_out = chapter_commentator.call_gemini_structured(
-            prompt,
-            [],
-            _ChunkAnalysisWire,
-            config,
-            video_path=chunk_mp4,
-            label=f"story_analyzer_{base_slug}_chunk{c_idx}of{len(chunks)}",
-        )
-        wire = _ChunkAnalysisWire(**raw_out)
+        chunk_dur = max(1.0, ce - cs)
+        min_beats_req = max(4, int(chunk_dur // 22.0)) if chunk_dur >= 55.0 else 2
+        min_crux_req = 2 if chunk_dur >= 55.0 else 1
+        wire: _ChunkAnalysisWire | None = None
+        for ch_try in range(1, 3):
+            extra_note = ""
+            if ch_try == 2 and wire is not None:
+                extra_note = (
+                    f"\n\nTOO SPARSE ON ATTEMPT 1! You only logged {len(wire.beats)} beat(s) and "
+                    f"{len(wire.crux_moments)} crux moment(s) for a {chunk_dur:.0f}-second video chunk "
+                    f"[{cs:.1f}s-{ce:.1f}s]. Re-watch EVERY 12-18 seconds carefully and output at least "
+                    f"{min_beats_req} chronological beats and EVERY distinct gag, mischievous act, trap/prep step, "
+                    "chase beat, INDIVIDUAL villain takedown, and twist/reveal visible on screen!"
+                )
+            raw_out = chapter_commentator.call_gemini_structured(
+                prompt + extra_note,
+                [],
+                _ChunkAnalysisWire,
+                config,
+                video_path=chunk_mp4,
+                label=f"story_analyzer_{base_slug}_chunk{c_idx}of{len(chunks)}" + ("" if ch_try == 1 else "_retry"),
+            )
+            cand_wire = _ChunkAnalysisWire(**raw_out)
+            if wire is None or (len(cand_wire.crux_moments) * 2 + len(cand_wire.beats)) > (
+                len(wire.crux_moments) * 2 + len(wire.beats)
+            ):
+                wire = cand_wire
+            if len(wire.beats) >= min_beats_req and len(wire.crux_moments) >= min_crux_req:
+                break
+            log.warning(
+                "StoryAnalysis chunk %d/%d sparse (%d beats, %d crux for %.0fs); retrying for deeper coverage.",
+                c_idx,
+                len(chunks),
+                len(wire.beats),
+                len(wire.crux_moments),
+                chunk_dur,
+            )
+        assert wire is not None
         chunk_summaries.append(f"CHUNK {c_idx} [{cs:.1f}s-{ce:.1f}s]: {wire.chunk_summary.strip()}")
         for ch_name in wire.characters_seen:
             clean_c = ch_name.strip()
@@ -900,12 +929,22 @@ def analyze_full_story(
             )
             for idx, m in enumerate(synth.crux_moments, start=1)
         ]
-        # Safeguard: if synthesis accidentally dropped a raw villain_defeat or very funny/action beat (>8s away), rescue it!
+        # Safeguard: rescue ANY high-value raw beat accidentally collapsed/dropped by synthesis!
+        _rescue_cats = {
+            "antagonist_mischief",
+            "inciting_offense",
+            "emotional_turn",
+            "preparation_setup",
+            "villain_defeat",
+            "twist_reveal",
+            "climax",
+            "resolution_payoff",
+        }
         for rc in raw_crux:
-            if rc.category in {"villain_defeat", "inciting_offense", "preparation_setup", "resolution_payoff"} or rc.funny_score >= 9 or rc.action_score >= 9:
+            if rc.category in _rescue_cats or rc.funny_score >= 8 or rc.action_score >= 8:
                 covered = any(
                     _interval_iou(rc.start_sec, rc.end_sec, sc.start_sec, sc.end_sec) >= 0.30
-                    or abs(rc.peak_moment_sec - sc.peak_moment_sec) <= 8.0
+                    or abs(rc.peak_moment_sec - sc.peak_moment_sec) <= 7.0
                     for sc in synth_crux
                 )
                 if not covered:
@@ -980,4 +1019,17 @@ def analyze_full_story(
         rec_target,
         logline[:100],
     )
+    for cm in final_crux:
+        log.info(
+            "  C%02d [%s] [%5.1f-%5.1fs peak=%5.1fs] must=%s fun=%d act=%d: %s",
+            cm.crux_id,
+            cm.category,
+            cm.start_sec,
+            cm.end_sec,
+            cm.peak_moment_sec,
+            cm.must_include,
+            cm.funny_score,
+            cm.action_score,
+            cm.title[:75],
+        )
     return analysis

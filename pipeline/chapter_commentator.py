@@ -1492,7 +1492,8 @@ def fill_dead_air_gaps_surgically(
         raw_gs = _expanded_to_raw_sec(gs_exp, freeze_events)
         raw_ge = _expanded_to_raw_sec(ge_exp, freeze_events)
         raw_span = raw_ge - raw_gs
-        if raw_span < 1.25:
+        if raw_span < 0.95:
+            log.info("gap_fill skipping exp [%.1f-%.1f]s (gap=%.2fs): raw_span=%.2fs < 0.95s (inside freeze).", gs_exp, ge_exp, gap_exp, raw_span)
             continue
 
         # Split huge gaps (>5.6s) into 2 evenly spaced slots; moderate gaps get 1 centered slot
@@ -1502,14 +1503,16 @@ def fill_dead_air_gaps_surgically(
             sub_hi = raw_gs + (raw_span * (s_i + 1) / sub_count)
             sub_span = sub_hi - sub_lo
             target_words = "5-7" if (gap_exp / sub_count) <= 3.6 else "7-10"
-            est_dur = 1.55 if (gap_exp / sub_count) <= 3.6 else 2.25
-            lo_bound = max(0.30, sub_lo + 0.14)
-            hi_bound = min(raw_chapter_duration - 0.95, sub_hi - 0.55)
-            if hi_bound <= lo_bound + 0.10:
+            est_dur = 1.45 if (gap_exp / sub_count) <= 3.6 else 2.10
+            lo_bound = max(0.30, sub_lo + 0.12)
+            hi_bound = min(raw_chapter_duration - 0.85, sub_hi - 0.45)
+            if hi_bound <= lo_bound + 0.08:
+                log.info("gap_fill skipping sub-gap raw [%.2f-%.2f]s: hi_bound=%.2f <= lo_bound=%.2f.", sub_lo, sub_hi, hi_bound, lo_bound)
                 continue
-            ideal_t = sub_lo + max(0.18, (sub_span - est_dur) * 0.42)
+            ideal_t = sub_lo + max(0.14, (sub_span - est_dur) * 0.38)
             start_raw = _nudge_past_precut(ideal_t, lo_bound, hi_bound)
-            if busy and compute_busy_overlap(start_raw, start_raw + min(1.6, est_dur), busy) > 0.35:
+            if busy and compute_busy_overlap(start_raw, start_raw + min(1.5, est_dur), busy) > 0.35:
+                log.info("gap_fill skipping sub-gap raw [%.2f-%.2f]s: overlaps BUSY_DIALOGUE at %.2fs.", sub_lo, sub_hi, start_raw)
                 continue
             cm = _clip_for_raw_time(start_raw)
             clip_s = float(cm.get("chapter_start_sec", sub_lo))
@@ -1602,21 +1605,27 @@ def fill_dead_air_gaps_surgically(
     for sl in slots:
         item = by_slot.get(int(sl["slot_index"]))
         if item is None:
+            log.info("gap_fill slot %d (raw %.2fs) omitted by LLM response.", sl["slot_index"], sl["start_raw"])
             continue
         txt = re.sub(r"\s+", " ", str(item.text or "")).strip()
         if len(txt.split()) < 3:
+            log.info("gap_fill slot %d rejected (too short): %r", sl["slot_index"], txt)
             continue
         low = txt.lower()
         if PLACEHOLDER_REGEX.search(txt):
+            log.info("gap_fill slot %d rejected (placeholder): %r", sl["slot_index"], txt)
             continue
         if any(cl in low for cl in BANNED_COMMENTARY_CLICHES):
+            log.info("gap_fill slot %d rejected (banned cliche): %r", sl["slot_index"], txt)
             continue
         if any(fb in low for fb in _GAP_FILL_FORBIDDEN_SUBSTRS):
+            log.info("gap_fill slot %d rejected (forbidden token): %r", sl["slot_index"], txt)
             continue
         toks = _tokenize_words(txt)
         if len(toks) >= 3 and any(
             (len(toks & et) / max(1, max(len(toks), len(et)))) > 0.70 for et in existing_tokens if len(et) >= 3
         ):
+            log.info("gap_fill slot %d rejected (>70%% overlap with existing cue): %r", sl["slot_index"], txt)
             continue
 
         em = str(item.emotion or "smug").strip().lower()

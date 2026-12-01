@@ -502,3 +502,125 @@ def test_semantic_thematic_act_partition_2_part_and_3_part() -> None:
     assert story_blueprint._normalize_role("preparation_setup") == "rising_action"
     assert story_blueprint._normalize_role("trap_setup") == "rising_action"
     assert story_blueprint._normalize_role("setup") == "setup"
+
+
+def test_action_first_crux_window_keeps_trailing_slapstick_hit() -> None:
+    """refine_crux_windows must NOT chop trailing slapstick impacts (e.g. swinging log hit at 330-334s)."""
+    from pipeline import scene_analyzer
+    from pipeline.models import CruxMoment
+
+    bounds = ContentBounds(video_duration_sec=520.0, story_start_sec=10.0, story_end_sec=490.0)
+    log_trap = CruxMoment(
+        crux_id=7,
+        start_sec=316.0,
+        end_sec=334.3,
+        peak_moment_sec=325.0,
+        category="villain_defeat",
+        title="Swinging log flattens squirrel",
+        what_happens="Rigged swinging log smacks thin squirrel off the branch.",
+        importance_score=10,
+        funny_score=10,
+        action_score=10,
+        must_include=True,
+    )
+    refined, _ = scene_analyzer.refine_crux_windows([log_trap], [], [], bounds)
+    r = refined[0]
+    assert r.end_sec >= 334.0, f"Trailing log hit chopped off! Got end_sec={r.end_sec}"
+    assert r.start_sec >= 320.0, f"Bloated setup lead-in kept! Got start_sec={r.start_sec}"
+    assert (r.end_sec - r.start_sec) <= 13.55
+
+    # Also catches a major trailing audio impact spike landing up to +4.5s past reported end_sec
+    short_beat = CruxMoment(
+        crux_id=8,
+        start_sec=340.0,
+        end_sec=346.0,
+        peak_moment_sec=343.0,
+        category="comedy_gag",
+        title="Catapult bounce",
+        what_happens="Spring trap launches squirrel.",
+        importance_score=8,
+        funny_score=9,
+        action_score=8,
+        must_include=True,
+    )
+    audio_env = [(348.5, -2.0, 9.4)]
+    refined2, _ = scene_analyzer.refine_crux_windows([short_beat], [], audio_env, bounds)
+    assert refined2[0].end_sec >= 350.0
+
+
+def test_post_peak_reaction_timing_never_speaks_before_action() -> None:
+    """enforce_post_peak_reaction_timing shifts early freeze roasts and impact reactions AFTER peak_chapter_sec."""
+    from pipeline import chapter_commentator
+    from pipeline.models import ChapterCommentaryScript, CommentaryCue
+
+    ordered_clips = [
+        {"chapter_start_sec": 0.0, "chapter_end_sec": 2.5, "role": "hook_flash_forward", "peak_chapter_sec": 1.2},
+        {"chapter_start_sec": 2.5, "chapter_end_sec": 14.0, "role": "rising_action", "peak_chapter_sec": 6.0, "action_score": 9},
+        {"chapter_start_sec": 14.0, "chapter_end_sec": 26.0, "role": "climax", "peak_chapter_sec": 20.5, "funny_score": 10},
+    ]
+    script = ChapterCommentaryScript(
+        genre="comedy",
+        voice_name="en-US-ChristopherNeural",
+        voice_rate="+8%",
+        chapter_title="Test Short",
+        top_headline="PAYBACK TIME",
+        cues=[
+            CommentaryCue(cue_id=1, start_sec=0.0, max_duration_sec=2.4, text="Watch what happens when revenge kicks off right here.", emotion="shocked"),
+            CommentaryCue(cue_id=2, start_sec=2.9, max_duration_sec=2.5, text="Boom, that swinging log just delivered instant lumber service.", emotion="laughing"),
+            CommentaryCue(cue_id=3, start_sec=14.3, max_duration_sec=2.2, text="Bro literally evicted that poor innocent bird mid-flight.", emotion="horrified", freeze_frame=True, freeze_duration_sec=2.0),
+            CommentaryCue(cue_id=4, start_sec=25.8, max_duration_sec=2.2, text="Rate that comeback one to ten and follow tomorrow.", emotion="hyped", freeze_frame=True, freeze_duration_sec=2.2),
+        ],
+    )
+    fixed = chapter_commentator.enforce_post_peak_reaction_timing(
+        script,
+        ordered_clips,
+        chapter_duration=26.0,
+        reaction_lag_sec=0.35,
+    )
+    assert fixed.cues[0].start_sec == 0.0
+    assert fixed.cues[1].start_sec >= 6.30, f"Impact reaction stayed early: {fixed.cues[1].start_sec}"
+    assert fixed.cues[2].start_sec >= 20.80, f"Freeze roast stayed early: {fixed.cues[2].start_sec}"
+    assert fixed.cues[3].start_sec == 25.8
+
+
+def test_meme_sfx_planner_and_synthesizer_wav(tmp_path: Path) -> None:
+    """All synthesized micro-SFX render clean non-silent 48kHz stereo WAV audio with spacing & cap enforced."""
+    import wave
+
+    import numpy as np
+
+    from pipeline import meme_sfx
+
+    assert meme_sfx.normalize_sfx_name("thwack") == "bonk"
+    assert meme_sfx.normalize_sfx_name("BOOM!") == "vine_boom"
+    assert meme_sfx.normalize_sfx_name("../../etc/passwd") == "none"
+
+    for name in meme_sfx.MEME_SFX_NAMES:
+        if name == "none":
+            continue
+        buf = meme_sfx.load_or_synth_sfx(name, sr=48000)
+        assert buf.size > 4000, f"SFX {name} unexpectedly short"
+        assert float(np.max(np.abs(buf))) > 0.05, f"SFX {name} unexpectedly silent"
+        assert float(np.max(np.abs(buf))) <= 0.95, f"SFX {name} clipped"
+
+    placed = [
+        {"cue_id": 1, "start_sec": 0.0, "placed_raw_sec": 0.0, "text": "Wait till he snaps!", "emotion": "shocked", "freeze_frame": False, "sfx": "none"},
+        {"cue_id": 2, "start_sec": 8.6, "placed_raw_sec": 8.6, "text": "That log smack hurt my soul.", "emotion": "laughing", "freeze_frame": False, "sfx": "bonk"},
+        {"cue_id": 3, "start_sec": 10.2, "placed_raw_sec": 10.2, "text": "Too close for second SFX.", "emotion": "smug", "freeze_frame": False, "sfx": "ding"},
+        {"cue_id": 4, "start_sec": 18.0, "placed_raw_sec": 18.0, "text": "HR is opening a file.", "emotion": "facepalm", "freeze_frame": True, "sfx": "record_scratch"},
+        {"cue_id": 5, "start_sec": 28.0, "placed_raw_sec": 25.8, "text": "Follow for Part 2 tomorrow.", "emotion": "hyped", "freeze_frame": True, "sfx": "boing"},
+    ]
+    freezes = [{"cue_id": 4, "raw_time_sec": 18.0, "expanded_start_sec": 17.88, "freeze_dur_sec": 2.2}]
+    clips = [{"chapter_start_sec": 5.0, "chapter_end_sec": 14.0, "peak_chapter_sec": 8.0, "role": "rising_action"}]
+    events = meme_sfx.plan_sfx_events(placed, freezes, ordered_clips=clips, max_sfx=5, min_spacing_sec=4.5)
+    assert [e["cue_id"] for e in events] == [2, 4]
+    assert events[0]["sfx"] == "bonk" and events[0]["expanded_sec"] == 8.0  # Snapped directly onto visual peak!
+    assert events[1]["sfx"] == "record_scratch" and events[1]["expanded_sec"] == 17.88  # Snapped onto freeze start!
+
+    out_wav = tmp_path / "master_sfx.wav"
+    meme_sfx.render_master_sfx_track(freezes, events, 30.0, out_wav, sr=48000)
+    with wave.open(str(out_wav), "rb") as wf:
+        assert wf.getnchannels() == 2
+        assert wf.getframerate() == 48000
+        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
+        assert int(np.max(np.abs(pcm))) > 1500

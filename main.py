@@ -1147,7 +1147,7 @@ def run_chapter_commentary(
             script.model_dump_json(indent=2) + "\n", encoding="utf-8"
         )
 
-        # 5. Synthesize consistent-voice commentary + freeze-frame timeline expansion + 2-4 word phrase captions
+        # 5. Synthesize consistent-voice commentary + freeze-frame timeline expansion + meme micro-SFX + phrase captions
         full_wav, timings_json, ass_path = chapter_commentator.synthesize_timed_commentary(
             script,
             assembled_dur,
@@ -1156,6 +1156,7 @@ def run_chapter_commentary(
             mock_tts=mock_tts,
             busy_intervals=busy_intervals,
             scene_cuts=chapter_scene_cuts,
+            ordered_clips=ordered_clips_meta,
             seam_y=None,
         )
         timings = json.loads(timings_json.read_text(encoding="utf-8"))
@@ -1201,10 +1202,9 @@ def run_chapter_commentary(
             json.dumps(qv_report_dict, indent=2) + "\n", encoding="utf-8"
         )
 
-        # 5c. Surgical dead-air gap-fill (up to 2 fast rounds): closes isolated >2.5s silent gaps in ~4s
-        # without discarding an otherwise grounded, ON-TIME, zero-cliche script!
-        max_gap_cfg = float(cc_cfg.get("max_silent_gap_sec", 2.5))
-        max_imp_cfg = float(cc_cfg.get("max_impact_gap_sec", 3.5))
+        # 5c. Surgical dead-air gap-fill (up to 2 fast rounds) grounded on REAL extracted JPEG frames
+        max_gap_cfg = float(cc_cfg.get("max_silent_gap_sec", 3.8))
+        max_imp_cfg = float(cc_cfg.get("max_impact_gap_sec", 4.8))
         for gf_round in range(1, 3):
             if mock_llm:
                 break
@@ -1225,6 +1225,8 @@ def run_chapter_commentary(
                 config=cfg,
                 busy_intervals=busy_intervals,
                 scene_cuts=chapter_scene_cuts,
+                chapter_video_path=None if mock_llm else chapter_raw,
+                work_dir=part_work,
                 max_gap_sec=max_gap_cfg,
                 max_impact_gap_sec=max_imp_cfg,
                 mock_llm=mock_llm,
@@ -1244,6 +1246,7 @@ def run_chapter_commentary(
                 mock_tts=mock_tts,
                 busy_intervals=busy_intervals,
                 scene_cuts=chapter_scene_cuts,
+                ordered_clips=ordered_clips_meta,
                 seam_y=None,
             )
             timings = json.loads(timings_json.read_text(encoding="utf-8"))
@@ -1304,7 +1307,7 @@ def run_chapter_commentary(
             need_extra_w = max(18, round((min_share_req + 0.10 - rt_share) * expanded_dur * 3.7))
             rt_issues.append(
                 f"Real edge-tts measured only {rt_share:.1%} active commentary (< {min_share_req:.0%} floor)! "
-                f"ADD ~{need_extra_w} MORE WORDS (2-3 crisp 8-12 word cues) to eliminate dead air!"
+                f"ADD ~{need_extra_w} MORE WORDS (2-3 crisp 8-12 word reaction cues) to keep momentum!"
             )
         elif rt_share > max_share_req:
             rt_issues.append(
@@ -1348,7 +1351,7 @@ def run_chapter_commentary(
             for audit_err in sync_audit.get("issues", []):
                 rt_issues.append(
                     f"VISUAL TIMING AUDIT FAILED: {audit_err} "
-                    "(Fix visual_event_sec/visual_event_end_sec/start_sec or use freeze_frame=true so narration happens strictly ON-TIME!)"
+                    "(Fix start_sec strictly AFTER visual_event_sec, NEVER before the action, and rewrite any NOT_VISIBLE action to match ONLY what is visibly in the video frames!)"
                 )
 
         if not rt_issues:

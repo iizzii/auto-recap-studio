@@ -327,7 +327,7 @@ def check_pacing_and_dead_air(
     if bad_gaps:
         failures.append(
             f"Dead Air FAILED: Silent gap(s) exceed {max_gap_sec:.1f}s cap: {', '.join(bad_gaps[:4])}. "
-            "Tighten narration cadence so Kiko keeps momentum with <= 2.2s gaps!"
+            f"Keep reaction gaps <= {max_gap_sec:.1f}s (up to {max_impact_gap_sec:.1f}s on impact pauses)."
         )
 
     return failures, {

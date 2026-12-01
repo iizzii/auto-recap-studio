@@ -344,6 +344,7 @@ class CommentaryCue(BaseModel):
     freeze_duration_sec: float = 0.0
     visual_event_sec: Optional[float] = None
     visual_event_end_sec: Optional[float] = None
+    sfx: str = "none"
 
     @model_validator(mode="after")
     def _validate_freeze(self) -> CommentaryCue:

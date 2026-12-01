@@ -14,12 +14,15 @@ chapter_commentary:
   max_line_speedup: 1.16
   audio_crossfade_sec: 0.10
   freeze_zoom_end: 1.12
-  min_commentary_share: 0.42
+  min_commentary_share: 0.34
   max_commentary_share: 0.88
-  max_silent_gap_sec: 2.5
-  max_impact_gap_sec: 3.5
+  max_silent_gap_sec: 3.8
+  max_impact_gap_sec: 4.8
   min_distinct_emotions: 6
   reaction_lag_sec: 0.35
+  meme_sfx_enabled: true
+  meme_sfx_max_per_part: 7
+  meme_sfx_min_spacing_sec: 4.5
 
 story_analysis:
   chunk_duration_sec: 100.0

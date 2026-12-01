@@ -655,9 +655,9 @@ def _trim_clip_preserving_peak(clip: PlannedClip, trim_sec: float, floor_sec: fl
     pk = clip.peak_moment_sec
     if pk is not None and clip.src_start_sec <= pk <= clip.src_end_sec:
         pre_slack = max(0.0, (pk - clip.src_start_sec) - 1.8)
-        post_slack = max(0.0, (clip.src_end_sec - pk) - 1.6)
+        post_slack = max(0.0, (clip.src_end_sec - pk) - 2.8)
         if pre_slack + post_slack >= 0.25:
-            take_pre = min(pre_slack, amt * (0.65 if clip.role == "resolution_payoff" else 0.55))
+            take_pre = min(pre_slack, amt * (0.80 if clip.role == "resolution_payoff" else 0.75))
             rem = amt - take_pre
             take_post = min(post_slack, rem)
             rem -= take_post

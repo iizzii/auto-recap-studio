@@ -137,6 +137,17 @@ def _snap_to_nearest_cut(
     return round(t, 2)
 
 
+_IMPACT_CRUX_CATEGORIES: frozenset[str] = frozenset(
+    {
+        "villain_defeat",
+        "comedy_gag",
+        "action_setpiece",
+        "inciting_offense",
+        "climax",
+    }
+)
+
+
 def refine_crux_windows(
     crux_moments: list[CruxMoment],
     scene_cuts: list[float],
@@ -146,48 +157,71 @@ def refine_crux_windows(
     lead_in_sec: float = 2.0,
     reaction_tail_sec: float = 1.8,
     max_window_sec: float = 10.5,
+    impact_max_window_sec: float = 13.5,
+    impact_tail_sec: float = 4.5,
 ) -> tuple[list[CruxMoment], dict[str, tuple[float, float]]]:
-    """Snap every CruxMoment to real shot cuts while strictly protecting setup lead-in & payoff tail around peak."""
+    """Snap every CruxMoment to shot cuts using action-first framing (tight lead-in, generous post-peak impact tail)."""
     refined: list[CruxMoment] = []
     window_map: dict[str, tuple[float, float]] = {}
 
     for m in crux_moments:
         lo_s, hi_e = content_bounds.clamp_range_to_bounds(m.start_sec, m.end_sec, bounds)
         peak = max(lo_s, min(hi_e, float(m.peak_moment_sec)))
+        is_impact = m.category in _IMPACT_CRUX_CATEGORIES
 
-        # If a sharp audio SFX impact spike sits within ±1.6s of the reported peak on comedy/action beats, lock onto it!
-        if audio_envelope and m.category in {
-            "villain_defeat",
-            "comedy_gag",
-            "action_setpiece",
-            "inciting_offense",
-            "climax",
-        }:
-            _, spk, spk_t = _audio_stats_in_range(audio_envelope, max(lo_s, peak - 1.6), min(hi_e, peak + 1.6))
+        if audio_envelope and is_impact:
+            # 1. If a sharp audio SFX impact spike sits within +-1.6s of the reported peak, lock onto it!
+            _, spk, spk_t = _audio_stats_in_range(
+                audio_envelope, max(lo_s, peak - 1.6), min(hi_e, peak + 1.6)
+            )
             if spk >= 7.5:
                 peak = round(spk_t, 2)
+
+            # 2. Catch major trailing slapstick hits (log smack, crash, slam) landing up to +4.5s past hi_e!
+            fwd_hi = min(float(bounds.story_end_sec), hi_e + impact_tail_sec)
+            if fwd_hi > hi_e + 0.5:
+                _, fwd_spk, fwd_t = _audio_stats_in_range(audio_envelope, hi_e + 0.1, fwd_hi)
+                if fwd_spk >= 8.2:
+                    hi_e = round(min(float(bounds.story_end_sec), fwd_t + 2.2), 2)
 
         # Snap start/end gently to nearby PySceneDetect boundaries so cuts feel crisp, never mid-motion
         snapped_s = _snap_to_nearest_cut(lo_s, scene_cuts, max_delta_sec=1.5)
         snapped_e = _snap_to_nearest_cut(hi_e, scene_cuts, max_delta_sec=1.5)
 
         # Guarantee minimum setup lead-in BEFORE peak and reaction/aftermath tail AFTER peak!
+        eff_tail = max(reaction_tail_sec, 2.8) if is_impact else reaction_tail_sec
         min_req_s = max(float(bounds.story_start_sec), peak - lead_in_sec)
-        min_req_e = min(float(bounds.story_end_sec), peak + reaction_tail_sec)
+        min_req_e = min(float(bounds.story_end_sec), peak + eff_tail)
         if snapped_s > min_req_s:
             snapped_s = round(min_req_s, 2)
         if snapped_e < min_req_e:
             snapped_e = round(min_req_e, 2)
 
-        # If a single crux window is bloated (> max_window_sec), tighten AROUND peak_moment_sec (never chop peak!)
-        if snapped_e - snapped_s > max_window_sec:
+        # Action-first window trim when bloated: short wind-up BEFORE peak, generous impact + aftermath AFTER peak!
+        eff_max_win = max(max_window_sec, impact_max_window_sec) if is_impact else max_window_sec
+        if snapped_e - snapped_s > eff_max_win:
             if m.category == "resolution_payoff":
-                snapped_s = round(max(snapped_s, snapped_e - max_window_sec), 2)
+                snapped_s = round(max(snapped_s, snapped_e - eff_max_win), 2)
             else:
-                target_pre = max(lead_in_sec, max_window_sec * 0.58)
-                target_post = max(reaction_tail_sec, max_window_sec - target_pre)
-                snapped_s = round(max(float(bounds.story_start_sec), peak - target_pre), 2)
-                snapped_e = round(min(float(bounds.story_end_sec), peak + target_post), 2)
+                target_pre = (
+                    min(3.4, max(lead_in_sec, eff_max_win * 0.25))
+                    if is_impact
+                    else min(3.8, max(lead_in_sec, eff_max_win * 0.35))
+                )
+                target_post = max(eff_tail, eff_max_win - target_pre)
+                desired_s = max(snapped_s, peak - target_pre)
+                desired_e = min(snapped_e, peak + target_post)
+                # Redistribute any unused budget toward aftermath tail first, then remaining setup lead-in
+                slack = eff_max_win - (desired_e - desired_s)
+                if slack > 0.2:
+                    add_e = min(slack, max(0.0, snapped_e - desired_e))
+                    desired_e += add_e
+                    slack -= add_e
+                if slack > 0.2:
+                    add_s = min(slack, max(0.0, desired_s - snapped_s))
+                    desired_s -= add_s
+                snapped_s = round(max(float(bounds.story_start_sec), desired_s), 2)
+                snapped_e = round(min(float(bounds.story_end_sec), desired_e), 2)
 
         snapped_s, snapped_e = content_bounds.clamp_range_to_bounds(snapped_s, snapped_e, bounds)
         peak = round(max(snapped_s, min(snapped_e, peak)), 2)

@@ -7,6 +7,7 @@ YOUR JOB:
 2. **Track EVERY Character & Antagonist Individually (`characters`):**
    - List the protagonist, EVERY distinct antagonist/bully/villain SEPARATELY (never lump 3 distinct villains into one "group of bullies"!), and key catalyst/victim characters (e.g., butterfly, bird, mentor, macguffin holder).
    - Set `must_show_fate=true` for EVERY distinct antagonist so our editor NEVER skips what happens to any of them!
+   - **STRICT NAME CONSISTENCY:** Double-check EVERY single `crux_moment` description so you NEVER accidentally call the protagonist by an antagonist's name (or mix up who threw vs. who got hit!). If unsure of a character's canon name, use clear unambiguous visual labels (e.g., `"the giant white bunny"`, `"the flying squirrel leader"`, `"the red squirrel"`, `"the chinchilla"`).
 3. **Write a Complete, Crystal-Clear `complete_plot_summary`:**
    - 5-10 concrete sentences telling the ENTIRE story from beginning to end (setup -> mischief/provocation -> inciting offense -> hero's turn -> preparation/plan -> EACH confrontation/villain defeat -> climax -> final twist/resolution payoff).
 4. **Build an Explicit `causal_chain`:**

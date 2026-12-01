@@ -373,7 +373,7 @@ def build_gemini_proxy_vf(
     tc_expr = (
         "%{pts\\:hms}"
         if use_hms_fallback
-        else "%{pts\\:gmtime\\:0\\:%M\\:%S}.%{eif\\:mod(floor(t*10),10)\\:d}"
+        else "%{pts\\:gmtime\\:0\\:%M\\:%S} (%{eif\\:floor(t)\\:d}.%{eif\\:mod(floor(t*10),10)\\:d}s)"
     )
     font_sz = max(20, min(32, round(height * 0.058)))
     draw = (

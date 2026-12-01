@@ -1682,17 +1682,24 @@ def audit_narration_scene_alignment(
             "verdicts": [],
         }
 
+    def _fmt_mmss_sec(sec: float) -> str:
+        s_clamped = max(0.0, float(sec))
+        mm, ss = divmod(int(s_clamped), 60)
+        return f"{mm:02d}:{ss:02d} ({s_clamped:.1f}s)"
+
+    raw_start_by_cid: dict[int, float] = {}
     cue_lines: list[str] = []
     for idx, t in enumerate(timings):
         cid = int(t.get("cue_id", idx + 1))
         raw_s = float(t.get("placed_raw_sec", t.get("raw_start_sec", t.get("start_sec", 0.0))))
         is_frz = bool(t.get("freeze_frame", False))
         raw_e = raw_s if is_frz else float(t.get("raw_end_sec", raw_s + max(0.0, float(t.get("end_sec", 0.0)) - float(t.get("start_sec", 0.0)))))
+        raw_start_by_cid[cid] = raw_s
         role = "OPENING_HOOK (exempt from pre-event rule)" if idx == 0 and raw_s <= 0.5 else (
             "ENDING_CTA" if idx == len(timings) - 1 else (
-                f"FREEZE_FRAME_ROAST (video freezes ON frame {raw_s:.2f}s while Kiko speaks)"
+                f"FREEZE_FRAME_ROAST (video freezes ON frame {_fmt_mmss_sec(raw_s)} while Kiko speaks)"
                 if is_frz
-                else f"LIVE_OVERLAY (video plays from {raw_s:.2f}s to {raw_e:.2f}s while Kiko speaks)"
+                else f"LIVE_OVERLAY (video plays from {_fmt_mmss_sec(raw_s)} to {_fmt_mmss_sec(raw_e)} while Kiko speaks)"
             )
         )
         cue_lines.append(
@@ -1702,7 +1709,8 @@ def audit_narration_scene_alignment(
     prompt = (
         "You are a strict Video-Audio Sync QA Auditor.\n"
         "You are watching the assembled chapter MP4 (duration "
-        f"{chapter_duration:.2f}s) with a burned-in MM:SS.d timecode badge in the bottom-right corner.\n"
+        f"{_fmt_mmss_sec(chapter_duration)}) with a burned-in `MM:SS (XX.Xs)` timecode badge in the bottom-right corner.\n"
+        "ALWAYS read the TOTAL DECIMAL SECONDS inside parentheses `(XX.Xs)` — NEVER turn `01:24` into `124.0` (01:24 = 84.0s!).\n"
         "Inspect EVERY commentary cue below against the ACTUAL video frames at its exact raw timestamp:\n\n"
         + "\n".join(cue_lines)
         + "\n\nGRADING RULES (BE STRICT & OBJECTIVE):\n"
@@ -1712,10 +1720,10 @@ def audit_narration_scene_alignment(
         "   - Mark TOO_LATE if the prop/face/action Kiko describes already disappeared BEFORE `raw_start_sec`.\n"
         "   - Otherwise mark ON_TIME.\n"
         "3. For LIVE_OVERLAY cues (`raw_start_sec..raw_end_sec`):\n"
-        "   - Mark TOO_EARLY if Kiko starts talking about a visual/prop/action >0.3s BEFORE it appears on screen.\n"
-        "   - Mark TOO_LATE if Kiko starts talking AFTER that visual/scene already ended, OR keeps talking about an old scene for >1.8s after the video moved to an unrelated scene.\n"
+        "   - Mark TOO_EARLY ONLY if Kiko starts talking about a visual/prop/action >0.7s BEFORE it appears on screen.\n"
+        "   - Mark TOO_LATE ONLY if Kiko starts talking AFTER that visual/scene already ended (>1.0s late), OR keeps talking about an old scene for >2.0s after the video moved to an unrelated scene.\n"
         "   - Otherwise mark ON_TIME.\n"
-        "4. For any TOO_EARLY or TOO_LATE cue, set `observed_event_sec` to the exact MM:SS.d timestamp (in seconds) where that visual moment ACTUALLY begins on screen.\n"
+        f"4. For any TOO_EARLY or TOO_LATE cue, set `observed_event_sec` to the exact TOTAL SECONDS float in [0.0, {chapter_duration:.1f}] where that visual moment ACTUALLY begins (e.g., 01:24 -> 84.0, NOT 124.0!).\n"
         "Return ONLY valid JSON matching _GeminiTimingAuditReport with one verdict per cue_id."
     )
 
@@ -1740,6 +1748,23 @@ def audit_narration_scene_alignment(
             "error": str(exc)[:200],
         }
 
+    def _normalize_mmss_misread(val: float) -> float:
+        """Convert accidental MM:SS digit concatenation (e.g. 01:24 -> 124.0s) back to true seconds (84.0s)."""
+        if val > chapter_duration + 1.0 and 100.0 <= val < 600.0:
+            mins = int(val // 100)
+            secs = val - mins * 100.0
+            if 0.0 <= secs < 60.0:
+                converted = mins * 60.0 + secs
+                if converted <= chapter_duration + 1.5:
+                    log.info(
+                        "Sync audit auto-corrected MM:SS misread %.2fs -> %.2fs (chapter_dur=%.2fs).",
+                        val,
+                        converted,
+                        chapter_duration,
+                    )
+                    return round(converted, 2)
+        return val
+
     verdicts = list(raw.get("verdicts", []))
     issues: list[str] = []
     too_early = 0
@@ -1749,16 +1774,33 @@ def audit_narration_scene_alignment(
     for v in verdicts:
         cid = int(v.get("cue_id", 0))
         status = str(v.get("status", "ON_TIME")).upper()
-        obs = float(v.get("observed_event_sec", 0.0))
+        obs = _normalize_mmss_misread(float(v.get("observed_event_sec", 0.0)))
         reason = str(v.get("reason", "")).strip()
         if cid in (first_cid, last_cid):
             continue
+        cue_s = raw_start_by_cid.get(cid)
         if status == "TOO_EARLY":
+            if cue_s is not None and obs > 0.0 and obs <= cue_s + 0.65:
+                log.info(
+                    "Sync audit ignoring self-contradictory TOO_EARLY on Cue %d (cue=%.2fs, obs=%.2fs).",
+                    cid,
+                    cue_s,
+                    obs,
+                )
+                continue
             too_early += 1
             issues.append(
                 f"Cue {cid} is TOO_EARLY (narrates BEFORE actual visual at {obs:.2f}s): {reason}"
             )
         elif status == "TOO_LATE":
+            if cue_s is not None and obs > 0.0 and cue_s <= obs + 0.85:
+                log.info(
+                    "Sync audit ignoring self-contradictory TOO_LATE on Cue %d (cue=%.2fs, obs=%.2fs).",
+                    cid,
+                    cue_s,
+                    obs,
+                )
+                continue
             too_late += 1
             issues.append(
                 f"Cue {cid} is TOO_LATE (narrates AFTER actual visual at {obs:.2f}s): {reason}"

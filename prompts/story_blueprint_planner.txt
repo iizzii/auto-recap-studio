@@ -54,7 +54,7 @@ NON-NEGOTIABLE RULES (VIOLATING ANY OF THESE FAILS HARD QA GATES):
    - Each part MUST include `kiko_viral_hook`:
      - `hook_text`: **6–12 punchy words** (~1.8–3.0 seconds), scroll-stopping, 100% grounded in THIS part's real plot.
        * **Part 1:** Curiosity-gap or moral-stakes hook (e.g. `"Three tiny bullies just made a giant fatal mistake."`).
-       * **Part 2+:** Instant <3s recap-tension hook snapping straight into THIS part's escalation (e.g. `"They crushed his butterfly—now he's building lethal forest traps."` or `"Two bullies down, and the ringleader's about to fly."`).
+       * **Part 2+:** Instant <3s recap-tension hook snapping straight into THIS part's escalation — **NEVER SPOIL THE FINAL `resolution_payoff` TWIST OR ENDING IN `hook_text`!** (e.g. say `"They wrecked his meadow—now every single forest trap snaps shut!"`, NEVER `"the villain ends up tied to a kite"` at 0.0s!).
        * **STRICTLY BANNED OPENERS:** NEVER start with `"Hey guys"`, `"Welcome back"`, `"Today we're"`, `"In this movie"`, `"Let's check out"`, `"Let's dive in"`, `"What's up"`, or `"So basically"`.
      - `hook_visual_clip_start` & `hook_visual_clip_end`: A **2.2–2.8 second BRIGHT, HIGH-ACTION flash-forward clip** (`mean_luma >= 45`, `action >= 7`) taken from THIS part's peak moment (NEVER dark burrows, sleeping scenes, or static grass!).
      - `kiko_emotion_state`: ONE active high-energy emotion strictly from `["shocked", "hyped", "smug", "horrified", "laughing", "suspicious"]` (NEVER `"neutral"` or `"idle"`).

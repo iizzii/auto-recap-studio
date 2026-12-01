@@ -145,7 +145,7 @@ def refine_crux_windows(
     *,
     lead_in_sec: float = 2.0,
     reaction_tail_sec: float = 1.8,
-    max_window_sec: float = 14.0,
+    max_window_sec: float = 10.5,
 ) -> tuple[list[CruxMoment], dict[str, tuple[float, float]]]:
     """Snap every CruxMoment to real shot cuts while strictly protecting setup lead-in & payoff tail around peak."""
     refined: list[CruxMoment] = []

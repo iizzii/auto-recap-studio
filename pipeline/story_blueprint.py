@@ -999,7 +999,23 @@ def sanitize_story_blueprint(
         clamped_clips = part_clips_list[idx]
         _tag_clips_with_crux_metadata(clamped_clips, crux_moments)
 
-        # Cap setup total <= max_setup_sec on Part 1
+        # Cap setup total <= max_setup_sec on Part 1 (including any non-crux pre-conflict clips mislabeled rising_action!)
+        if p_num == 1 and crux_moments:
+            first_conflict = next((m for m in crux_moments if m.category != "setup"), None)
+            if first_conflict is not None and len(clamped_clips) > 2:
+                # Drop pure non-crux slow intro clips strictly before the first real conflict/mischief beat
+                clamped_clips = [
+                    c
+                    for c in clamped_clips
+                    if not (
+                        c.src_end_sec <= first_conflict.start_sec + 0.5
+                        and not c.crux_ids
+                        and c.role != "inciting_incident"
+                    )
+                ] or clamped_clips
+                for c in clamped_clips:
+                    if c.src_end_sec <= first_conflict.start_sec + 0.5 and c.role == "rising_action":
+                        c.role = "setup"
         setup_total = sum(c.src_end_sec - c.src_start_sec for c in clamped_clips if c.role == "setup")
         if setup_total > max_setup_sec:
             scale_s = max_setup_sec / setup_total

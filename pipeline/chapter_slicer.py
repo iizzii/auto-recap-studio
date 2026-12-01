@@ -1628,7 +1628,14 @@ def _ensure_active_hook_window(
     if not source_path.exists():
         return (hs, he)
     cur_luma, cur_motion = _measure_clip_luma_motion(source_path, hs, he)
-    if cur_luma >= min_luma and cur_motion >= min_motion:
+    # A hook that replays the first clip's opening seconds is a pointless visual repeat, not a flash-forward
+    first_cl = min(ordered_clips, key=lambda c: float(getattr(c, "src_start_sec", 0.0)), default=None)
+    head_zone: tuple[float, float] | None = None
+    if first_cl is not None:
+        fs = float(getattr(first_cl, "src_start_sec", 0.0))
+        head_zone = (fs - 0.5, fs + 6.0)
+    overlaps_head = head_zone is not None and hs < head_zone[1] and he > head_zone[0]
+    if cur_luma >= min_luma and cur_motion >= min_motion and not overlaps_head:
         return (hs, he)
 
     target_dur = round(max(2.0, min(2.8, he - hs)), 2)
@@ -1652,7 +1659,17 @@ def _ensure_active_hook_window(
             if cand_e - cand_s >= 1.9:
                 candidates.append((round(cand_s, 2), round(cand_e, 2), is_setup))
 
-    best_score = (1 if cur_luma >= min_luma else 0, 1 if cur_motion >= min_motion else 0, 0, cur_motion, cur_luma)
+    def _outside_head(s: float, e: float) -> int:
+        return 0 if (head_zone is not None and s < head_zone[1] and e > head_zone[0]) else 1
+
+    best_score = (
+        _outside_head(hs, he),
+        1 if cur_luma >= min_luma else 0,
+        1 if cur_motion >= min_motion else 0,
+        0,
+        cur_motion,
+        cur_luma,
+    )
     best_win = (hs, he)
     best_metrics = (cur_luma, cur_motion)
     seen: set[tuple[float, float]] = set()
@@ -1662,7 +1679,14 @@ def _ensure_active_hook_window(
             continue
         seen.add(key)
         lm, mo = _measure_clip_luma_motion(source_path, cand_s, cand_e)
-        sc = (1 if lm >= min_luma else 0, 1 if mo >= min_motion else 0, is_non_setup, mo, lm)
+        sc = (
+            _outside_head(cand_s, cand_e),
+            1 if lm >= min_luma else 0,
+            1 if mo >= min_motion else 0,
+            is_non_setup,
+            mo,
+            lm,
+        )
         if sc > best_score:
             best_score = sc
             best_win = (cand_s, cand_e)
@@ -1730,9 +1754,27 @@ def assemble_blueprint_chapter(
             "allow_impact_pause": False,
         }
     ]
-    for cl in part_plan.ordered_clips:
-        cs, ce = content_bounds.clamp_range_to_bounds(float(cl.src_start_sec), float(cl.src_end_sec), bounds)
+    raw_ranges = [
+        content_bounds.clamp_range_to_bounds(float(c.src_start_sec), float(c.src_end_sec), bounds)
+        for c in part_plan.ordered_clips
+    ]
+    for ci, cl in enumerate(part_plan.ordered_clips):
+        cs, ce = raw_ranges[ci]
         if ce - cs < 1.5:
+            continue
+        # Skip clips that mostly repeat footage of a longer clip in this part (e.g. a 2s duplicate kite intro)
+        dur_i = ce - cs
+        contained = False
+        for cj, (os_, oe) in enumerate(raw_ranges):
+            if cj == ci:
+                continue
+            ov = max(0.0, min(ce, oe) - max(cs, os_))
+            dur_j = oe - os_
+            if ov >= 0.7 * dur_i and (dur_j > dur_i or (dur_j == dur_i and cj < ci)):
+                contained = True
+                break
+        if contained:
+            log.info("Skipping duplicate clip %s [%.1f-%.1fs] (contained in another clip of this part).", cl.clip_id, cs, ce)
             continue
         all_segs.append(
             SceneSegment(

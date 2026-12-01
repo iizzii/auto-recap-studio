@@ -1302,8 +1302,9 @@ def generate_chapter_commentary(
         if ordered_clips:
             bp_lines.append("")
             bp_lines.append(
-                "ORDERED_CLIPS TIMING GUIDE (HINT ONLY — trust your OWN EYES in the video proxy! "
-                "NEVER claim an unshown action from text notes, and for EVERY peak gag/hit START YOUR REACTION AT OR AFTER PEAK@XX.Xs + 0.35s — NEVER early at clip_start!):"
+                "ORDERED_CLIPS TIMELINE (ON_SCREEN = verified from real frames of THIS video — trust it over any plot text!). "
+                "EVERY cue MUST react to the clip that is ON SCREEN at that cue's start_sec (never to a previous/next clip), "
+                "use the correct character for that clip, and for every peak gag/hit START AT OR AFTER PEAK@XX.Xs + 0.35s:"
             )
             for cl in ordered_clips:
                 imp_tag = " [ALLOW_IMPACT_PAUSE]" if cl.get("allow_impact_pause") else ""
@@ -1312,10 +1313,11 @@ def generate_chapter_commentary(
                 fun_s = float(cl.get("funny_score", 0.0) or 0.0)
                 act_s = float(cl.get("action_score", 0.0) or 0.0)
                 score_tag = f" fun={fun_s:.0f}/10 act={act_s:.0f}/10" if (fun_s >= 5.0 or act_s >= 5.0) else ""
+                desc_tag = "ON_SCREEN" if cl.get("visual_verified") else "hint"
                 bp_lines.append(
-                    f"  - [{float(cl['chapter_start_sec']):05.1f}s-{float(cl['chapter_end_sec']):05.1f}s] "
-                    f"ROLE={cl.get('role', 'story')}{pk_tag}{score_tag}{imp_tag}: hint=\"{cl.get('visual_description', '')}\" "
-                    f"(Cause->Effect: {cl.get('story_purpose', '')})"
+                    f"  - CLIP {cl.get('clip_id', '?')} [{float(cl['chapter_start_sec']):05.1f}s-{float(cl['chapter_end_sec']):05.1f}s] "
+                    f"ROLE={cl.get('role', 'story')}{pk_tag}{score_tag}{imp_tag}: {desc_tag}=\"{cl.get('visual_description', '')}\" "
+                    f"(Why it matters: {cl.get('story_purpose', '')})"
                 )
         blueprint_block = "\n".join(bp_lines) + "\n\n"
 
@@ -1911,6 +1913,277 @@ def fill_dead_air_gaps_surgically(
     patched.cues = new_cues
     log.info("Surgically inserted %d grounded bridge cue(s) to close %d dead-air gap(s).", added, len(raw_gaps))
     return patched, added
+
+
+class _GeminiClipVisualWire(BaseModel):
+    clip_id: int
+    on_screen: str
+
+
+class _GeminiClipVisualReport(BaseModel):
+    clips: list[_GeminiClipVisualWire]
+
+
+class _GeminiCueRelevanceWire(BaseModel):
+    cue_id: int
+    matches: bool
+    reason: str
+    rewrite: str
+
+
+class _GeminiCueRelevanceReport(BaseModel):
+    verdicts: list[_GeminiCueRelevanceWire]
+
+
+def _extract_labeled_frames(
+    video_path: Path,
+    items: list[tuple[str, float]],
+    out_dir: Path,
+    *,
+    prefix: str,
+    width: int = 426,
+    height: int = 240,
+) -> list[Path]:
+    """Extract one labeled JPEG per (label, timestamp) item from video_path using OpenCV."""
+    if not video_path.exists() or not items:
+        return []
+    try:
+        import cv2
+    except Exception:
+        return []
+    frames_dir = out_dir / "verify_frames"
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    saved: list[Path] = []
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        return []
+    try:
+        for idx, (lbl, t_sec) in enumerate(items):
+            cap.set(cv2.CAP_PROP_POS_MSEC, max(0.0, float(t_sec)) * 1000.0)
+            ok, frame = cap.read()
+            if not ok or frame is None:
+                continue
+            img = cv2.resize(frame, (width, height), interpolation=cv2.INTER_AREA)
+            text_w = min(width - 8, 12 + 9 * len(lbl))
+            cv2.rectangle(img, (4, 4), (text_w, 28), (0, 0, 0), -1)
+            cv2.putText(img, lbl, (9, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 235, 255), 1, cv2.LINE_AA)
+            safe_prefix = re.sub(r"[^A-Za-z0-9_]+", "_", prefix)[:40]
+            img_path = frames_dir / f"{safe_prefix}_{idx:03d}.jpg"
+            if cv2.imwrite(str(img_path), img, [int(cv2.IMWRITE_JPEG_QUALITY), 80]):
+                saved.append(img_path)
+    finally:
+        cap.release()
+    return saved
+
+
+def verify_clip_visuals(
+    chapter_video_path: Path | None,
+    ordered_clips: list[dict[str, Any]],
+    characters: list[str],
+    work_title: str,
+    config: dict[str, Any],
+    work_dir: Path,
+    *,
+    mock_llm: bool = False,
+    label: str = "clip_visual_verify",
+) -> list[dict[str, Any]]:
+    """Replace text-only clip descriptions with literal descriptions verified from REAL frames of the assembled chapter.
+
+    Story analysis notes can mislabel characters (e.g. calling the flying squirrel the rabbit), which makes
+    the commentary writer talk about the wrong thing. This grounds every clip in what is visibly on screen.
+    """
+    if mock_llm or chapter_video_path is None or not chapter_video_path.exists() or not ordered_clips:
+        return ordered_clips
+
+    frames_per_clip = 3 if len(ordered_clips) <= 10 else 2
+    items: list[tuple[str, float]] = []
+    for cl in ordered_clips:
+        cid = int(cl.get("clip_id", 0))
+        cs = float(cl.get("chapter_start_sec", 0.0))
+        ce = float(cl.get("chapter_end_sec", cs))
+        if ce - cs < 0.6:
+            continue
+        pk = cl.get("peak_chapter_sec")
+        mid = float(pk) if pk is not None and cs < float(pk) < ce else 0.5 * (cs + ce)
+        ts = [cs + min(0.5, 0.2 * (ce - cs)), mid, ce - min(0.6, 0.2 * (ce - cs))]
+        if frames_per_clip == 2:
+            ts = [cs + min(0.5, 0.2 * (ce - cs)), mid]
+        for k, t in enumerate(ts, start=1):
+            items.append((f"CLIP {cid} frame {k}/{len(ts)} @ {t:.1f}s", t))
+    images = _extract_labeled_frames(chapter_video_path, items, work_dir, prefix=label)
+    if not images:
+        return ordered_clips
+
+    clip_lines = "\n".join(
+        f"- CLIP {int(cl.get('clip_id', 0))} [{float(cl.get('chapter_start_sec', 0.0)):.1f}s-{float(cl.get('chapter_end_sec', 0.0)):.1f}s] "
+        f"PLOT_HINT (may be WRONG about who does what): \"{cl.get('visual_description', '')}\""
+        for cl in ordered_clips
+    )
+    prompt = (
+        "You are a strict, literal visual describer for the film "
+        f"'{work_title}'. The attached frames are labeled `CLIP N frame k/K @ XX.Xs`.\n"
+        f"KNOWN CHARACTERS: {', '.join(characters) if characters else '(unknown)'}\n\n"
+        f"{clip_lines}\n\n"
+        "For EACH clip, write ONE sentence (max 24 words) in `on_screen` describing ONLY what is visibly happening "
+        "across that clip's frames: WHO (identify by appearance, e.g. 'the giant white rabbit', 'the flying squirrel', "
+        "'the red squirrel', 'the grey chinchilla'; add a name ONLY if the appearance clearly matches the character list), "
+        "WHAT physical action happens, and the visible RESULT.\n"
+        "RULES: The PLOT_HINT may confuse characters or actions — CORRECT it using the frames. NEVER describe events "
+        "that are not visible. No jokes, no opinions. Return one entry per clip_id."
+    )
+    try:
+        raw = call_gemini_structured(prompt, images, _GeminiClipVisualReport, config, label=label)
+        report = _GeminiClipVisualReport(**raw)
+    except Exception as exc:
+        log.warning("Clip visual verification failed (%s); keeping original clip descriptions.", exc)
+        return ordered_clips
+
+    by_id = {int(c.clip_id): re.sub(r"\s+", " ", c.on_screen or "").strip() for c in report.clips}
+    verified: list[dict[str, Any]] = []
+    n_ok = 0
+    for cl in ordered_clips:
+        new_cl = dict(cl)
+        txt = by_id.get(int(cl.get("clip_id", 0)), "")
+        if len(txt.split()) >= 4:
+            new_cl["plot_hint"] = str(cl.get("visual_description", ""))
+            new_cl["visual_description"] = txt[:300]
+            new_cl["visual_verified"] = True
+            n_ok += 1
+            log.info(
+                "Clip %s verified on-screen: %r (hint was: %r)",
+                cl.get("clip_id"),
+                txt[:140],
+                str(cl.get("visual_description", ""))[:100],
+            )
+        verified.append(new_cl)
+    log.info("Verified %d/%d clip descriptions from real frames.", n_ok, len(ordered_clips))
+    return verified
+
+
+def audit_and_repair_cue_relevance(
+    chapter_video_path: Path | None,
+    script: ChapterCommentaryScript,
+    timings: list[dict[str, Any]],
+    ordered_clips: list[dict[str, Any]],
+    raw_chapter_duration: float,
+    work_title: str,
+    config: dict[str, Any],
+    work_dir: Path,
+    *,
+    mock_llm: bool = False,
+    label: str = "cue_relevance_audit",
+) -> tuple[ChapterCommentaryScript, dict[str, Any]]:
+    """Check EVERY mid-chapter cue against the real frames visible when it is spoken; rewrite unrelated lines.
+
+    For each cue we show the model two frames: BEFORE (~1.3s earlier, what just happened) and NOW (what is on
+    screen while Kiko talks). Lines referring to things not visible are rewritten into fresh reviewer reactions
+    about what IS on screen, keeping the same timing so sync stays intact.
+    """
+    report: dict[str, Any] = {"audited": False, "checked": 0, "mismatches": 0, "rewritten": 0, "details": []}
+    if mock_llm or chapter_video_path is None or not chapter_video_path.exists() or len(timings) < 3:
+        return script, report
+
+    ordered_t = sorted(timings, key=lambda t: float(t.get("start_sec", 0.0)))
+    mid = ordered_t[1:-1]
+    mid = [t for t in mid if not any(h in str(t.get("text", "")).lower() for h in _CTA_HINTS)][:20]
+    if not mid:
+        return script, report
+
+    def _clip_at(t_raw: float) -> dict[str, Any]:
+        for cl in ordered_clips:
+            if float(cl.get("chapter_start_sec", 0.0)) - 0.05 <= t_raw <= float(cl.get("chapter_end_sec", 0.0)) + 0.05:
+                return cl
+        return {}
+
+    items: list[tuple[str, float]] = []
+    cue_lines: list[str] = []
+    for t in mid:
+        cid = int(t.get("cue_id", 0))
+        raw_s = float(t.get("placed_raw_sec", t.get("raw_start_sec", 0.0)))
+        is_frz = bool(t.get("freeze_frame", False))
+        before_t = max(0.0, raw_s - 1.3)
+        now_t = min(max(0.0, raw_chapter_duration - 0.1), raw_s if is_frz else raw_s + 0.7)
+        items.append((f"CUE {cid} BEFORE @ {before_t:.1f}s", before_t))
+        items.append((f"CUE {cid} NOW @ {now_t:.1f}s", now_t))
+        cl = _clip_at(raw_s)
+        cue_lines.append(
+            f"- CUE {cid} @ {raw_s:.1f}s ({'freeze-frame' if is_frz else 'live'}): \"{t.get('text', '')}\" "
+            f"| scene context: \"{cl.get('visual_description', '')}\""
+        )
+    images = _extract_labeled_frames(chapter_video_path, items, work_dir, prefix=label, width=384, height=216)
+    if len(images) < 2:
+        return script, report
+
+    prompt = (
+        f"You are a strict QA editor for a funny movie-reviewer commentary Short of '{work_title}'.\n"
+        "Each cue below has two labeled frames: `CUE N BEFORE` (what just happened) and `CUE N NOW` (what is on screen "
+        "while the narrator speaks that line).\n\n"
+        + "\n".join(cue_lines)
+        + "\n\nFor EACH cue decide `matches`:\n"
+        "- true if the line clearly reacts to something visible in its BEFORE/NOW frames (jokes, metaphors, pop-culture "
+        "references and exaggeration are FINE as long as they are obviously about what is on screen).\n"
+        "- false if the line talks about an action, object, character or situation that is NOT visible in either frame, "
+        "contradicts them (e.g. mentions a log while frames show a bird; says 'walking' while the character is flying), or is "
+        "so generic it could fit any scene.\n"
+        "For every `matches=false` cue write `rewrite`: a NEW funny reviewer reaction (6-12 words) that clearly refers to "
+        "what IS visible in those exact frames — react to the action/expression on screen, no play-by-play narration "
+        "('Walking...', 'Looking...'), no cliches, no calls to action, no mention of credits. For `matches=true`, "
+        "set `rewrite` to an empty string. Return one verdict per cue_id."
+    )
+    try:
+        raw = call_gemini_structured(prompt, images, _GeminiCueRelevanceReport, config, label=label)
+        verdicts = _GeminiCueRelevanceReport(**raw).verdicts
+    except Exception as exc:
+        log.warning("Cue relevance audit unavailable (%s); keeping script.", exc)
+        return script, report
+
+    report["audited"] = True
+    report["checked"] = len(mid)
+    cues = [c.model_copy(deep=True) for c in sorted(script.cues, key=lambda c: float(c.start_sec))]
+    idx_by_id = {int(c.cue_id): i for i, c in enumerate(cues)}
+    for v in verdicts:
+        cid = int(v.cue_id)
+        if cid not in idx_by_id or v.matches:
+            continue
+        report["mismatches"] += 1
+        i = idx_by_id[cid]
+        old = cues[i].text
+        new = re.sub(r"\s+", " ", str(v.rewrite or "")).strip().strip('"')
+        detail = {"cue_id": cid, "old": old, "new": new, "reason": str(v.reason)[:200], "applied": False}
+        low = new.lower()
+        n_words = len(new.split())
+        neighbors = [
+            _tokenize_words(cues[j].text) for j in (i - 1, i + 1) if 0 <= j < len(cues)
+        ]
+        toks = _tokenize_words(new)
+        ok = (
+            4 <= n_words <= 14
+            and not PLACEHOLDER_REGEX.search(new)
+            and not any(cl in low for cl in BANNED_COMMENTARY_CLICHES)
+            and not any(fb in low for fb in _GAP_FILL_FORBIDDEN_SUBSTRS)
+            and not any(h in low for h in _CTA_HINTS)
+            and not _PLAY_BY_PLAY_OPENER_RE.match(new)
+            and not any(
+                len(nb) >= 3 and len(toks) >= 3 and len(toks & nb) / max(1, min(len(toks), len(nb))) > 0.5
+                for nb in neighbors
+            )
+        )
+        if ok:
+            cues[i].text = new
+            cues[i].emphasis_word = _pick_emphasis_word(new, "")
+            cues[i].sfx = "none"
+            detail["applied"] = True
+            report["rewritten"] += 1
+            log.info("Cue relevance repair: cue %d %r -> %r (%s)", cid, old, new, str(v.reason)[:120])
+        else:
+            log.info("Cue relevance repair skipped for cue %d (rewrite %r failed checks).", cid, new)
+        report["details"].append(detail)
+
+    if report["rewritten"] == 0:
+        return script, report
+    patched = script.model_copy(deep=True)
+    patched.cues = cues
+    return patched, report
 
 
 def audit_narration_scene_alignment(

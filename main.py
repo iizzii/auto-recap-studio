@@ -1102,6 +1102,20 @@ def run_chapter_commentary(
             audio_bitrate="64k",
             burn_timecode=True,
         )
+        # 4b. Verify every clip's description against REAL frames (fixes mislabeled characters/actions in plot notes)
+        ordered_clips_meta = chapter_commentator.verify_clip_visuals(
+            chapter_raw,
+            ordered_clips_meta,
+            list(getattr(blueprint, "characters", []) or []),
+            rights_rec.work_title,
+            cfg,
+            part_work,
+            mock_llm=mock_llm,
+            label=f"clip_visual_verify_p{part_plan.part_number}",
+        )
+        (out_dir / f"part{part_plan.part_number}_verified_clips.json").write_text(
+            json.dumps(ordered_clips_meta, indent=2) + "\n", encoding="utf-8"
+        )
 
     cc_cfg = cfg.get("chapter_commentary", {})
     min_share_req = float(cc_cfg.get("min_commentary_share", 0.42))
@@ -1292,8 +1306,98 @@ def run_chapter_commentary(
         if mock_llm:
             break
 
+        # 5d. Scene-consistency repair: check every cue against the REAL frames on screen when it is spoken,
+        # rewrite lines unrelated to the visible scene, then re-synthesize with identical timing.
+        script, relevance_report = chapter_commentator.audit_and_repair_cue_relevance(
+            chapter_raw,
+            script,
+            timings,
+            ordered_clips_meta,
+            assembled_dur,
+            rights_rec.work_title,
+            cfg,
+            part_work,
+            mock_llm=mock_llm,
+            label=f"cue_relevance_p{part_plan.part_number}_pass{synth_pass}",
+        )
+        (out_dir / f"part{part_plan.part_number}_cue_relevance.json").write_text(
+            json.dumps(relevance_report, indent=2) + "\n", encoding="utf-8"
+        )
+        log.info(
+            "Part %d cue relevance audit: checked=%d mismatches=%d rewritten=%d",
+            part_plan.part_number,
+            relevance_report.get("checked", 0),
+            relevance_report.get("mismatches", 0),
+            relevance_report.get("rewritten", 0),
+        )
+        if int(relevance_report.get("rewritten", 0)) > 0:
+            (out_dir / f"part{part_plan.part_number}_script.json").write_text(
+                script.model_dump_json(indent=2) + "\n", encoding="utf-8"
+            )
+            full_wav, timings_json, ass_path = chapter_commentator.synthesize_timed_commentary(
+                script,
+                assembled_dur,
+                part_work,
+                cfg,
+                mock_tts=mock_tts,
+                busy_intervals=busy_intervals,
+                scene_cuts=chapter_scene_cuts,
+                ordered_clips=ordered_clips_meta,
+                seam_y=None,
+            )
+            timings = json.loads(timings_json.read_text(encoding="utf-8"))
+            expansion_meta = json.loads((part_work / "03_timeline_expansion.json").read_text(encoding="utf-8"))
+            expanded_dur = float(expansion_meta["expanded_duration_sec"])
+            freeze_events = list(expansion_meta.get("freeze_events", []))
+            expanded_clips_meta = []
+            for cm in ordered_clips_meta:
+                raw_cs = float(cm.get("chapter_start_sec", 0.0))
+                raw_ce = float(cm.get("chapter_end_sec", raw_cs))
+                s_shift = sum(float(fe["freeze_dur_sec"]) for fe in freeze_events if float(fe["raw_time_sec"]) <= raw_cs + 1e-4)
+                e_shift = sum(float(fe["freeze_dur_sec"]) for fe in freeze_events if float(fe["raw_time_sec"]) <= raw_ce + 1e-4)
+                expanded_clips_meta.append(
+                    {
+                        **cm,
+                        "chapter_start_sec": round(raw_cs + s_shift, 3),
+                        "chapter_end_sec": round(raw_ce + e_shift, 3),
+                    }
+                )
+            exp_callout_t = None
+            if callout_start_sec is not None:
+                cs_val = float(callout_start_sec)
+                c_shift = sum(float(fe["freeze_dur_sec"]) for fe in freeze_events if float(fe["raw_time_sec"]) <= cs_val + 1e-4)
+                exp_callout_t = round(cs_val + c_shift, 2)
+            qv_res = qa_validator.validate_storyboard_and_audio(
+                blueprint=blueprint,
+                part_plan=part_plan,
+                script=script,
+                timings=timings,
+                total_duration_sec=expanded_dur,
+                config=cfg,
+                chapter_video_path=chapter_raw,
+                timeline_clips=expanded_clips_meta,
+                callout_start_sec=exp_callout_t,
+                scene_analysis=scene_analysis_obj,
+                mock_mode=mock_llm,
+            )
+            qv_report_dict = qv_res.model_dump()
+            (out_dir / f"part{part_plan.part_number}_qa_validator.json").write_text(
+                json.dumps(qv_report_dict, indent=2) + "\n", encoding="utf-8"
+            )
+        expansion_meta["cue_relevance_audit"] = relevance_report
+        (part_work / "03_timeline_expansion.json").write_text(json.dumps(expansion_meta, indent=2) + "\n", encoding="utf-8")
+
         # Fast pre-render real-TTS + Story-First QA Critic + narration-sync gate (BEFORE 1080p FFmpeg render!)
         rt_issues: list[str] = list(qv_res.failures)
+        unresolved_rel = [
+            d for d in relevance_report.get("details", []) if not d.get("applied")
+        ]
+        if len(unresolved_rel) >= 3:
+            rt_issues.append(
+                "SCENE MISMATCH: these cues do not match what is visible on screen when spoken — "
+                + "; ".join(f"cue {d['cue_id']} '{d['old']}' ({d['reason'][:80]})" for d in unresolved_rel[:5])
+                + ". React ONLY to the ON_SCREEN clip at each cue's timestamp."
+            )
         rt_share = float(expansion_meta.get("commentary_share", 0.0))
         rt_gap = float(expansion_meta.get("max_silent_gap_sec", 0.0))
         rt_drift = float(expansion_meta.get("max_raw_drift_sec", 0.0))

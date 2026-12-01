@@ -18,6 +18,16 @@ on:
         required: false
         type: boolean
         default: false
+      only_parts:
+        description: "Optional comma-separated part numbers to re-render (e.g. '2'); other parts keep their existing artifact"
+        required: false
+        type: string
+        default: ""
+      reuse_plan_from_run:
+        description: "Optional run ID whose story_blueprint/analysis to reuse (keeps continuity with already-approved parts)"
+        required: false
+        type: string
+        default: ""
 
 concurrency:
   group: prerender-next-day
@@ -218,6 +228,23 @@ jobs:
         if: steps.select.outputs.should_render == 'true'
         run: pip install -r requirements.txt
 
+      - name: Reuse story plan from a previous run (keeps continuity for partial re-renders)
+        if: steps.select.outputs.should_render == 'true' && inputs.reuse_plan_from_run != ''
+        env:
+          SLUG: ${{ steps.select.outputs.slug }}
+          PLAN_RUN: ${{ inputs.reuse_plan_from_run }}
+          ART_NAME: ${{ steps.select.outputs.artifact_name }}
+        run: |
+          mkdir -p /tmp/plan_seed "projects/$SLUG"
+          gh run download "$PLAN_RUN" -n "$ART_NAME" -D /tmp/plan_seed
+          for f in story_blueprint.json story_analysis.json scene_analysis.json content_bounds.json; do
+            src=$(find /tmp/plan_seed -name "$f" -path "*output*" | head -n 1)
+            if [ -n "$src" ]; then
+              cp "$src" "projects/$SLUG/$f"
+              echo "Seeded projects/$SLUG/$f from run $PLAN_RUN"
+            fi
+          done
+
       - name: Pre-render all parts of series (Kiko 3.0 + Strict QA Gate)
         if: steps.select.outputs.should_render == 'true'
         env:
@@ -225,6 +252,7 @@ jobs:
           PARTS: ${{ steps.select.outputs.total_parts }}
           VIDEO_URL: ${{ steps.select.outputs.video_url }}
           SRT_URL: ${{ steps.select.outputs.srt_url }}
+          ONLY_PARTS: ${{ inputs.only_parts }}
         run: |
           ARGS=(
             run-series
@@ -234,6 +262,9 @@ jobs:
             --publish-target artifact_only
             --force
           )
+          if [ -n "$ONLY_PARTS" ]; then
+            ARGS+=(--only-parts "$ONLY_PARTS")
+          fi
           if [ -n "$VIDEO_URL" ]; then
             ARGS+=(--video-source "$VIDEO_URL")
           fi
@@ -260,7 +291,8 @@ jobs:
           summary = json.loads(qa_path.read_text(encoding="utf-8"))
           assert summary.get("all_passed") is True, f"Pre-render QA failed: {summary}"
           eff_parts = int(summary.get("total_parts") or parts)
-          for k in range(1, eff_parts + 1):
+          sel_parts = summary.get("selected_parts") or list(range(1, eff_parts + 1))
+          for k in sel_parts:
               mp4 = out_dir / f"part{k}_final_short.mp4"
               assert mp4.exists() and mp4.stat().st_size > 500_000, f"Invalid or missing {mp4}"
           crux_cov = (summary.get("crux_coverage") or {}).get("coverage_pct")
@@ -285,6 +317,8 @@ jobs:
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_cue_timings.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_script.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_viral_package.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_verified_clips.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_cue_relevance.json
             projects/${{ steps.select.outputs.slug }}/part_*_timeline_map.json
           if-no-files-found: error
           retention-days: 14
@@ -388,6 +422,7 @@ jobs:
           SLUG: ${{ steps.select.outputs.slug }}
           ARTIFACT_NAME: ${{ steps.select.outputs.artifact_name }}
           RUN_ID: ${{ github.run_id }}
+          ONLY_PARTS: ${{ inputs.only_parts }}
         run: |
           python - <<'PY'
           import json, os
@@ -396,12 +431,15 @@ jobs:
           slug = os.environ["SLUG"]
           art_name = os.environ["ARTIFACT_NAME"]
           run_id = int(os.environ["RUN_ID"])
+          only = {int(x) for x in os.environ.get("ONLY_PARTS", "").split(",") if x.strip()}
 
           cal_path = Path("release_calendar_365.json")
           cal = json.loads(cal_path.read_text(encoding="utf-8"))
           updated = 0
           for slot in cal.get("slots", []):
               if slot.get("base_slug") == slug and slot.get("status") == "scheduled":
+                  if only and int(slot.get("part_number", 1)) not in only:
+                      continue
                   slot["artifact_run_id"] = run_id
                   slot["artifact_name"] = art_name
                   updated += 1

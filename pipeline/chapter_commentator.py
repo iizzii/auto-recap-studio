@@ -1864,6 +1864,9 @@ def fill_dead_air_gaps_surgically(
         if any(fb in low for fb in _GAP_FILL_FORBIDDEN_SUBSTRS):
             log.info("gap_fill slot %d rejected (forbidden token): %r", sl["slot_index"], txt)
             continue
+        if _PLAY_BY_PLAY_OPENER_RE.match(txt):
+            log.info("gap_fill slot %d rejected (play-by-play narration): %r", sl["slot_index"], txt)
+            continue
         toks = _tokenize_words(txt)
         # Strict anti-echo check: <=50% overlap vs immediate neighbors (prev/next), <=70% vs entire script
         prev_toks = _tokenize_words(str(sl.get("prev_line", "")))

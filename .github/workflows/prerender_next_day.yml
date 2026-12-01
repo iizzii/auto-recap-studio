@@ -268,14 +268,20 @@ jobs:
           VIDEO_URL: ${{ steps.select.outputs.video_url }}
           SRT_URL: ${{ steps.select.outputs.srt_url }}
           ONLY_PARTS: ${{ inputs.only_parts }}
+          PLAN_RUN: ${{ inputs.reuse_plan_from_run }}
         run: |
+          FORCE_FLAG="--force"
+          if [ -n "$PLAN_RUN" ]; then
+            # Reusing a saved analysis/plan: never re-analyze from scratch (that would discard the seeded files)
+            FORCE_FLAG="--no-force"
+          fi
           ARGS=(
             run-series
             --slug "$SLUG"
             --parts "$PARTS"
             --mode chapter_commentary
             --publish-target artifact_only
-            --force
+            "$FORCE_FLAG"
           )
           if [ -n "$ONLY_PARTS" ]; then
             ARGS+=(--only-parts "$ONLY_PARTS")

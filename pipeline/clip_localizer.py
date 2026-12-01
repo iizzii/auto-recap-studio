@@ -131,10 +131,15 @@ def localize_crux_clips(
         a_e = max(lo, min(hi, float(loc.action_end_sec)))
         if not (a_s <= p_t <= a_e + 0.5):
             continue
-        new_s = a_s - 0.8
-        new_e = max(p_t + 2.8, a_e + 0.5)
-        if new_e - new_s > max_clip_sec:
-            new_s = new_e - max_clip_sec
+        old_dur = max(3.0, c.src_end_sec - c.src_start_sec)
+        # Keep the planned duration budget; allow at most +3s if the visible action genuinely needs it
+        target_dur = min(max_clip_sec, max(old_dur, min(old_dur + 3.0, (a_e - a_s) + 1.3)))
+        post = min(max(2.8, (a_e - p_t) + 0.5), target_dur * 0.5)
+        new_s = max(p_t - (target_dur - post), a_s - 1.5)
+        new_e = new_s + target_dur
+        if new_e < p_t + 2.8:
+            new_e = p_t + 2.8
+            new_s = new_e - target_dur
         new_s, new_e = content_bounds.clamp_range_to_bounds(new_s, new_e, bounds)
         if new_e - new_s < 3.0:
             continue

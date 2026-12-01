@@ -1345,6 +1345,285 @@ def generate_chapter_commentary(
     )
 
 
+class _GeminiGapFillCueWire(BaseModel):
+    slot_index: int
+    text: str
+    emphasis_word: str = ""
+    emotion: str = "smug"
+
+
+class _GeminiGapFillWire(BaseModel):
+    cues: list[_GeminiGapFillCueWire]
+
+
+_VALID_KIKO_EMOTIONS: frozenset[str] = frozenset(EMOTION_VOICE_PROSODY.keys())
+_GAP_FILL_FORBIDDEN_SUBSTRS: tuple[str, ...] = (
+    "end credits",
+    "rolling credits",
+    "closing credits",
+    "cast list",
+    "follow for part",
+    "hit follow",
+    "subscribe",
+)
+
+
+def _expanded_to_raw_sec(t_exp: float, freeze_events: list[dict[str, Any]]) -> float:
+    """Invert freeze-frame timeline expansion: map expanded timestamp back to raw chapter seconds."""
+    shift = 0.0
+    for fe in sorted(freeze_events or [], key=lambda e: float(e.get("expanded_start_sec", 0.0))):
+        es = float(fe.get("expanded_start_sec", 0.0))
+        ee = float(fe.get("expanded_end_sec", es))
+        fd = float(fe.get("freeze_dur_sec", 0.0))
+        if t_exp >= ee - 1e-4:
+            shift += fd
+        elif t_exp > es:
+            return max(0.0, float(fe.get("raw_time_sec", es - shift)))
+    return max(0.0, t_exp - shift)
+
+
+def fill_dead_air_gaps_surgically(
+    script: ChapterCommentaryScript,
+    timings: list[dict[str, Any]],
+    freeze_events: list[dict[str, Any]],
+    raw_chapter_duration: float,
+    expanded_duration: float,
+    ordered_clips_meta: list[dict[str, Any]],
+    expanded_clips_meta: list[dict[str, Any]],
+    work_title: str,
+    story_logline: str,
+    config: dict[str, Any],
+    *,
+    busy_intervals: list[tuple[float, float]] | list[list[float]] | None = None,
+    scene_cuts: list[float] | None = None,
+    max_gap_sec: float = 2.5,
+    max_impact_gap_sec: float = 3.5,
+    mock_llm: bool = False,
+    label: str = "gap_fill",
+) -> tuple[ChapterCommentaryScript, int]:
+    """Surgically insert grounded Kiko cues into any >max_gap_sec silent gaps without regenerating the full script."""
+    if not timings or raw_chapter_duration <= 6.0:
+        return script, 0
+
+    busy = normalize_busy_intervals(busy_intervals)
+    sorted_cuts = sorted(float(c) for c in (scene_cuts or []) if 0.25 < float(c) < raw_chapter_duration - 0.3)
+    impact_windows = [
+        (float(c.get("chapter_start_sec", 0.0)), float(c.get("chapter_end_sec", 0.0)))
+        for c in (expanded_clips_meta or [])
+        if bool(c.get("allow_impact_pause", False))
+    ]
+
+    def _overlaps_impact(gs: float, ge: float) -> bool:
+        return any(min(ge, ie) - max(gs, is_) >= 0.4 for is_, ie in impact_windows)
+
+    def _clip_for_raw_time(t_raw: float) -> dict[str, Any]:
+        for cm in ordered_clips_meta or []:
+            cs = float(cm.get("chapter_start_sec", 0.0))
+            ce = float(cm.get("chapter_end_sec", 0.0))
+            if cs - 0.05 <= t_raw <= ce + 0.05:
+                return cm
+        return (ordered_clips_meta[-1] if ordered_clips_meta else {})
+
+    def _nudge_past_precut(t_raw: float, lo: float, hi: float) -> float:
+        out = t_raw
+        for ct in sorted_cuts:
+            if (ct - 0.55) <= out < (ct + 0.15):
+                cand = round(ct + 0.22, 2)
+                if cand <= hi:
+                    out = cand
+                elif ct - 0.60 >= lo:
+                    out = round(ct - 0.60, 2)
+                break
+        return round(max(lo, min(hi, out)), 2)
+
+    ordered_t = sorted(timings, key=lambda x: float(x.get("start_sec", 0.0)))
+    raw_gaps: list[tuple[float, float, str, str]] = []
+    for idx in range(len(ordered_t) - 1):
+        gs_exp = float(ordered_t[idx].get("end_sec", 0.0))
+        ge_exp = float(ordered_t[idx + 1].get("start_sec", gs_exp))
+        gap_exp = ge_exp - gs_exp
+        cap = max_impact_gap_sec if _overlaps_impact(gs_exp, ge_exp) else max_gap_sec
+        if gap_exp > cap + 0.02:
+            raw_gaps.append(
+                (
+                    gs_exp,
+                    ge_exp,
+                    str(ordered_t[idx].get("text", "")),
+                    str(ordered_t[idx + 1].get("text", "")),
+                )
+            )
+    tail_gs = float(ordered_t[-1].get("end_sec", 0.0))
+    if (expanded_duration - tail_gs) > max_gap_sec + 0.30:
+        raw_gaps.append((tail_gs, expanded_duration - 0.45, str(ordered_t[-1].get("text", "")), "[END OF SHORT]"))
+
+    if not raw_gaps:
+        return script, 0
+
+    slots: list[dict[str, Any]] = []
+    for gs_exp, ge_exp, prev_txt, next_txt in raw_gaps:
+        gap_exp = ge_exp - gs_exp
+        raw_gs = _expanded_to_raw_sec(gs_exp, freeze_events)
+        raw_ge = _expanded_to_raw_sec(ge_exp, freeze_events)
+        raw_span = raw_ge - raw_gs
+        if raw_span < 1.25:
+            continue
+
+        # Split huge gaps (>5.6s) into 2 evenly spaced slots; moderate gaps get 1 centered slot
+        sub_count = 2 if gap_exp > 5.6 and raw_span >= 4.2 else 1
+        for s_i in range(sub_count):
+            sub_lo = raw_gs + (raw_span * s_i / sub_count)
+            sub_hi = raw_gs + (raw_span * (s_i + 1) / sub_count)
+            sub_span = sub_hi - sub_lo
+            target_words = "5-7" if (gap_exp / sub_count) <= 3.6 else "7-10"
+            est_dur = 1.55 if (gap_exp / sub_count) <= 3.6 else 2.25
+            lo_bound = max(0.30, sub_lo + 0.14)
+            hi_bound = min(raw_chapter_duration - 0.95, sub_hi - 0.55)
+            if hi_bound <= lo_bound + 0.10:
+                continue
+            ideal_t = sub_lo + max(0.18, (sub_span - est_dur) * 0.42)
+            start_raw = _nudge_past_precut(ideal_t, lo_bound, hi_bound)
+            if busy and compute_busy_overlap(start_raw, start_raw + min(1.6, est_dur), busy) > 0.35:
+                continue
+            cm = _clip_for_raw_time(start_raw)
+            clip_s = float(cm.get("chapter_start_sec", sub_lo))
+            clip_e = float(cm.get("chapter_end_sec", sub_hi))
+            slots.append(
+                {
+                    "slot_index": len(slots) + 1,
+                    "start_raw": start_raw,
+                    "visual_event_sec": round(min(start_raw, max(0.0, clip_s)), 2),
+                    "visual_event_end_sec": round(max(sub_hi, clip_e), 2),
+                    "gap_exp_sec": round(gap_exp / sub_count, 2),
+                    "target_words": target_words,
+                    "role": str(cm.get("role", "rising_action")),
+                    "visual_description": str(cm.get("visual_description", "Continuation of current scene")),
+                    "prev_line": prev_txt,
+                    "next_line": next_txt,
+                }
+            )
+
+    if not slots:
+        return script, 0
+
+    existing_tokens = [_tokenize_words(c.text) for c in script.cues if c.text.strip()]
+    generated_items: list[_GeminiGapFillCueWire] = []
+
+    if mock_llm:
+        mock_emos = ("smug", "shocked", "laughing", "suspicious", "hyped")
+        mock_lines = (
+            "That calm stare definitely promises serious trouble ahead.",
+            "Nobody warned these troublemakers about giant bunny stamina.",
+            "Every single wooden stake just got sharpened properly.",
+            "You can practically hear the orchestral alarm bells ringing.",
+            "Hold everything because his revenge plan looks immaculate.",
+        )
+        for sl in slots:
+            idx_s = int(sl["slot_index"])
+            txt_m = mock_lines[(idx_s - 1) % len(mock_lines)]
+            generated_items.append(
+                _GeminiGapFillCueWire(
+                    slot_index=idx_s,
+                    text=txt_m,
+                    emphasis_word=txt_m.split()[1].upper(),
+                    emotion=mock_emos[idx_s % len(mock_emos)],
+                )
+            )
+    else:
+        slots_desc = "\n".join(
+            f"- Slot {sl['slot_index']} (raw {sl['start_raw']:.1f}s, gap={sl['gap_exp_sec']:.1f}s, "
+            f"target={sl['target_words']} words, role={sl['role']}): "
+            f"ON_SCREEN=\"{sl['visual_description']}\" | "
+            f"PREV_LINE=\"{sl['prev_line']}\" | NEXT_LINE=\"{sl['next_line']}\""
+            for sl in slots
+        )
+        prompt = (
+            "You are Kiko, a sharp, funny Pixar-style 3D cat movie narrator. "
+            f"Film: '{work_title}'. Story summary: {story_logline}\n\n"
+            "Write ONE crisp, grounded bridge commentary cue for EACH silent gap slot below so the Short flows "
+            "with ZERO dead air (<= 2.2s gaps).\n"
+            f"{slots_desc}\n\n"
+            "STRICT RULES:\n"
+            "1. Stay STRICTLY within each slot's exact `target` word count (short and punchy!).\n"
+            "2. Ground 100% in ON_SCREEN and Story summary — NEVER invent fake plot details or motivations.\n"
+            "3. Sound like a genuinely funny human friend (dry understatement, inner monologue, or sharp visual roast). "
+            "Do NOT repeat PREV_LINE or NEXT_LINE.\n"
+            "4. NEVER mention credits, follow, subscribe, comments, or 'Part 2'.\n"
+            "5. NEVER use clichés: big mistake, bad idea, plot twist, buckle up, pure chaos, pure madness, "
+            "unbelievable, little did, instant karma, wild ride, absolute cinema, you can't make this up.\n"
+            "6. Pick `emotion` from: smug, shocked, laughing, horrified, hyped, disgusted, suspicious, facepalm, sad.\n"
+            "Return ONLY valid JSON matching the schema."
+        )
+        try:
+            raw_resp = call_gemini_structured(
+                prompt,
+                [],
+                _GeminiGapFillWire,
+                config,
+                label=label,
+            )
+            wire = _GeminiGapFillWire(**raw_resp)
+            generated_items = list(wire.cues)
+        except Exception as exc:
+            log.warning("Surgical dead-air gap-fill LLM call failed (%s); skipping surgical patch.", exc)
+            return script, 0
+
+    by_slot = {int(item.slot_index): item for item in generated_items}
+    new_cues = [c.model_copy(deep=True) for c in script.cues]
+    added = 0
+    for sl in slots:
+        item = by_slot.get(int(sl["slot_index"]))
+        if item is None:
+            continue
+        txt = re.sub(r"\s+", " ", str(item.text or "")).strip()
+        if len(txt.split()) < 3:
+            continue
+        low = txt.lower()
+        if PLACEHOLDER_REGEX.search(txt):
+            continue
+        if any(cl in low for cl in BANNED_COMMENTARY_CLICHES):
+            continue
+        if any(fb in low for fb in _GAP_FILL_FORBIDDEN_SUBSTRS):
+            continue
+        toks = _tokenize_words(txt)
+        if len(toks) >= 3 and any(
+            (len(toks & et) / max(1, max(len(toks), len(et)))) > 0.70 for et in existing_tokens if len(et) >= 3
+        ):
+            continue
+
+        em = str(item.emotion or "smug").strip().lower()
+        if em not in _VALID_KIKO_EMOTIONS:
+            em = "smug"
+        emph = _pick_emphasis_word(txt, str(item.emphasis_word or ""))
+        new_cues.append(
+            CommentaryCue(
+                cue_id=len(new_cues) + 1,
+                visual_event_sec=float(sl["visual_event_sec"]),
+                visual_event_end_sec=float(sl["visual_event_end_sec"]),
+                start_sec=float(sl["start_raw"]),
+                max_duration_sec=min(3.0, max(1.6, float(sl["gap_exp_sec"]) - 0.35)),
+                text=txt,
+                emphasis_word=emph,
+                emotion=em,  # type: ignore[arg-type]
+                pause_emotion="suspicious" if em != "suspicious" else "smug",
+                freeze_frame=False,
+                freeze_duration_sec=0.0,
+            )
+        )
+        existing_tokens.append(toks)
+        added += 1
+
+    if added == 0:
+        return script, 0
+
+    new_cues.sort(key=lambda c: float(c.start_sec))
+    for new_id, c in enumerate(new_cues, start=1):
+        c.cue_id = new_id
+    patched = script.model_copy(deep=True)
+    patched.cues = new_cues
+    log.info("Surgically inserted %d grounded bridge cue(s) to close %d dead-air gap(s).", added, len(raw_gaps))
+    return patched, added
+
+
 def audit_narration_scene_alignment(
     video_proxy_path: Path | None,
     timings: list[dict[str, Any]],

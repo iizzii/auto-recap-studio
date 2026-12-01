@@ -232,3 +232,71 @@ def test_full_dry_run_story_first_validator_script() -> None:
     assert rep["negative_cases_caught"]["bad_hook"] >= 1
     assert rep["negative_cases_caught"]["broken_story_and_lying_badge"] >= 1
     assert rep["negative_cases_caught"]["dead_air_and_bloat"] >= 1
+
+
+def test_surgical_dead_air_gap_filler_closes_gaps_across_freeze_offset() -> None:
+    """fill_dead_air_gaps_surgically maps expanded gaps back to raw seconds and closes >2.5s gaps cleanly."""
+    from pipeline import chapter_commentator
+    from pipeline.models import ChapterCommentaryScript, CommentaryCue
+
+    script = ChapterCommentaryScript(
+        genre="comedy",
+        voice_name="en-US-ChristopherNeural",
+        voice_rate="+8%",
+        chapter_title="Part 1",
+        top_headline="HE PICKED THE WRONG BUNNY",
+        cues=[
+            CommentaryCue(
+                cue_id=1, start_sec=0.0, visual_event_sec=0.0, visual_event_end_sec=2.5,
+                max_duration_sec=2.5, text="They picked the wrong giant bunny today!",
+                emphasis_word="WRONG", emotion="shocked", pause_emotion="suspicious",
+            ),
+            CommentaryCue(
+                cue_id=2, start_sec=10.0, visual_event_sec=9.5, visual_event_end_sec=12.0,
+                max_duration_sec=2.5, text="Freeze right there on that butterfly squash.",
+                emphasis_word="SQUASH", emotion="horrified", pause_emotion="shocked",
+                freeze_frame=True, freeze_duration_sec=3.0,
+            ),
+            CommentaryCue(
+                cue_id=3, start_sec=18.0, visual_event_sec=12.0, visual_event_end_sec=20.0,
+                max_duration_sec=2.5, text="Now he marches into the woods for payback.",
+                emphasis_word="PAYBACK", emotion="smug", pause_emotion="suspicious",
+            ),
+        ],
+    )
+    freezes = [{"raw_time_sec": 10.0, "expanded_start_sec": 10.0, "expanded_end_sec": 13.0, "freeze_dur_sec": 3.0}]
+    # Expanded gap between cue 2 (ends 12.6s) and cue 3 (starts 21.0s) is 8.4s -> should insert 2 raw cues in (10..18s)
+    timings = [
+        {"cue_id": 1, "start_sec": 0.0, "end_sec": 2.3, "text": script.cues[0].text},
+        {"cue_id": 2, "start_sec": 10.1, "end_sec": 12.6, "text": script.cues[1].text},
+        {"cue_id": 3, "start_sec": 21.0, "end_sec": 23.0, "text": script.cues[2].text},
+    ]
+    clips_raw = [
+        {"role": "setup", "chapter_start_sec": 0.0, "chapter_end_sec": 10.0, "visual_description": "Sunny morning"},
+        {"role": "inciting_incident", "chapter_start_sec": 10.0, "chapter_end_sec": 20.0, "visual_description": "Bullies laugh"},
+    ]
+    clips_exp = [
+        {"role": "setup", "chapter_start_sec": 0.0, "chapter_end_sec": 10.0},
+        {"role": "inciting_incident", "chapter_start_sec": 13.0, "chapter_end_sec": 23.0},
+    ]
+    patched, added = chapter_commentator.fill_dead_air_gaps_surgically(
+        script=script,
+        timings=timings,
+        freeze_events=freezes,
+        raw_chapter_duration=20.5,
+        expanded_duration=23.5,
+        ordered_clips_meta=clips_raw,
+        expanded_clips_meta=clips_exp,
+        work_title="Big Buck Bunny",
+        story_logline="A gentle bunny gets payback on forest bullies.",
+        config={},
+        scene_cuts=[10.0, 14.0],
+        mock_llm=True,
+    )
+    assert added >= 3  # Closes both the 2.3..10.1s (7.8s) gap and 12.6..21.0s (8.4s) gap!
+    assert len(patched.cues) == len(script.cues) + added
+    # Every newly inserted cue lies strictly inside raw bounds and stays sorted by start_sec
+    starts = [c.start_sec for c in patched.cues]
+    assert starts == sorted(starts)
+    assert all(0.0 <= s < 20.5 for s in starts)
+

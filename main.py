@@ -1135,6 +1135,90 @@ def run_chapter_commentary(
             json.dumps(qv_report_dict, indent=2) + "\n", encoding="utf-8"
         )
 
+        # 5c. Surgical dead-air gap-fill (up to 2 fast rounds): closes isolated >2.5s silent gaps in ~4s
+        # without discarding an otherwise grounded, ON-TIME, zero-cliche script!
+        max_gap_cfg = float(cc_cfg.get("max_silent_gap_sec", 2.5))
+        max_imp_cfg = float(cc_cfg.get("max_impact_gap_sec", 3.5))
+        for gf_round in range(1, 3):
+            if mock_llm:
+                break
+            bad_gaps = list((qv_res.checks.get("pacing_and_dead_air") or {}).get("bad_gaps", []))
+            cur_share = float(expansion_meta.get("commentary_share", 0.0))
+            if not bad_gaps or cur_share >= max_share_req - 0.03:
+                break
+            patched_script, added_cnt = chapter_commentator.fill_dead_air_gaps_surgically(
+                script=script,
+                timings=timings,
+                freeze_events=freeze_events,
+                raw_chapter_duration=assembled_dur,
+                expanded_duration=expanded_dur,
+                ordered_clips_meta=ordered_clips_meta,
+                expanded_clips_meta=expanded_clips_meta,
+                work_title=rights_rec.work_title,
+                story_logline=blueprint.logline,
+                config=cfg,
+                busy_intervals=busy_intervals,
+                scene_cuts=chapter_scene_cuts,
+                max_gap_sec=max_gap_cfg,
+                max_impact_gap_sec=max_imp_cfg,
+                mock_llm=mock_llm,
+                label=f"gap_fill_p{part_plan.part_number}_pass{synth_pass}_r{gf_round}",
+            )
+            if added_cnt <= 0:
+                break
+            script = patched_script
+            (out_dir / f"part{part_plan.part_number}_script.json").write_text(
+                script.model_dump_json(indent=2) + "\n", encoding="utf-8"
+            )
+            full_wav, timings_json, ass_path = chapter_commentator.synthesize_timed_commentary(
+                script,
+                assembled_dur,
+                part_work,
+                cfg,
+                mock_tts=mock_tts,
+                busy_intervals=busy_intervals,
+                scene_cuts=chapter_scene_cuts,
+                seam_y=None,
+            )
+            timings = json.loads(timings_json.read_text(encoding="utf-8"))
+            expansion_meta = json.loads((part_work / "03_timeline_expansion.json").read_text(encoding="utf-8"))
+            expanded_dur = float(expansion_meta["expanded_duration_sec"])
+            freeze_events = list(expansion_meta.get("freeze_events", []))
+            expanded_clips_meta = []
+            for cm in ordered_clips_meta:
+                raw_cs = float(cm.get("chapter_start_sec", 0.0))
+                raw_ce = float(cm.get("chapter_end_sec", raw_cs))
+                s_shift = sum(float(fe["freeze_dur_sec"]) for fe in freeze_events if float(fe["raw_time_sec"]) <= raw_cs + 1e-4)
+                e_shift = sum(float(fe["freeze_dur_sec"]) for fe in freeze_events if float(fe["raw_time_sec"]) <= raw_ce + 1e-4)
+                expanded_clips_meta.append(
+                    {
+                        **cm,
+                        "chapter_start_sec": round(raw_cs + s_shift, 3),
+                        "chapter_end_sec": round(raw_ce + e_shift, 3),
+                    }
+                )
+            exp_callout_t = None
+            if callout_start_sec is not None:
+                cs_val = float(callout_start_sec)
+                c_shift = sum(float(fe["freeze_dur_sec"]) for fe in freeze_events if float(fe["raw_time_sec"]) <= cs_val + 1e-4)
+                exp_callout_t = round(cs_val + c_shift, 2)
+            qv_res = qa_validator.validate_storyboard_and_audio(
+                blueprint=blueprint,
+                part_plan=part_plan,
+                script=script,
+                timings=timings,
+                total_duration_sec=expanded_dur,
+                config=cfg,
+                chapter_video_path=None if mock_llm else chapter_raw,
+                timeline_clips=expanded_clips_meta,
+                callout_start_sec=exp_callout_t,
+                mock_mode=mock_llm,
+            )
+            qv_report_dict = qv_res.model_dump()
+            (out_dir / f"part{part_plan.part_number}_qa_validator.json").write_text(
+                json.dumps(qv_report_dict, indent=2) + "\n", encoding="utf-8"
+            )
+
         if mock_llm:
             break
 

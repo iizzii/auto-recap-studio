@@ -205,7 +205,7 @@ def call_gemini_structured(
     HTTP status code, model name, and error snippet if all retries fail.
     """
     api_keys: list[tuple[str, str]] = []
-    for env_k in ("GEMINI_API_KEY", "GEMINI_API_KEY1"):
+    for env_k in ("GEMINI_API_KEY2", "GEMINI_API_KEY", "GEMINI_API_KEY1"):
         val = os.environ.get(env_k, "").strip()
         if val and all(val != existing for _, existing in api_keys):
             api_keys.append((env_k, val))

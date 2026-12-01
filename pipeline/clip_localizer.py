@@ -141,6 +141,17 @@ def localize_crux_clips(
             new_e = p_t + 2.8
             new_s = new_e - target_dur
         new_s, new_e = content_bounds.clamp_range_to_bounds(new_s, new_e, bounds)
+        crux_pk = float(m.peak_moment_sec)
+        if not (new_s - 0.5 <= crux_pk <= new_e + 0.5) and abs(p_t - crux_pk) > 4.0:
+            log.info(
+                "Rejecting localization for C%02d: window [%.1f-%.1fs] would drop crux peak @%.1fs (seen: %s).",
+                m.crux_id,
+                new_s,
+                new_e,
+                crux_pk,
+                loc.what_is_seen[:80],
+            )
+            continue
         if new_e - new_s < 3.0:
             continue
         old = (c.src_start_sec, c.src_end_sec, c.peak_moment_sec)

@@ -1574,6 +1574,115 @@ def assemble_condensed_chapter(
     return chapter_raw, map_path, timeline_map
 
 
+def _measure_clip_luma_motion(source_path: Path, start_sec: float, end_sec: float) -> tuple[float, float]:
+    """Measure 4-frame OpenCV (mean_luma, mean_motion) using the exact same formula as qa_validator.check_viral_hook."""
+    import cv2
+    import numpy as np
+
+    dur = max(0.4, float(end_sec) - float(start_sec))
+    offsets = (0.15, 0.75, 1.35, 1.95) if dur >= 2.0 else (0.1 * dur, 0.35 * dur, 0.65 * dur, 0.9 * dur)
+    cap = cv2.VideoCapture(str(source_path))
+    if not cap.isOpened():
+        return (100.0, 5.0)
+    grays: list[Any] = []
+    try:
+        for off in offsets:
+            ts = max(0.0, float(start_sec) + min(dur - 0.05, off))
+            cap.set(cv2.CAP_PROP_POS_MSEC, ts * 1000.0)
+            ok, fr = cap.read()
+            if ok and fr is not None:
+                grays.append(cv2.cvtColor(cv2.resize(fr, (160, 90), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY))
+    finally:
+        cap.release()
+    if not grays:
+        return (100.0, 5.0)
+    luma = float(np.mean([g.mean() for g in grays]))
+    motion = (
+        float(
+            np.mean(
+                [
+                    float(np.abs(grays[k + 1].astype(np.float32) - grays[k].astype(np.float32)).mean())
+                    for k in range(len(grays) - 1)
+                ]
+            )
+        )
+        if len(grays) >= 2
+        else 5.0
+    )
+    return (round(luma, 1), round(motion, 2))
+
+
+def _ensure_active_hook_window(
+    source_path: Path,
+    hs: float,
+    he: float,
+    ordered_clips: list[Any],
+    bounds: Any,
+    *,
+    min_luma: float = 34.0,
+    min_motion: float = 2.2,
+) -> tuple[float, float]:
+    """Upgrade a dark or static 0.0s flash-forward hook clip to the brightest high-motion 2.5s window in this part."""
+    from pipeline import content_bounds
+
+    if not source_path.exists():
+        return (hs, he)
+    cur_luma, cur_motion = _measure_clip_luma_motion(source_path, hs, he)
+    if cur_luma >= min_luma and cur_motion >= min_motion:
+        return (hs, he)
+
+    target_dur = round(max(2.0, min(2.8, he - hs)), 2)
+    candidates: list[tuple[float, float, int]] = []
+    non_setup = [c for c in ordered_clips if str(getattr(c, "role", "")).lower() != "setup"]
+    pool = non_setup or list(ordered_clips)
+    for cl in pool:
+        cs = float(getattr(cl, "src_start_sec", 0.0))
+        ce = float(getattr(cl, "src_end_sec", cs))
+        if ce - cs < 2.0:
+            continue
+        is_setup = 0 if str(getattr(cl, "role", "")).lower() == "setup" else 1
+        pk = getattr(cl, "peak_moment_sec", None)
+        anchors = [cs + 0.25, 0.5 * (cs + ce) - target_dur * 0.5, ce - target_dur - 0.15]
+        if pk is not None:
+            anchors.insert(0, float(pk) - target_dur * 0.45)
+            anchors.insert(1, float(pk) - 0.35)
+        for a in anchors:
+            cand_s = max(cs, min(ce - target_dur, a))
+            cand_s, cand_e = content_bounds.clamp_range_to_bounds(cand_s, cand_s + target_dur, bounds)
+            if cand_e - cand_s >= 1.9:
+                candidates.append((round(cand_s, 2), round(cand_e, 2), is_setup))
+
+    best_score = (1 if cur_luma >= min_luma else 0, 1 if cur_motion >= min_motion else 0, 0, cur_motion, cur_luma)
+    best_win = (hs, he)
+    best_metrics = (cur_luma, cur_motion)
+    seen: set[tuple[float, float]] = set()
+    for cand_s, cand_e, is_non_setup in candidates:
+        key = (round(cand_s, 1), round(cand_e, 1))
+        if key in seen:
+            continue
+        seen.add(key)
+        lm, mo = _measure_clip_luma_motion(source_path, cand_s, cand_e)
+        sc = (1 if lm >= min_luma else 0, 1 if mo >= min_motion else 0, is_non_setup, mo, lm)
+        if sc > best_score:
+            best_score = sc
+            best_win = (cand_s, cand_e)
+            best_metrics = (lm, mo)
+
+    if best_win != (hs, he):
+        log.info(
+            "Upgraded static/dark 0.0s hook clip [%.1f-%.1fs] (luma=%.1f, motion=%.2f) -> [%.1f-%.1fs] (luma=%.1f, motion=%.2f).",
+            hs,
+            he,
+            cur_luma,
+            cur_motion,
+            best_win[0],
+            best_win[1],
+            best_metrics[0],
+            best_metrics[1],
+        )
+    return best_win
+
+
 def assemble_blueprint_chapter(
     source_path: Path,
     part_plan: Any,
@@ -1598,6 +1707,10 @@ def assemble_blueprint_chapter(
         he = round(min(float(bounds.story_end_sec), hs + 2.4), 2)
     elif he - hs > 3.2:
         he = round(hs + 2.6, 2)
+    if not mock_whisper:
+        hs, he = _ensure_active_hook_window(source_path, hs, he, list(part_plan.ordered_clips or []), bounds)
+        hook.hook_visual_clip_start = hs
+        hook.hook_visual_clip_end = he
 
     all_segs: list[SceneSegment] = [
         SceneSegment(

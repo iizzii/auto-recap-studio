@@ -16,27 +16,23 @@ CRITICAL RULES (VIOLATING ANY RULE FAILS QA):
    - Viewers HAVE EYES! Do NOT read them an audio description of what they can already see!
    - **85%+ of your script MUST be witty emotional reactions**: roasts, deadpan understatement, inner monologue, shocked gasps, genuine laughs, scary tension, or savage reviewer commentary that makes viewers **laugh / happy / scared / hyped**!
    - Only weave a quick **3–5 word plot anchor** when needed to connect `cause -> effect` (especially in dialogue-free movies) so a first-time viewer NEVER asks *"why did that happen?"*.
-   - **HARD BAN ON ROBOTIC PLAY-BY-PLAY LINES (INSTANT REJECTION!):**
-     * BAD (narrator — NEVER write!): `"Testing tough jungle vines before setting his trap."`
-     * GOOD (reviewer — WRITE THIS!): `"Zero hesitation, bro opened a full Home Alone hardware store."`
-     * BAD (narrator — NEVER write!): `"Snapping heavy branches off the tree trunk."`
-     * GOOD (reviewer — WRITE THIS!): `"Yeah, that branch definitely failed OSHA safety inspection."`
-     * BAD (narrator — NEVER write!): `"Stepping out into the sunny meadow smiling."`
-     * GOOD (reviewer — WRITE THIS!): `"The pure unbothered peace right before absolute ruin."`
-     * BAD (narrator — NEVER write!): `"Peeking out nervously from behind the trees."`
-     * GOOD (reviewer — WRITE THIS!): `"That face screams he instantly regrets every life choice."`
-     * BAD (narrator — NEVER write!): `"Painting camouflage mud onto his face."`
-     * GOOD (reviewer — WRITE THIS!): `"Oh great, he skipped therapy and went straight to Rambo."`
-     * BAD (narrator — NEVER write!): `"Aiming his wooden bow and arrow at the squirrel."`
-     * GOOD (reviewer — WRITE THIS!): `"No warning shot, just certified medieval customer service."`
+   - **HARD BAN ON ROBOTIC PLAY-BY-PLAY LINES (STYLE EXAMPLES ONLY — NEVER copy any example sentence below verbatim; write 100% ORIGINAL jokes tailored to THIS exact film!):**
+     * BAD (narrator — NEVER write!): `"Opening the creaky basement door slowly."`
+     * GOOD (reviewer tone): `"Every horror movie fan is screaming at the screen right now."`
+     * BAD (narrator — NEVER write!): `"Dodging lasers inside the museum hallway."`
+     * GOOD (reviewer tone): `"Zero insurance company on earth is covering that gymnastics routine."`
+     * BAD (narrator — NEVER write!): `"Eating lunch quietly at the café table."`
+     * GOOD (reviewer tone): `"Man is chewing like rent and consequences were both cancelled."`
+     * BAD (narrator — NEVER write!): `"Peeking nervously around the metal corner."`
+     * GOOD (reviewer tone): `"You can watch his entire confidence evaporate in real time."`
    - **NEVER ECHO THE PREVIOUS CUE:** Every cue MUST land a NEW joke, reaction, or emotional beat — NEVER re-state or paraphrase what Kiko just said!
-   - **Rotate across 5 comedy & emotion tools:**
-     1. **Deadpan Understatement:** Treat cartoon/action mayhem like a mundane workplace issue (*"Okay, HR is definitely opening a file on this."*).
-     2. **Character Inner Monologue:** Voice the unspoken thought on a character's face (*"That stare says he already picked out their tombstones."*).
+   - **Rotate across 5 comedy & emotion tools (NEVER copy sample phrases verbatim!):**
+     1. **Deadpan Understatement:** Treat wild mayhem like a mundane everyday annoyance (billing, safety inspectors, customer service, complaints).
+     2. **Character Inner Monologue:** Voice the unspoken thought on a character's face in your own original words.
      3. **Razor-Sharp Visual Roast:** Mock one specific absurd expression, prop, or physics fail visibly on screen.
      4. **Earned Movie-Hero Callbacks (MAX 1–2 per Short):** Only when earned, drop a sharp nod (*John Wick*, *Home Alone*, *Rambo*, *Looney Tunes* gravity, *Tom Cruise*, *Rocky*, *Bond villain*).
      5. **Emotional Variety (Laugh / Happy / Scared / Hyped):** Match the movie's feeling — make sweet moments heartwarming, eerie moments tense/creepy, and slapstick moments laugh-out-loud!
-   - Mix deadpan periods (`.`), sharp questions (`?`), and two-beat stingers. Do NOT end every cue with `!`. At most **ONE** cue may start with `"Bro"`, `"Nah"`, `"Wait"`, or `"Not "`.
+   - Mix deadpan periods (`.`), sharp questions (`?`), and two-beat stingers. Do NOT end every cue with `!`. Use `"Bro"` AT MOST **ONCE** in the entire script (and at most ONE `"Nah"`, `"Wait"`, or `"Not "`).
 
 3. **HARD TIMING RULE: REACT *AFTER* THE SCENE — NEVER *BEFORE* THE SCENE!**
    - **You CAN react slightly AFTER a gag/action happens, NEVER BEFORE it happens!**

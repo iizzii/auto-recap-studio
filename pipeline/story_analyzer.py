@@ -454,6 +454,106 @@ def deduplicate_and_promote_crux_moments(
     return [m.model_copy(update={"crux_id": i}) for i, m in enumerate(merged, start=1)]
 
 
+def reconcile_crux_with_beat_log(
+    crux_moments: list[CruxMoment],
+    beats: list[SceneEntry],
+    bounds: ContentBounds,
+    *,
+    min_score: float = 7.5,
+    max_crux_sec: float = 24.0,
+) -> list[CruxMoment]:
+    """Make sure every high-value funny/action beat seen in the dense beat log is FULLY covered by a crux moment.
+
+    - If a crux overlaps a high-value beat but ends before the beat does (e.g. crux stops at the trigger while the
+      beat continues to the actual hit), extend the crux end to the beat end (never into the next crux).
+    - If no crux overlaps a high-value beat at all, promote the beat itself to a must-include crux moment.
+    """
+    out = sorted((m.model_copy() for m in crux_moments), key=lambda m: m.start_sec)
+    next_id = max((m.crux_id for m in out), default=0) + 1
+    lo_b, hi_b = float(bounds.story_start_sec), float(bounds.story_end_sec)
+
+    for b in sorted(beats or [], key=lambda x: x.start_sec):
+        if getattr(b, "is_filler", False):
+            continue
+        fun = float(getattr(b, "funny_score", 0.0) or 0.0)
+        act = float(getattr(b, "action_intensity", 0.0) or 0.0)
+        if max(fun, act) < min_score:
+            continue
+        bs, be = max(lo_b, float(b.start_sec)), min(hi_b, float(b.end_sec))
+        b_dur = be - bs
+        if b_dur < 1.5:
+            continue
+
+        best_i, best_ov = -1, 0.0
+        for i, m in enumerate(out):
+            ov = max(0.0, min(be, m.end_sec) - max(bs, m.start_sec))
+            if ov > best_ov:
+                best_i, best_ov = i, ov
+        peak_inside = best_i >= 0 and bs <= out[best_i].peak_moment_sec <= be
+
+        if best_i >= 0 and (best_ov >= 0.35 * b_dur or peak_inside):
+            m = out[best_i]
+            if be > m.end_sec + 0.5:
+                nxt_starts = [o.start_sec for o in out if o.start_sec > m.start_sec + 0.5 and o.crux_id != m.crux_id]
+                cap_e = min([m.start_sec + max_crux_sec, *[s + 1.0 for s in nxt_starts if s > m.end_sec]])
+                new_e = round(min(be, cap_e), 2)
+                if new_e > m.end_sec + 0.5:
+                    log.info(
+                        "Extending crux C%02d '%s' end %.1fs -> %.1fs to cover full high-value beat [%.1f-%.1fs] (fun=%.0f act=%.0f).",
+                        m.crux_id,
+                        m.title,
+                        m.end_sec,
+                        new_e,
+                        bs,
+                        be,
+                        fun,
+                        act,
+                    )
+                    out[best_i] = m.model_copy(
+                        update={
+                            "end_sec": new_e,
+                            "funny_score": max(m.funny_score, int(round(fun))),
+                            "action_score": max(m.action_score, int(round(act))),
+                            "must_include": True,
+                            "recommended_min_sec": max(float(m.recommended_min_sec), min(20.0, new_e - m.start_sec)),
+                        }
+                    )
+            continue
+
+        # No crux covers this high-value beat: promote it so the planner can never skip it
+        ps = max(bs, be - 18.0)
+        summary = str(getattr(b, "summary", "") or "High-value funny/action sequence").strip()
+        new_m = CruxMoment(
+            crux_id=next_id,
+            start_sec=round(ps, 2),
+            end_sec=round(be, 2),
+            category="comedy_gag" if fun >= act else "action_setpiece",  # type: ignore[arg-type]
+            title=summary[:60] or "Action sequence",
+            what_happens=summary[:300] or "High-value funny/action sequence",
+            characters_involved=list(getattr(b, "characters", []) or [])[:6],
+            peak_moment_sec=round(ps + 0.7 * (be - ps), 2),
+            importance_score=7,
+            funny_score=max(1, min(10, int(round(fun)))),
+            action_score=max(1, min(10, int(round(act)))),
+            must_include=True,
+            recommended_min_sec=max(4.0, min(16.0, be - ps)),
+        )
+        log.info(
+            "Promoting uncovered high-value beat [%.1f-%.1fs] (fun=%.0f act=%.0f) to must-include crux C%02d: %s",
+            ps,
+            be,
+            fun,
+            act,
+            next_id,
+            summary[:90],
+        )
+        out.append(new_m)
+        out.sort(key=lambda m: m.start_sec)
+        next_id += 1
+
+    return out
+
+
 def recommend_series_structure(
     crux_moments: list[CruxMoment],
     bounds: ContentBounds,
@@ -525,7 +625,7 @@ def compute_part_duration_budget(
     if analysis is not None and analysis.crux_moments and total_parts >= 1:
         must_beats = [m for m in analysis.crux_moments if m.must_include]
         req_raw_total = sum(
-            max(float(m.recommended_min_sec), min(12.5, float(m.end_sec) - float(m.start_sec)))
+            max(float(m.recommended_min_sec), min(18.0, float(m.end_sec) - float(m.start_sec)))
             for m in must_beats
         )
         per_part_need = (req_raw_total / float(total_parts)) + 6.0
@@ -977,6 +1077,9 @@ def analyze_full_story(
         plot_summary = " ".join(chunk_summaries)
         causal_chain = [f"{m.title}: {m.cause} -> {m.effect}" for m in final_crux if m.cause or m.effect]
         main_twists = [m.title for m in final_crux if m.category in {"twist_reveal", "resolution_payoff"}]
+
+    # Never truncate or drop a high-value funny/action sequence the dense beat log saw end-to-end
+    final_crux = reconcile_crux_with_beat_log(final_crux, dedup_beats, bounds)
 
     antag_count = sum(1 for ch in characters if ch.role == "antagonist" or ch.must_show_fate)
     rec_parts, rec_target = recommend_series_structure(

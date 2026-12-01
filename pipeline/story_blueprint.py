@@ -775,10 +775,11 @@ def _inject_missing_crux_moments(
                     break
                 target_idx = p_idx
 
-        # Build tightly-framed clip guaranteed to contain m.peak_moment_sec + setup + reaction
-        win_len = max(float(m.recommended_min_sec), min(9.5, float(m.end_sec) - float(m.start_sec)))
-        cs = max(float(m.start_sec), float(m.peak_moment_sec) - win_len * 0.58)
-        ce = min(float(m.end_sec), cs + win_len)
+        # Build clip covering setup/trigger -> payoff -> aftermath (payoff-first: aftermath tail is never sacrificed)
+        win_len = max(float(m.recommended_min_sec), min(16.0, float(m.end_sec) - float(m.start_sec)))
+        post = min(4.5, max(2.8, float(m.end_sec) - float(m.peak_moment_sec)))
+        ce = min(float(bounds.story_end_sec), float(m.peak_moment_sec) + post)
+        cs = max(float(m.start_sec), ce - win_len)
         if ce < m.peak_moment_sec + 1.4:
             ce = min(float(bounds.story_end_sec), m.peak_moment_sec + 1.5)
             cs = max(float(bounds.story_start_sec), min(cs, ce - win_len))
@@ -855,6 +856,77 @@ def _inject_missing_crux_moments(
             _tag_clips_with_crux_metadata(cl, crux_moments)
 
     return injected
+
+
+_PAYOFF_IMPACT_CATEGORIES: frozenset[str] = frozenset(
+    {"villain_defeat", "comedy_gag", "action_setpiece", "inciting_offense", "climax"}
+)
+
+
+def _ensure_crux_payoff_coverage(
+    clips: list[PlannedClip],
+    crux_moments: list[CruxMoment],
+    bounds: ContentBounds,
+) -> int:
+    """Expand the clip holding each must-include crux so it shows the payoff + aftermath (and chain-gag trigger).
+
+    The planner and budget trimming sometimes keep only the trigger of a gag (arrow fired) and cut the punchline
+    (log hits the squirrel). This guarantees [peak - lead-in, peak + aftermath] is on screen, never cutting into a
+    neighbouring clip by more than it can afford.
+    """
+    if not clips or not crux_moments:
+        return 0
+    clips.sort(key=lambda c: c.src_start_sec)
+    expanded = 0
+    for m in crux_moments:
+        if not m.must_include or m.category == "setup":
+            continue
+        pk = float(m.peak_moment_sec)
+        holder_i = next(
+            (i for i, c in enumerate(clips) if (c.src_start_sec - 0.6) <= pk <= (c.src_end_sec + 0.6)),
+            None,
+        )
+        if holder_i is None:
+            continue
+        c = clips[holder_i]
+        is_impact = m.category in _PAYOFF_IMPACT_CATEGORIES
+        tail = 2.8 if is_impact else 1.8
+        need_e = min(float(bounds.story_end_sec), max(pk + tail, min(float(m.end_sec), pk + 4.5)))
+        need_s = max(float(bounds.story_start_sec), float(m.start_sec) if is_impact else pk - 2.0, pk - 14.0)
+        need_s = min(need_s, pk - 2.0)
+
+        prev_end = clips[holder_i - 1].src_end_sec if holder_i > 0 else float(bounds.story_start_sec)
+        new_s = round(max(prev_end, min(c.src_start_sec, need_s)), 2)
+        new_e = round(max(c.src_end_sec, need_e), 2)
+        if new_s < c.src_start_sec - 0.2 or new_e > c.src_end_sec + 0.2:
+            log.info(
+                "Payoff coverage: expanding clip [%.1f-%.1fs] -> [%.1f-%.1fs] so crux C%02d '%s' shows its payoff @%.1fs.",
+                c.src_start_sec,
+                c.src_end_sec,
+                new_s,
+                new_e,
+                m.crux_id,
+                m.title,
+                pk,
+            )
+            c.src_start_sec = new_s
+            c.src_end_sec = new_e
+            c.peak_moment_sec = round(pk, 2)
+            if m.crux_id not in c.crux_ids:
+                c.crux_ids.append(m.crux_id)
+            expanded += 1
+            # Push the following clip forward so footage is never repeated
+            j = holder_i + 1
+            while j < len(clips) and clips[j].src_start_sec < c.src_end_sec:
+                nxt = clips[j]
+                nxt.src_start_sec = round(c.src_end_sec, 2)
+                if nxt.src_end_sec - nxt.src_start_sec < 1.5:
+                    clips.pop(j)
+                    continue
+                if nxt.peak_moment_sec is not None and nxt.peak_moment_sec < nxt.src_start_sec:
+                    nxt.peak_moment_sec = round(nxt.src_start_sec, 2)
+                j += 1
+    return expanded
 
 
 def sanitize_story_blueprint(
@@ -1092,6 +1164,10 @@ def sanitize_story_blueprint(
                         break
                 if not trimmed_any:
                     break
+
+        # Final guard: every must-include crux clip must show its payoff hit + aftermath (never trimmed away!)
+        if crux_moments:
+            _ensure_crux_payoff_coverage(clamped_clips, crux_moments, bounds)
 
         # Renumber clip_ids cleanly
         for new_i, c in enumerate(clamped_clips, start=1):

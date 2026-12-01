@@ -157,10 +157,15 @@ def refine_crux_windows(
     lead_in_sec: float = 2.0,
     reaction_tail_sec: float = 1.8,
     max_window_sec: float = 10.5,
-    impact_max_window_sec: float = 13.5,
+    impact_max_window_sec: float = 18.0,
     impact_tail_sec: float = 4.5,
 ) -> tuple[list[CruxMoment], dict[str, tuple[float, float]]]:
-    """Snap every CruxMoment to shot cuts using action-first framing (tight lead-in, generous post-peak impact tail)."""
+    """Snap every CruxMoment to shot cuts, anchoring impact beats on the PAYOFF hit while keeping the trigger in frame.
+
+    Chain-reaction gags (arrow fired -> rope released -> log swings -> log HITS squirrel) are often reported with the
+    peak on the trigger. The actual punchline is the last big impact, so we anchor `peak_moment_sec` on the latest
+    major audio spike inside the window and frame [trigger - lead-in, payoff + aftermath] (up to 18s).
+    """
     refined: list[CruxMoment] = []
     window_map: dict[str, tuple[float, float]] = {}
 
@@ -168,6 +173,7 @@ def refine_crux_windows(
         lo_s, hi_e = content_bounds.clamp_range_to_bounds(m.start_sec, m.end_sec, bounds)
         peak = max(lo_s, min(hi_e, float(m.peak_moment_sec)))
         is_impact = m.category in _IMPACT_CRUX_CATEGORIES
+        trigger_t = peak
 
         if audio_envelope and is_impact:
             # 1. If a sharp audio SFX impact spike sits within +-1.6s of the reported peak, lock onto it!
@@ -176,6 +182,7 @@ def refine_crux_windows(
             )
             if spk >= 7.5:
                 peak = round(spk_t, 2)
+            trigger_t = peak
 
             # 2. Catch major trailing slapstick hits (log smack, crash, slam) landing up to +4.5s past hi_e!
             fwd_hi = min(float(bounds.story_end_sec), hi_e + impact_tail_sec)
@@ -184,30 +191,44 @@ def refine_crux_windows(
                 if fwd_spk >= 8.2:
                     hi_e = round(min(float(bounds.story_end_sec), fwd_t + 2.2), 2)
 
+            # 3. Payoff anchoring: the punchline is the LAST major impact, not the trigger that set it off
+            cur_spk = _audio_stats_in_range(audio_envelope, peak - 0.5, peak + 0.5)[1]
+            later = (
+                [p for p in audio_envelope if peak + 1.5 < p[0] <= hi_e and p[2] >= 8.0]
+                if m.category in {"villain_defeat", "comedy_gag", "action_setpiece"}
+                else []
+            )
+            if later:
+                payoff = max(later, key=lambda p: p[0])
+                if payoff[2] >= cur_spk - 0.6:
+                    peak = round(payoff[0], 2)
+                    hi_e = round(min(float(bounds.story_end_sec), max(hi_e, peak + 3.0)), 2)
+
         # Snap start/end gently to nearby PySceneDetect boundaries so cuts feel crisp, never mid-motion
         snapped_s = _snap_to_nearest_cut(lo_s, scene_cuts, max_delta_sec=1.5)
         snapped_e = _snap_to_nearest_cut(hi_e, scene_cuts, max_delta_sec=1.5)
 
         # Guarantee minimum setup lead-in BEFORE peak and reaction/aftermath tail AFTER peak!
         eff_tail = max(reaction_tail_sec, 2.8) if is_impact else reaction_tail_sec
-        min_req_s = max(float(bounds.story_start_sec), peak - lead_in_sec)
+        min_req_s = max(float(bounds.story_start_sec), min(peak, trigger_t) - lead_in_sec)
         min_req_e = min(float(bounds.story_end_sec), peak + eff_tail)
         if snapped_s > min_req_s:
             snapped_s = round(min_req_s, 2)
         if snapped_e < min_req_e:
             snapped_e = round(min_req_e, 2)
 
-        # Action-first window trim when bloated: short wind-up BEFORE peak, generous impact + aftermath AFTER peak!
+        # Window trim when bloated: keep the trigger wind-up (chain gags) + full impact & aftermath after the payoff
         eff_max_win = max(max_window_sec, impact_max_window_sec) if is_impact else max_window_sec
         if snapped_e - snapped_s > eff_max_win:
             if m.category == "resolution_payoff":
                 snapped_s = round(max(snapped_s, snapped_e - eff_max_win), 2)
             else:
-                target_pre = (
-                    min(3.4, max(lead_in_sec, eff_max_win * 0.25))
-                    if is_impact
-                    else min(3.8, max(lead_in_sec, eff_max_win * 0.35))
-                )
+                if is_impact and peak - trigger_t > 1.5:
+                    target_pre = min(eff_max_win - eff_tail, (peak - trigger_t) + lead_in_sec)
+                elif is_impact:
+                    target_pre = min(3.4, max(lead_in_sec, eff_max_win * 0.25))
+                else:
+                    target_pre = min(3.8, max(lead_in_sec, eff_max_win * 0.35))
                 target_post = max(eff_tail, eff_max_win - target_pre)
                 desired_s = max(snapped_s, peak - target_pre)
                 desired_e = min(snapped_e, peak + target_post)

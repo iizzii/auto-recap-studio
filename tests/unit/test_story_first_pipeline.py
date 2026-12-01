@@ -526,8 +526,7 @@ def test_action_first_crux_window_keeps_trailing_slapstick_hit() -> None:
     refined, _ = scene_analyzer.refine_crux_windows([log_trap], [], [], bounds)
     r = refined[0]
     assert r.end_sec >= 334.0, f"Trailing log hit chopped off! Got end_sec={r.end_sec}"
-    assert r.start_sec >= 320.0, f"Bloated setup lead-in kept! Got start_sec={r.start_sec}"
-    assert (r.end_sec - r.start_sec) <= 13.55
+    assert (r.end_sec - r.start_sec) <= 18.05
 
     # Also catches a major trailing audio impact spike landing up to +4.5s past reported end_sec
     short_beat = CruxMoment(
@@ -624,3 +623,93 @@ def test_meme_sfx_planner_and_synthesizer_wav(tmp_path: Path) -> None:
         assert wf.getframerate() == 48000
         pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
         assert int(np.max(np.abs(pcm))) > 1500
+
+
+def test_bbb_log_trap_payoff_anchoring_and_beat_reconcile() -> None:
+    """Regression: crux peaked on the arrow release (318.25s) must extend to the log HIT (~333.75s) + aftermath."""
+    from pipeline import scene_analyzer, story_analyzer
+    from pipeline.models import CruxMoment, SceneEntry
+
+    bounds = ContentBounds(video_duration_sec=596.0, story_start_sec=20.0, story_end_sec=490.0)
+    crux = [
+        CruxMoment(
+            crux_id=10,
+            start_sec=314.88,
+            end_sec=328.38,
+            peak_moment_sec=318.25,
+            category="villain_defeat",
+            title="Log trap",
+            what_happens="Rabbit fires an arrow releasing a swinging log trap.",
+            importance_score=9,
+            funny_score=8,
+            action_score=9,
+            must_include=True,
+        )
+    ]
+    beats = [
+        SceneEntry(
+            scene_id=1,
+            start_sec=315.0,
+            end_sec=335.7,
+            summary="Rabbit shoots an arrow, the log swings through and knocks the bullies away.",
+            funny_score=8.0,
+            action_intensity=9.0,
+        )
+    ]
+    reconciled = story_analyzer.reconcile_crux_with_beat_log(crux, beats, bounds)
+    assert len(reconciled) == 1
+    assert reconciled[0].end_sec >= 335.0, "Crux must be extended to cover the full high-value beat"
+
+    audio_env = [(321.75, -3.0, 10.0), (322.75, -3.0, 10.0), (333.75, -2.0, 10.0)]
+    refined, _ = scene_analyzer.refine_crux_windows(reconciled, [], audio_env, bounds)
+    r = refined[0]
+    assert r.peak_moment_sec >= 333.0, f"Peak must anchor on the log HIT, got {r.peak_moment_sec}"
+    assert r.end_sec >= r.peak_moment_sec + 2.5, "Aftermath after the hit must be kept"
+    assert r.start_sec <= 320.0, "Trigger wind-up (arrow + log swing) must stay in frame"
+    assert (r.end_sec - r.start_sec) <= 18.05
+
+
+def test_reconcile_promotes_uncovered_high_value_beat() -> None:
+    """A funny/action beat with no overlapping crux must be promoted to a must-include crux."""
+    from pipeline import story_analyzer
+    from pipeline.models import SceneEntry
+
+    bounds = ContentBounds(video_duration_sec=300.0, story_start_sec=5.0, story_end_sec=290.0)
+    beats = [
+        SceneEntry(scene_id=1, start_sec=100.0, end_sec=110.0, summary="Hero slips on a banana peel.", funny_score=9.0, action_intensity=4.0),
+        SceneEntry(scene_id=2, start_sec=120.0, end_sec=130.0, summary="Walking across a field.", funny_score=2.0, action_intensity=2.0, is_filler=True),
+    ]
+    out = story_analyzer.reconcile_crux_with_beat_log([], beats, bounds)
+    assert len(out) == 1
+    assert out[0].must_include and out[0].category == "comedy_gag"
+    assert out[0].start_sec <= 100.5 and out[0].end_sec >= 109.5
+
+
+def test_payoff_coverage_expands_trigger_only_clip() -> None:
+    """A planned clip that stops at the trigger must be expanded to show the payoff + aftermath."""
+    from pipeline.models import CruxMoment
+
+    bounds = ContentBounds(video_duration_sec=596.0, story_start_sec=20.0, story_end_sec=490.0)
+    clips = [
+        PlannedClip(clip_id=1, role="rising_action", src_start_sec=314.9, src_end_sec=328.4, visual_description="Log trap", story_purpose="Takedown 1"),
+        PlannedClip(clip_id=2, role="rising_action", src_start_sec=339.3, src_end_sec=349.8, visual_description="Sapling trap", story_purpose="Takedown 2"),
+    ]
+    crux = [
+        CruxMoment(
+            crux_id=10,
+            start_sec=318.5,
+            end_sec=336.5,
+            peak_moment_sec=333.75,
+            category="villain_defeat",
+            title="Log hits squirrel",
+            what_happens="Swinging log smacks the squirrel.",
+            must_include=True,
+        )
+    ]
+    # Peak 333.75 is outside clip 1 (ends 328.4) by >0.6s, so coverage guard can't find a holder;
+    # the injection stage handles that case. Here we simulate a clip that barely reaches the peak.
+    clips[0].src_end_sec = 333.5
+    n = story_blueprint._ensure_crux_payoff_coverage(clips, crux, bounds)
+    assert n == 1
+    assert clips[0].src_end_sec >= 336.5
+    assert clips[1].src_start_sec >= clips[0].src_end_sec

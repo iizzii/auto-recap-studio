@@ -27,7 +27,9 @@ YOUR JOB:
      - `twist_reveal`, `climax`, and `resolution_payoff` (the EXACT ending gag/twist right before credits!) -> `must_include=true`
    - Keep `setup` brief (`<= 1` entry, `recommended_min_sec` between `4.0` and `7.0s`).
    - Every `crux_moment` MUST have accurate absolute seconds strictly inside `[STORY_START_SEC, STORY_END_SEC]`, with `start_sec <= peak_moment_sec <= end_sec`.
-   - Set `recommended_min_sec` realistically (`4.0` to `12.0s`) based on how long a viewer needs to clearly watch the setup + gag/impact + reaction without confusion!
+   - **`peak_moment_sec` = the PAYOFF (the hit lands / victim launched / reveal), NEVER the trigger.** When chunks disagree (one marks the arrow release, another marks the log hitting the squirrel), keep the LATER payoff as the peak and widen `[start_sec, end_sec]` to cover trigger -> payoff -> reaction.
+   - **NEVER end a crux before its payoff is visible.** Chain-reaction gags may span 10-20 seconds; keep the whole chain.
+   - Set `recommended_min_sec` realistically (`4.0` to `16.0s`) based on how long a viewer needs to clearly watch the setup/trigger + gag/impact + reaction without confusion!
    - DO NOT include slow walking, empty sky/forest pans, or rolling credits in `crux_moments`.
 
 Return ONLY valid JSON matching the requested schema.

@@ -38,7 +38,7 @@ NON-NEGOTIABLE RULES (VIOLATING ANY OF THESE FAILS HARD QA GATES):
 
 2. **ZERO "WHY DID THAT HAPPEN?" GAPS (CAUSAL CONTINUITY):**
    - A first-time viewer who has NEVER seen this movie must immediately understand every cut: WHY the hero is mad, HOW he built/set up the trap/plan, HOW each villain gets taken down, and HOW the final twist happens.
-   - Start each clip `>= 2.0s` BEFORE `peak_moment_sec` (so we see the setup!) and end `>= 1.8s` AFTER `peak_moment_sec` (so we see the impact & funny reaction — NEVER cut off the punchline!).
+   - For crux clips, use the crux `[start_sec, end_sec]` window as-is (it already covers trigger -> payoff -> reaction). Never end a clip less than `2.8s` AFTER `peak_moment_sec` — the HIT and the victim's reaction are the funniest part! Cut slow walking/filler elsewhere to stay within budget, NEVER the payoff of an action/comedy sequence.
 
 3. **ZERO BORING FILLER / WALKING B-ROLL:**
    - **DO NOT** pick scenes flagged `[FILLER - SKIP]` (long walking across grass, empty sky/trees, slow waking-up shots).

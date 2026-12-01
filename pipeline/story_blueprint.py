@@ -23,13 +23,16 @@ import numpy as np
 from PIL import Image, ImageDraw
 from pydantic import BaseModel
 
-from pipeline import chapter_commentator, content_bounds
+from pipeline import chapter_commentator, content_bounds, scene_analyzer, story_analyzer
 from pipeline.models import (
     ContentBounds,
+    CruxMoment,
     KikoViralHook,
     PartBlueprintPlan,
     PlannedClip,
+    SceneAnalysisReport,
     SceneEntry,
+    StoryAnalysis,
     StoryBeatRole,
     StoryBlueprint,
 )
@@ -90,6 +93,10 @@ class _GeminiPlannedClipWire(BaseModel):
     visual_description: str
     story_purpose: str
     allow_impact_pause: bool
+    crux_ids: list[int]
+    peak_moment_sec: float
+    funny_score: int
+    action_score: int
 
 
 class _GeminiPartPlanWire(BaseModel):
@@ -446,6 +453,313 @@ def _sanitize_callout_badge(badge: str | None, part_number: int, total_parts: in
     return clean[:38]
 
 
+def _crux_category_to_role(cat: str) -> str:
+    if cat == "setup":
+        return "setup"
+    if cat == "inciting_offense":
+        return "inciting_incident"
+    if cat == "emotional_turn":
+        return "turning_point_cliffhanger"
+    if cat == "climax":
+        return "climax"
+    if cat in {"resolution_payoff", "post_credits_gag"}:
+        return "resolution_payoff"
+    return "rising_action"
+
+
+def _overlap_sec(a_s: float, a_e: float, b_s: float, b_e: float) -> float:
+    return max(0.0, min(a_e, b_e) - max(a_s, b_s))
+
+
+def _partition_crux_across_parts(
+    crux_moments: list[CruxMoment],
+    total_parts: int,
+) -> list[list[CruxMoment]]:
+    """Chronologically distribute crux_moments across `total_parts` acts balancing required duration."""
+    n = max(1, int(total_parts))
+    ordered = sorted(crux_moments, key=lambda m: (m.start_sec, m.peak_moment_sec))
+    if not ordered or n == 1:
+        return [ordered] + [[] for _ in range(n - 1)]
+
+    weights = [
+        max(3.0, min(11.0, float(m.recommended_min_sec if m.recommended_min_sec else (m.end_sec - m.start_sec))))
+        for m in ordered
+    ]
+    total_w = sum(weights)
+    target_w = total_w / float(n)
+    buckets: list[list[CruxMoment]] = [[] for _ in range(n)]
+    cur_part = 0
+    cur_w = 0.0
+    for idx, (m, w) in enumerate(zip(ordered, weights)):
+        remaining_items = len(ordered) - idx
+        remaining_parts = n - cur_part
+        # Keep resolution_payoff in final part and leave >=1 item per remaining part when possible
+        if cur_part < n - 1 and (
+            m.category == "resolution_payoff"
+            or (cur_w >= target_w * 0.88 and buckets[cur_part] and remaining_items >= remaining_parts)
+        ):
+            cur_part += 1
+            cur_w = 0.0
+        buckets[cur_part].append(m)
+        cur_w += w
+    return buckets
+
+
+def _missing_must_include_crux(
+    crux_moments: list[CruxMoment],
+    part_plans: list[PartBlueprintPlan],
+    *,
+    min_overlap_sec: float = 2.5,
+    peak_tolerance_sec: float = 0.65,
+) -> list[CruxMoment]:
+    """Return every must_include CruxMoment missing sufficient overlap or having its peak cut off."""
+    all_clips = [c for pp in part_plans for c in pp.ordered_clips]
+    missing: list[CruxMoment] = []
+    for m in sorted(crux_moments, key=lambda x: (x.start_sec, x.peak_moment_sec)):
+        if not m.must_include:
+            continue
+        crux_dur = max(0.5, float(m.end_sec) - float(m.start_sec))
+        req_ov = min(min_overlap_sec, max(1.2, crux_dur * 0.55))
+        tot_ov = sum(_overlap_sec(c.src_start_sec, c.src_end_sec, m.start_sec, m.end_sec) for c in all_clips)
+        peak_ok = any(
+            (c.src_start_sec - peak_tolerance_sec) <= m.peak_moment_sec <= (c.src_end_sec + peak_tolerance_sec)
+            for c in all_clips
+        )
+        if tot_ov < req_ov or not peak_ok:
+            missing.append(m)
+    return missing
+
+
+def _tag_clips_with_crux_metadata(
+    clips: list[PlannedClip],
+    crux_moments: list[CruxMoment],
+) -> None:
+    """Populate crux_ids, peak_moment_sec, funny_score, and action_score on every overlapping clip."""
+    if not crux_moments:
+        return
+    for c in clips:
+        hits = [m for m in crux_moments if _overlap_sec(c.src_start_sec, c.src_end_sec, m.start_sec, m.end_sec) >= 0.8]
+        if not hits:
+            continue
+        c.crux_ids = sorted(set(c.crux_ids + [m.crux_id for m in hits]))
+        top = max(hits, key=lambda m: (m.must_include, m.importance_score + m.funny_score + m.action_score))
+        if (
+            c.peak_moment_sec is None or not (c.src_start_sec <= c.peak_moment_sec <= c.src_end_sec)
+        ) and (c.src_start_sec <= top.peak_moment_sec <= c.src_end_sec):
+            c.peak_moment_sec = round(float(top.peak_moment_sec), 2)
+        c.funny_score = max(float(c.funny_score), float(max(m.funny_score for m in hits)))
+        c.action_score = max(float(c.action_score), float(max(m.action_score for m in hits)))
+
+
+def _trim_clip_preserving_peak(clip: PlannedClip, trim_sec: float, floor_sec: float) -> bool:
+    """Trim up to `trim_sec` from `clip` AWAY from `peak_moment_sec` so slapstick impacts & twists are NEVER chopped!"""
+    cur_dur = clip.src_end_sec - clip.src_start_sec
+    avail = max(0.0, cur_dur - floor_sec)
+    amt = min(trim_sec, avail)
+    if amt < 0.25:
+        return False
+
+    pk = clip.peak_moment_sec
+    if pk is not None and clip.src_start_sec <= pk <= clip.src_end_sec:
+        pre_slack = max(0.0, (pk - clip.src_start_sec) - 1.8)
+        post_slack = max(0.0, (clip.src_end_sec - pk) - 1.6)
+        if pre_slack + post_slack >= 0.25:
+            take_pre = min(pre_slack, amt * (0.65 if clip.role == "resolution_payoff" else 0.55))
+            rem = amt - take_pre
+            take_post = min(post_slack, rem)
+            rem -= take_post
+            if rem > 0.05:
+                extra_pre = min(max(0.0, pre_slack - take_pre), rem)
+                take_pre += extra_pre
+            if take_pre + take_post >= 0.25:
+                clip.src_start_sec = round(clip.src_start_sec + take_pre, 2)
+                clip.src_end_sec = round(clip.src_end_sec - take_post, 2)
+                return True
+        # Tightly centered around peak — shrink proportionally keeping peak safely inside!
+        pre_max = max(0.0, (pk - clip.src_start_sec) - 0.6)
+        post_max = max(0.0, (clip.src_end_sec - pk) - 0.6)
+        if pre_max + post_max < 0.25:
+            return False
+        ratio_pre = pre_max / (pre_max + post_max)
+        take_pre = min(pre_max, amt * ratio_pre)
+        take_post = min(post_max, amt - take_pre)
+        clip.src_start_sec = round(clip.src_start_sec + take_pre, 2)
+        clip.src_end_sec = round(clip.src_end_sec - take_post, 2)
+        return True
+
+    if clip.role == "resolution_payoff":
+        clip.src_start_sec = round(clip.src_start_sec + amt, 2)
+    else:
+        clip.src_end_sec = round(clip.src_end_sec - amt, 2)
+    return True
+
+
+def _resolve_intra_part_overlaps(clips: list[PlannedClip], protected_ids: set[int]) -> list[PlannedClip]:
+    """Ensure strictly chronological non-overlapping clips inside a part, preserving must-include peaks."""
+    ordered = sorted(clips, key=lambda c: (c.src_start_sec, c.src_end_sec))
+    out: list[PlannedClip] = []
+    for c in ordered:
+        c_prot = bool(protected_ids.intersection(c.crux_ids)) or c.role in {"inciting_incident", "resolution_payoff"}
+        if out and c.src_start_sec < out[-1].src_end_sec:
+            prev = out[-1]
+            prev_prot = bool(protected_ids.intersection(prev.crux_ids)) or prev.role in {
+                "inciting_incident",
+                "resolution_payoff",
+            }
+            if c_prot and not prev_prot:
+                prev.src_end_sec = round(c.src_start_sec, 2)
+                if prev.src_end_sec - prev.src_start_sec < 1.6:
+                    out.pop()
+            elif prev_prot and not c_prot:
+                c.src_start_sec = round(prev.src_end_sec, 2)
+            else:
+                # Both protected: split cleanly at midpoint between their peaks (or boundary)
+                pk_p = prev.peak_moment_sec if prev.peak_moment_sec is not None else 0.5 * (prev.src_start_sec + prev.src_end_sec)
+                pk_c = c.peak_moment_sec if c.peak_moment_sec is not None else 0.5 * (c.src_start_sec + c.src_end_sec)
+                split_t = round(0.5 * (pk_p + pk_c), 2) if pk_c > pk_p + 0.4 else round(c.src_start_sec, 2)
+                split_t = max(prev.src_start_sec + 1.5, min(c.src_end_sec - 1.5, split_t))
+                prev.src_end_sec = round(min(prev.src_end_sec, split_t), 2)
+                c.src_start_sec = round(max(c.src_start_sec, prev.src_end_sec), 2)
+        if c.src_end_sec - c.src_start_sec >= 1.5:
+            out.append(c)
+    return out
+
+
+def _inject_missing_crux_moments(
+    part_clips_list: list[list[PlannedClip]],
+    crux_moments: list[CruxMoment],
+    bounds: ContentBounds,
+    filler_intervals: list[tuple[float, float]] | None = None,
+) -> int:
+    """Deterministically splice ANY missing must_include CruxMoment into its matching chronological part."""
+    if not crux_moments or not part_clips_list:
+        return 0
+    must_ids = {m.crux_id for m in crux_moments if m.must_include}
+    if not must_ids:
+        return 0
+
+    n_parts = len(part_clips_list)
+    buckets = _partition_crux_across_parts(crux_moments, n_parts)
+    ideal_part_by_id: dict[int, int] = {}
+    for p_idx, b_list in enumerate(buckets):
+        for m in b_list:
+            ideal_part_by_id[m.crux_id] = p_idx
+
+    injected = 0
+    for m in sorted(crux_moments, key=lambda x: (x.start_sec, x.peak_moment_sec)):
+        if not m.must_include:
+            continue
+        all_clips = [c for cl in part_clips_list for c in cl]
+        crux_dur = max(0.5, float(m.end_sec) - float(m.start_sec))
+        req_ov = min(2.5, max(1.2, crux_dur * 0.55))
+        tot_ov = sum(_overlap_sec(c.src_start_sec, c.src_end_sec, m.start_sec, m.end_sec) for c in all_clips)
+        peak_ok = any((c.src_start_sec - 0.6) <= m.peak_moment_sec <= (c.src_end_sec + 0.6) for c in all_clips)
+        if tot_ov >= req_ov and peak_ok:
+            continue
+
+        # Pick chronological target part so cross-part ordering stays strictly monotonic!
+        target_idx = ideal_part_by_id.get(m.crux_id, 0)
+        if m.category == "inciting_offense":
+            target_idx = 0
+        elif m.category in {"resolution_payoff", "post_credits_gag"}:
+            target_idx = n_parts - 1
+        else:
+            # Find part whose timestamp range brackets m.peak_moment_sec
+            for p_idx, cl in enumerate(part_clips_list):
+                if not cl:
+                    continue
+                p_lo = cl[0].src_start_sec
+                p_hi = cl[-1].src_end_sec
+                if p_lo <= m.peak_moment_sec <= p_hi:
+                    target_idx = p_idx
+                    break
+                if m.peak_moment_sec < p_lo:
+                    target_idx = max(0, p_idx - 1) if p_idx > 0 else 0
+                    break
+                target_idx = p_idx
+
+        # Build tightly-framed clip guaranteed to contain m.peak_moment_sec + setup + reaction
+        win_len = max(float(m.recommended_min_sec), min(9.5, float(m.end_sec) - float(m.start_sec)))
+        cs = max(float(m.start_sec), float(m.peak_moment_sec) - win_len * 0.58)
+        ce = min(float(m.end_sec), cs + win_len)
+        if ce < m.peak_moment_sec + 1.4:
+            ce = min(float(bounds.story_end_sec), m.peak_moment_sec + 1.5)
+            cs = max(float(bounds.story_start_sec), min(cs, ce - win_len))
+        cs, ce = content_bounds.clamp_range_to_bounds(cs, ce, bounds)
+        if ce - cs < 1.8:
+            continue
+
+        role = _crux_category_to_role(m.category)
+        new_clip = PlannedClip(
+            clip_id=999,
+            role=role,  # type: ignore[arg-type]
+            src_start_sec=cs,
+            src_end_sec=ce,
+            visual_description=f"{m.title}: {m.what_happens}"[:260],
+            story_purpose=(f"{m.cause} -> {m.effect}" if (m.cause or m.effect) else f"Must-include {m.category}")[:180],
+            allow_impact_pause=bool(m.funny_score >= 8 or m.action_score >= 9),
+            crux_ids=[m.crux_id],
+            peak_moment_sec=round(max(cs, min(ce, float(m.peak_moment_sec))), 2),
+            funny_score=float(m.funny_score),
+            action_score=float(m.action_score),
+        )
+
+        # If a clip in target_idx already overlaps the same crux without reaching its peak, expand it cleanly
+        existing_ov = [
+            c for c in part_clips_list[target_idx] if _overlap_sec(c.src_start_sec, c.src_end_sec, cs, ce) >= 0.8
+        ]
+        if existing_ov and m.crux_id in {cid for c in existing_ov for cid in c.crux_ids}:
+            ex = existing_ov[0]
+            ex.src_start_sec = round(min(ex.src_start_sec, cs), 2)
+            ex.src_end_sec = round(max(ex.src_end_sec, ce), 2)
+            ex.peak_moment_sec = new_clip.peak_moment_sec
+            ex.funny_score = max(ex.funny_score, new_clip.funny_score)
+            ex.action_score = max(ex.action_score, new_clip.action_score)
+        else:
+            part_clips_list[target_idx].append(new_clip)
+        part_clips_list[target_idx] = _resolve_intra_part_overlaps(part_clips_list[target_idx], must_ids)
+        injected += 1
+        log.info(
+            "Auto-injected missing MUST_INCLUDE crux C%02d [%s] '%s' [%.1fs-%.1fs, peak=%.1fs] into Part %d/%d.",
+            m.crux_id,
+            m.category,
+            m.title,
+            cs,
+            ce,
+            m.peak_moment_sec,
+            target_idx + 1,
+            n_parts,
+        )
+
+    # Enforce strict cross-part chronology after any injections (re-homing out-of-order boundary clips cleanly)
+    for p_idx in range(n_parts - 1):
+        cur_l = part_clips_list[p_idx]
+        nxt_l = part_clips_list[p_idx + 1]
+        if not cur_l or not nxt_l:
+            continue
+        # Move any clip in cur_l starting strictly after nxt_l[0] into nxt_l if cur_l stays non-empty
+        while len(cur_l) > 1 and nxt_l and cur_l[-1].src_start_sec > nxt_l[0].src_start_sec:
+            moved = cur_l.pop()
+            nxt_l.insert(0, moved)
+            nxt_l[:] = _resolve_intra_part_overlaps(nxt_l, must_ids)
+        if cur_l and nxt_l and cur_l[-1].src_end_sec > nxt_l[0].src_start_sec:
+            c_last = cur_l[-1]
+            c_first = nxt_l[0]
+            pk_l = c_last.peak_moment_sec if c_last.peak_moment_sec is not None else c_last.src_start_sec
+            pk_f = c_first.peak_moment_sec if c_first.peak_moment_sec is not None else c_first.src_end_sec
+            split_t = round(0.5 * (pk_l + pk_f), 2) if pk_f > pk_l + 0.4 else round(c_first.src_start_sec, 2)
+            split_t = max(c_last.src_start_sec + 1.5, min(c_first.src_end_sec - 1.5, split_t))
+            c_last.src_end_sec = round(min(c_last.src_end_sec, split_t), 2)
+            c_first.src_start_sec = round(max(c_first.src_start_sec, c_last.src_end_sec), 2)
+
+    # Optionally drop non-crux pure filler clips if a part got crowded
+    if filler_intervals:
+        for cl in part_clips_list:
+            _tag_clips_with_crux_metadata(cl, crux_moments)
+
+    return injected
+
+
 def sanitize_story_blueprint(
     bp: StoryBlueprint,
     total_parts: int,
@@ -453,10 +767,13 @@ def sanitize_story_blueprint(
     target_part_sec: float = 50.0,
     max_part_sec: float = 56.0,
     max_setup_sec: float = 8.5,
+    filler_intervals: list[tuple[float, float]] | None = None,
 ) -> StoryBlueprint:
-    """Hard-clamp every beat/clip inside ContentBounds, verify bright 0.0s hooks, mandatory beats, and 45-60s pacing."""
+    """Hard-clamp every beat/clip inside ContentBounds, protect ALL must_include crux moments & peaks, and enforce pacing."""
     bounds = bp.content_bounds
     scenes = bp.scene_log
+    crux_moments = list(bp.crux_moments or [])
+    must_ids = {m.crux_id for m in crux_moments if m.must_include}
 
     def _clamp_beat(b: StoryBeatRole) -> StoryBeatRole:
         s, e = content_bounds.clamp_range_to_bounds(b.start_sec, b.end_sec, bounds)
@@ -470,15 +787,15 @@ def sanitize_story_blueprint(
     resolution = _clamp_beat(bp.resolution_payoff)
 
     raw_parts = sorted(bp.part_plans, key=lambda p: p.part_number)[:total_parts]
-    clean_parts: list[PartBlueprintPlan] = []
+    part_clips_list: list[list[PlannedClip]] = []
     story_cursor = bounds.story_start_sec
 
+    # Phase 1: Hard-clamp & enforce chronology across all parts
     for idx in range(total_parts):
         p_num = idx + 1
         src_part = raw_parts[idx] if idx < len(raw_parts) else None
         raw_clips = list(src_part.ordered_clips) if src_part else []
 
-        # 1. Hard-clamp and enforce strict chronology across all clips
         clamped_clips: list[PlannedClip] = []
         c_cursor = story_cursor
         for c in sorted(raw_clips, key=lambda x: x.src_start_sec):
@@ -486,11 +803,13 @@ def sanitize_story_blueprint(
             if role == "hook_flash_forward":
                 continue  # Hook clip is stored separately in kiko_viral_hook!
             s, e = content_bounds.clamp_range_to_bounds(max(c_cursor, c.src_start_sec), c.src_end_sec, bounds)
-            if e - s < 2.0:
+            if e - s < 1.8:
                 continue
-            # Cap slow setup B-roll strictly to <= max_setup_sec
             if role == "setup" and (e - s) > max_setup_sec:
                 e = round(s + max_setup_sec, 2)
+            pk = c.peak_moment_sec
+            if pk is not None and not (s <= pk <= e):
+                pk = round(max(s, min(e, float(pk))), 2)
             clamped_clips.append(
                 PlannedClip(
                     clip_id=len(clamped_clips) + 1,
@@ -500,11 +819,15 @@ def sanitize_story_blueprint(
                     visual_description=c.visual_description or f"Chronological beat ({s:.1f}s-{e:.1f}s)",
                     story_purpose=c.story_purpose or role,
                     allow_impact_pause=bool(c.allow_impact_pause),
+                    crux_ids=list(c.crux_ids),
+                    peak_moment_sec=pk,
+                    funny_score=float(c.funny_score),
+                    action_score=float(c.action_score),
                 )
             )
             c_cursor = e
 
-        # 2. Enforce mandatory Part 1 inciting_incident
+        # Enforce mandatory Part 1 inciting_incident
         if p_num == 1 and not any(c.role == "inciting_incident" for c in clamped_clips):
             inc_s, inc_e = content_bounds.clamp_range_to_bounds(
                 inciting.start_sec, min(inciting.end_sec, inciting.start_sec + 14.0), bounds
@@ -520,22 +843,9 @@ def sanitize_story_blueprint(
                     allow_impact_pause=False,
                 )
             )
-            clamped_clips.sort(key=lambda c: c.src_start_sec)
-            # Re-resolve any overlap after insertion
-            dedup: list[PlannedClip] = []
-            for c in clamped_clips:
-                if dedup and c.src_start_sec < dedup[-1].src_end_sec:
-                    if c.role == "inciting_incident":
-                        dedup[-1].src_end_sec = round(max(dedup[-1].src_start_sec + 2.0, c.src_start_sec), 2)
-                        if dedup[-1].src_end_sec <= dedup[-1].src_start_sec + 1.5:
-                            dedup.pop()
-                    else:
-                        c.src_start_sec = round(dedup[-1].src_end_sec, 2)
-                if c.src_end_sec - c.src_start_sec >= 2.0:
-                    dedup.append(c)
-            clamped_clips = dedup
+            clamped_clips = _resolve_intra_part_overlaps(clamped_clips, must_ids)
 
-        # 3. Enforce mandatory Final Part resolution_payoff (actual ending before credits!)
+        # Enforce mandatory Final Part resolution_payoff (actual ending before credits!)
         if p_num == total_parts and not any(c.role == "resolution_payoff" for c in clamped_clips):
             res_s, res_e = content_bounds.clamp_range_to_bounds(
                 max(resolution.start_sec, bounds.story_end_sec - 12.0),
@@ -556,7 +866,6 @@ def sanitize_story_blueprint(
                 )
             )
 
-        # Fallback if a part somehow ended up empty
         if not clamped_clips:
             span = max(10.0, bounds.story_end_sec - bounds.story_start_sec)
             a_s = bounds.story_start_sec + idx * (span / total_parts)
@@ -573,10 +882,29 @@ def sanitize_story_blueprint(
                 )
             ]
 
-        # 4. Enforce tight 45-60s Short budget: cap ordered_clips total duration <= max_part_sec - hook_dur (~53.5s)
-        hook_dur_budget = 2.5
-        max_clips_dur = max(20.0, max_part_sec - hook_dur_budget)
-        # First enforce setup total <= max_setup_sec on Part 1
+        _tag_clips_with_crux_metadata(clamped_clips, crux_moments)
+        story_cursor = clamped_clips[-1].src_end_sec
+        part_clips_list.append(clamped_clips)
+
+    # Phase 2: Auto-inject ANY missing must_include CruxMoment across the series!
+    eff_filler = list(filler_intervals or [])
+    if not eff_filler and scenes:
+        eff_filler = [(float(sc.start_sec), float(sc.end_sec)) for sc in scenes if getattr(sc, "is_filler", False)]
+    if crux_moments:
+        _inject_missing_crux_moments(part_clips_list, crux_moments, bounds, filler_intervals=eff_filler)
+
+    # Phase 3: Enforce budget with PEAK-PRESERVING trimming (drop filler FIRST, NEVER chop punchline peak!)
+    hook_dur_budget = 2.5
+    max_clips_dur = max(20.0, max_part_sec - hook_dur_budget)
+    clean_parts: list[PartBlueprintPlan] = []
+
+    for idx in range(total_parts):
+        p_num = idx + 1
+        src_part = raw_parts[idx] if idx < len(raw_parts) else None
+        clamped_clips = part_clips_list[idx]
+        _tag_clips_with_crux_metadata(clamped_clips, crux_moments)
+
+        # Cap setup total <= max_setup_sec on Part 1
         setup_total = sum(c.src_end_sec - c.src_start_sec for c in clamped_clips if c.role == "setup")
         if setup_total > max_setup_sec:
             scale_s = max_setup_sec / setup_total
@@ -585,40 +913,72 @@ def sanitize_story_blueprint(
                     new_d = max(2.5, round((c.src_end_sec - c.src_start_sec) * scale_s, 2))
                     c.src_end_sec = round(c.src_start_sec + new_d, 2)
 
+        def _is_pure_filler(cl: PlannedClip) -> bool:
+            if cl.crux_ids or cl.role in {"setup", "inciting_incident", "resolution_payoff", "climax"}:
+                return False
+            if not eff_filler:
+                return False
+            ov = sum(_overlap_sec(cl.src_start_sec, cl.src_end_sec, fs, fe) for fs, fe in eff_filler)
+            return ov >= 0.55 * max(0.5, cl.src_end_sec - cl.src_start_sec)
+
+        # Drop pure dead-filler clips whenever total duration exceeds target budget (or filler > 25%)
         cur_tot = sum(c.src_end_sec - c.src_start_sec for c in clamped_clips)
+        while len(clamped_clips) > 2 and cur_tot > (target_part_sec - hook_dur_budget):
+            filler_idxs = [i for i, c in enumerate(clamped_clips) if _is_pure_filler(c)]
+            if not filler_idxs:
+                break
+            drop_i = max(filler_idxs, key=lambda i: clamped_clips[i].src_end_sec - clamped_clips[i].src_start_sec)
+            clamped_clips.pop(drop_i)
+            cur_tot = sum(c.src_end_sec - c.src_start_sec for c in clamped_clips)
+
+        # Peak-preserving trim if still above max_clips_dur
         if cur_tot > max_clips_dur:
-            # Trim non-mandatory / longest clips proportionally while protecting inciting_incident & resolution_payoff!
-            protected = {"inciting_incident", "resolution_payoff"}
-            for _ in range(15):
+            protected_roles = {"inciting_incident", "resolution_payoff"}
+            for _ in range(28):
                 cur_tot = sum(c.src_end_sec - c.src_start_sec for c in clamped_clips)
                 if cur_tot <= max_clips_dur:
                     break
                 excess = cur_tot - (target_part_sec - hook_dur_budget)
-                trimmable = [
+                if excess <= 0.25:
+                    excess = cur_tot - max_clips_dur
+                # Tier 1: non-crux non-protected clips; Tier 2: protected/crux clips trimmed AWAY from peak
+                tier1 = [
                     i
                     for i, c in enumerate(clamped_clips)
-                    if (c.src_end_sec - c.src_start_sec) > (5.5 if c.role in protected else 4.0)
+                    if (c.role not in protected_roles and not must_ids.intersection(c.crux_ids))
+                    and (c.src_end_sec - c.src_start_sec) > 3.6
                 ]
-                if not trimmable:
+                tier2 = [
+                    i
+                    for i, c in enumerate(clamped_clips)
+                    if (c.src_end_sec - c.src_start_sec) > (5.2 if c.role in protected_roles else 3.8)
+                ]
+                pool = tier1 or tier2
+                if not pool:
                     break
-                non_prot = [i for i in trimmable if clamped_clips[i].role not in protected]
-                pick_pool = non_prot or trimmable
-                longest_i = max(pick_pool, key=lambda i: clamped_clips[i].src_end_sec - clamped_clips[i].src_start_sec)
-                c = clamped_clips[longest_i]
-                floor_d = 5.5 if c.role in protected else 4.0
-                trim = min(excess, max(0.0, (c.src_end_sec - c.src_start_sec) - floor_d))
-                if trim < 0.3:
+                # Sort by lowest comedy/action value & longest duration first
+                pool.sort(
+                    key=lambda i: (
+                        clamped_clips[i].src_end_sec - clamped_clips[i].src_start_sec,
+                        -(clamped_clips[i].funny_score + clamped_clips[i].action_score) * 0.2,
+                    ),
+                    reverse=True,
+                )
+                trimmed_any = False
+                for pick_i in pool:
+                    c = clamped_clips[pick_i]
+                    floor_d = 5.2 if c.role in protected_roles else (3.8 if must_ids.intersection(c.crux_ids) else 3.6)
+                    if _trim_clip_preserving_peak(c, min(excess, max(1.0, (c.src_end_sec - c.src_start_sec) - floor_d)), floor_d):
+                        trimmed_any = True
+                        break
+                if not trimmed_any:
                     break
-                if c.role == "resolution_payoff":
-                    c.src_start_sec = round(c.src_start_sec + trim, 2)
-                else:
-                    c.src_end_sec = round(c.src_end_sec - trim, 2)
 
         # Renumber clip_ids cleanly
         for new_i, c in enumerate(clamped_clips, start=1):
             c.clip_id = new_i
 
-        # 5. Validate & brighten 0.0s Kiko viral flash-forward hook
+        # Validate & brighten 0.0s Kiko viral flash-forward hook
         part_lo = clamped_clips[0].src_start_sec
         part_hi = clamped_clips[-1].src_end_sec
         raw_hook = src_part.kiko_viral_hook if src_part else None
@@ -651,14 +1011,13 @@ def sanitize_story_blueprint(
             hook_duration_sec=hook_dur,
         )
 
-        # 6. Sanitize headline & truthful callout badge (strip any banned AI-slop clichés!)
         raw_head = " ".join(str(src_part.top_headline if src_part else "").strip().upper().split())
         head_has_cliche = any(cl in raw_head.lower() for cl in chapter_commentator.BANNED_COMMENTARY_CLICHES)
         if len(raw_head.split()) < 3 or head_has_cliche:
             raw_head = (
                 "THEY MESSED WITH THE WRONG ONE"
                 if p_num == 1
-                else "PAYBACK JUST GOT RUTHLESS"
+                else ("THE TRAPS START SNAPPING SHUT" if p_num < total_parts else "PAYBACK JUST GOT RUTHLESS")
             )
         elif len(raw_head.split()) > 6:
             raw_head = " ".join(raw_head.split()[:6])
@@ -670,9 +1029,12 @@ def sanitize_story_blueprint(
             src_part.callout_trigger_role if src_part else ("inciting_incident" if p_num == 1 else "climax")
         )
         if not any(c.role == trigger_role for c in clamped_clips):
-            trigger_role = "inciting_incident" if p_num == 1 else clamped_clips[max(0, len(clamped_clips) // 2)].role
+            trigger_role = (
+                "inciting_incident"
+                if (p_num == 1 and any(c.role == "inciting_incident" for c in clamped_clips))
+                else clamped_clips[max(0, len(clamped_clips) // 2)].role
+            )
 
-        story_cursor = clamped_clips[-1].src_end_sec
         clean_parts.append(
             PartBlueprintPlan(
                 part_number=p_num,
@@ -689,14 +1051,24 @@ def sanitize_story_blueprint(
             )
         )
 
+    must_total = len(must_ids)
+    missing_after = _missing_must_include_crux(crux_moments, clean_parts) if must_total else []
+    cov_pct = round(100.0 * (must_total - len(missing_after)) / max(1, must_total), 1) if must_total else 100.0
+
     return StoryBlueprint(
         base_slug=bp.base_slug,
         work_title=bp.work_title,
         genre=bp.genre,
         content_bounds=bounds,
         logline=bp.logline,
+        complete_plot_summary=bp.complete_plot_summary,
         characters=bp.characters,
         scene_log=scenes,
+        crux_moments=crux_moments,
+        causal_chain=list(bp.causal_chain),
+        main_twists=list(bp.main_twists),
+        recommended_parts=bp.recommended_parts,
+        must_include_coverage_pct=cov_pct,
         setup=setup,
         inciting_incident=inciting,
         rising_action=rising,
@@ -713,8 +1085,10 @@ def _mock_story_blueprint(
     bounds: ContentBounds,
     scenes: list[SceneEntry],
     total_parts: int,
+    *,
+    analysis: StoryAnalysis | None = None,
 ) -> StoryBlueprint:
-    """Deterministic valid StoryBlueprint for CI/mock_llm tests."""
+    """Deterministic valid StoryBlueprint for CI/mock_llm tests covering 100% of must_include crux moments."""
     lo = bounds.story_start_sec
     hi = bounds.story_end_sec
     span = max(20.0, hi - lo)
@@ -722,142 +1096,153 @@ def _mock_story_blueprint(
     def _pt(f0: float, f1: float) -> tuple[float, float]:
         return content_bounds.clamp_range_to_bounds(lo + span * f0, lo + span * f1, bounds)
 
-    s_s, s_e = _pt(0.0, 0.10)
-    i_s, i_e = _pt(0.12, 0.30)
-    r1_s, r1_e = _pt(0.32, 0.48)
-    t_s, t_e = _pt(0.48, 0.56)
-    r2_s, r2_e = _pt(0.56, 0.72)
-    c_s, c_e = _pt(0.72, 0.88)
-    p_s, p_e = _pt(0.88, 1.00)
+    s_s, s_e = _pt(0.0, 0.09)
+    i_s, i_e = _pt(0.22, 0.34)
+    r1_s, r1_e = _pt(0.44, 0.56)
+    t_s, t_e = _pt(0.35, 0.43)
+    r2_s, r2_e = _pt(0.57, 0.79)
+    c_s, c_e = _pt(0.80, 0.90)
+    p_s, p_e = _pt(0.91, 1.00)
 
+    crux_list = list(analysis.crux_moments) if analysis is not None else []
     part_plans: list[PartBlueprintPlan] = []
-    if total_parts == 1:
-        hs, he = _pick_best_hook_clip_in_range(scenes, lo, hi, bounds, 2.5)
-        part_plans.append(
-            PartBlueprintPlan(
-                part_number=1,
-                total_parts=1,
-                top_headline="THEY MESSED WITH THE WRONG ONE",
-                act_goal="Complete arc from setup to final payoff.",
-                kiko_viral_hook=KikoViralHook(
-                    hook_text="They made one fatal mistake messing with this quiet hero.",
-                    hook_visual_clip_start=hs,
-                    hook_visual_clip_end=he,
-                    kiko_emotion_state="shocked",
-                    hook_duration_sec=2.5,
-                ),
-                ordered_clips=[
-                    PlannedClip(clip_id=1, role="setup", src_start_sec=s_s, src_end_sec=min(s_e, s_s + 6.5), visual_description="Hero peacefully enjoying the morning.", story_purpose="Fast setup"),
-                    PlannedClip(clip_id=2, role="inciting_incident", src_start_sec=i_s, src_end_sec=min(i_e, i_s + 12.0), visual_description="Bullies ambush hero and ruin his favorite companion.", story_purpose="Inciting incident"),
-                    PlannedClip(clip_id=3, role="rising_action", src_start_sec=r1_s, src_end_sec=min(r1_e, r1_s + 10.0), visual_description="Hero snaps and prepares clever traps.", story_purpose="Rising action"),
-                    PlannedClip(clip_id=4, role="climax", src_start_sec=c_s, src_end_sec=min(c_e, c_s + 10.0), visual_description="Peak showdown as traps fire.", story_purpose="Climax", allow_impact_pause=True),
-                    PlannedClip(clip_id=5, role="resolution_payoff", src_start_sec=p_s, src_end_sec=min(p_e, p_s + 9.0), visual_description="Final comedic twist reveals the villain's fate.", story_purpose="Resolution payoff"),
-                ],
-                cliffhanger_or_payoff_summary="The final twist delivers poetic justice.",
-                verified_callout_badge="WAS HIS REVENGE FAIR?",
-                callout_trigger_role="inciting_incident",
+
+    if crux_list:
+        buckets = _partition_crux_across_parts(crux_list, total_parts)
+        for idx, b_crux in enumerate(buckets):
+            p_num = idx + 1
+            clips: list[PlannedClip] = []
+            for m in b_crux:
+                role = _crux_category_to_role(m.category)
+                clips.append(
+                    PlannedClip(
+                        clip_id=len(clips) + 1,
+                        role=role,  # type: ignore[arg-type]
+                        src_start_sec=m.start_sec,
+                        src_end_sec=m.end_sec,
+                        visual_description=f"{m.title}: {m.what_happens}",
+                        story_purpose=f"{m.cause} -> {m.effect}" if m.cause else m.category,
+                        allow_impact_pause=bool(m.funny_score >= 9 or m.action_score >= 9),
+                        crux_ids=[m.crux_id],
+                        peak_moment_sec=m.peak_moment_sec,
+                        funny_score=float(m.funny_score),
+                        action_score=float(m.action_score),
+                    )
+                )
+            p_lo = clips[0].src_start_sec if clips else lo
+            p_hi = clips[-1].src_end_sec if clips else hi
+            hs, he = _pick_best_hook_clip_in_range(scenes, p_lo, p_hi, bounds, 2.5)
+            if p_num == 1:
+                head = "THEY MESSED WITH THE WRONG HERO"
+                htxt = "They made one fatal mistake messing with the wrong hero."
+                hemo = "shocked"
+                badge = "WOULD YOU FORGIVE THEM?"
+                trole = "inciting_incident"
+                goal = "Fast setup, bullies' mischief, inciting offense, and hero's snap."
+                cliff = "The hero snaps and starts building payback traps."
+            elif p_num == total_parts:
+                head = "PAYBACK JUST GOT RUTHLESS"
+                htxt = "Two bullies down—now the ringleader learns his lesson."
+                hemo = "hyped"
+                badge = "RATE THAT PAYBACK 1-10"
+                trole = "climax"
+                goal = "Final takedown, climax chase, and kite twist payoff."
+                cliff = "The final twist delivers total karmic payoff."
+            else:
+                head = "THE TRAPS START SNAPPING SHUT"
+                htxt = "They crushed his butterfly—now he hunts them one by one."
+                hemo = "smug"
+                badge = "WHICH TRAP WAS FUNNIEST?"
+                trole = "rising_action"
+                goal = "Trap-building montage and individual villain takedowns."
+                cliff = "Only the ringleader is left standing."
+            part_plans.append(
+                PartBlueprintPlan(
+                    part_number=p_num,
+                    total_parts=total_parts,
+                    top_headline=head,
+                    act_goal=goal,
+                    kiko_viral_hook=KikoViralHook(
+                        hook_text=htxt,
+                        hook_visual_clip_start=hs,
+                        hook_visual_clip_end=he,
+                        kiko_emotion_state=hemo,  # type: ignore[arg-type]
+                        hook_duration_sec=2.5,
+                    ),
+                    ordered_clips=clips or [
+                        PlannedClip(clip_id=1, role="rising_action", src_start_sec=p_lo, src_end_sec=min(p_hi, p_lo + 8.0), visual_description="Core action beat.", story_purpose="Progression")
+                    ],
+                    cliffhanger_or_payoff_summary=cliff,
+                    verified_callout_badge=badge,
+                    callout_trigger_role=trole,  # type: ignore[arg-type]
+                )
             )
-        )
     else:
         for k in range(total_parts):
             p_num = k + 1
-            if p_num == 1:
-                hs, he = _pick_best_hook_clip_in_range(scenes, i_s, t_e, bounds, 2.5)
-                clips = [
-                    PlannedClip(clip_id=1, role="setup", src_start_sec=s_s, src_end_sec=min(s_e, s_s + 7.0), visual_description="Hero peacefully enjoys the morning.", story_purpose="Fast setup"),
-                    PlannedClip(clip_id=2, role="inciting_incident", src_start_sec=i_s, src_end_sec=min(i_e, i_s + 16.0), visual_description="Bullies ambush hero and destroy what he loves.", story_purpose="Inciting incident"),
-                    PlannedClip(clip_id=3, role="rising_action", src_start_sec=r1_s, src_end_sec=min(r1_e, r1_s + 14.0), visual_description="Hero finally snaps and starts building traps.", story_purpose="Escalation"),
-                    PlannedClip(clip_id=4, role="turning_point_cliffhanger", src_start_sec=t_s, src_end_sec=min(t_e, t_s + 10.0), visual_description="The first trap is armed and the hunt begins.", story_purpose="Cliffhanger"),
-                ]
-                part_plans.append(
-                    PartBlueprintPlan(
-                        part_number=1,
-                        total_parts=total_parts,
-                        top_headline="THEY MESSED WITH THE WRONG HERO",
-                        act_goal="Fast setup, inciting incident, and the hero's snap.",
-                        kiko_viral_hook=KikoViralHook(
-                            hook_text="They made one fatal mistake messing with the wrong hero.",
-                            hook_visual_clip_start=hs,
-                            hook_visual_clip_end=he,
-                            kiko_emotion_state="shocked",
-                            hook_duration_sec=2.5,
-                        ),
-                        ordered_clips=clips,
-                        cliffhanger_or_payoff_summary="The hero finishes his traps and steps out for payback.",
-                        verified_callout_badge="WOULD YOU FORGIVE THEM?",
-                        callout_trigger_role="inciting_incident",
-                    )
+            f0 = k / float(total_parts)
+            f1 = (k + 1) / float(total_parts)
+            ws, we = _pt(f0, f1)
+            hs, he = _pick_best_hook_clip_in_range(scenes, ws, we, bounds, 2.5)
+            role = "inciting_incident" if p_num == 1 else ("resolution_payoff" if p_num == total_parts else "rising_action")
+            part_plans.append(
+                PartBlueprintPlan(
+                    part_number=p_num,
+                    total_parts=total_parts,
+                    top_headline="THEY MESSED WITH THE WRONG HERO" if p_num == 1 else "PAYBACK JUST GOT RUTHLESS",
+                    act_goal=f"Part {p_num} story arc.",
+                    kiko_viral_hook=KikoViralHook(
+                        hook_text="They made one fatal mistake messing with this quiet hero.",
+                        hook_visual_clip_start=hs,
+                        hook_visual_clip_end=he,
+                        kiko_emotion_state="shocked" if p_num == 1 else "hyped",
+                        hook_duration_sec=2.5,
+                    ),
+                    ordered_clips=[
+                        PlannedClip(clip_id=1, role=role, src_start_sec=ws, src_end_sec=min(we, ws + 44.0), visual_description=f"Part {p_num} key story action.", story_purpose=role)  # type: ignore[arg-type]
+                    ],
+                    cliffhanger_or_payoff_summary="Story continues into the payoff.",
+                    verified_callout_badge="WAS HIS REVENGE FAIR?",
+                    callout_trigger_role=role,  # type: ignore[arg-type]
                 )
-            elif p_num == total_parts:
-                hs, he = _pick_best_hook_clip_in_range(scenes, r2_s, p_e, bounds, 2.5)
-                clips = [
-                    PlannedClip(clip_id=1, role="rising_action", src_start_sec=r2_s, src_end_sec=min(r2_e, r2_s + 16.0), visual_description="Each villain walks straight into a custom trap.", story_purpose="Villain defeats", allow_impact_pause=True),
-                    PlannedClip(clip_id=2, role="climax", src_start_sec=c_s, src_end_sec=min(c_e, c_s + 18.0), visual_description="Peak final showdown with the ringleader.", story_purpose="Climax"),
-                    PlannedClip(clip_id=3, role="resolution_payoff", src_start_sec=p_s, src_end_sec=min(p_e, p_s + 12.0), visual_description="Final comedic twist punchline before credits.", story_purpose="Actual ending payoff"),
-                ]
-                part_plans.append(
-                    PartBlueprintPlan(
-                        part_number=p_num,
-                        total_parts=total_parts,
-                        top_headline="PAYBACK JUST GOT RUTHLESS",
-                        act_goal="All villain defeats, climax, and final twist payoff.",
-                        kiko_viral_hook=KikoViralHook(
-                            hook_text="They pushed him too far—now he hunts them down one by one.",
-                            hook_visual_clip_start=hs,
-                            hook_visual_clip_end=he,
-                            kiko_emotion_state="hyped",
-                            hook_duration_sec=2.5,
-                        ),
-                        ordered_clips=clips,
-                        cliffhanger_or_payoff_summary="The final twist delivers total karmic payoff.",
-                        verified_callout_badge="RATE THAT PAYBACK 1-10",
-                        callout_trigger_role="climax",
-                    )
-                )
-            else:
-                hs, he = _pick_best_hook_clip_in_range(scenes, r1_s, r2_e, bounds, 2.5)
-                part_plans.append(
-                    PartBlueprintPlan(
-                        part_number=p_num,
-                        total_parts=total_parts,
-                        top_headline="THE TRAPS START SNAPPING SHUT",
-                        act_goal="Mid-series escalation.",
-                        kiko_viral_hook=KikoViralHook(
-                            hook_text="The traps are armed and the bullies have zero clue.",
-                            hook_visual_clip_start=hs,
-                            hook_visual_clip_end=he,
-                            kiko_emotion_state="smug",
-                            hook_duration_sec=2.5,
-                        ),
-                        ordered_clips=[
-                            PlannedClip(clip_id=1, role="rising_action", src_start_sec=r1_e, src_end_sec=min(r2_e, r1_e + 44.0), visual_description="Escalating trap chaos.", story_purpose="Midpoint escalation"),
-                        ],
-                        cliffhanger_or_payoff_summary="The ringleader faces the hero alone.",
-                        verified_callout_badge="WHO WINS THIS FIGHT?",
-                        callout_trigger_role="rising_action",
-                    )
-                )
+            )
 
+    def _find_crux(cat: str, fb_s: float, fb_e: float, fb_desc: str, role: str, tone: str) -> StoryBeatRole:
+        hit = next((m for m in crux_list if m.category == cat), None)
+        if hit is not None:
+            return StoryBeatRole(role=role, start_sec=hit.start_sec, end_sec=hit.end_sec, description=hit.what_happens, emotional_tone=tone)  # type: ignore[arg-type]
+        return StoryBeatRole(role=role, start_sec=fb_s, end_sec=fb_e, description=fb_desc, emotional_tone=tone)  # type: ignore[arg-type]
+
+    char_names = (
+        [f"{c.name} ({c.role})" for c in analysis.characters]
+        if (analysis and analysis.characters)
+        else ["Hero", "Bully Leader", "Red Squirrel", "Chinchilla"]
+    )
     raw_bp = StoryBlueprint(
         base_slug=base_slug,
         work_title=work_title,
-        genre="comedy",
+        genre=analysis.genre if analysis else "comedy",
         content_bounds=bounds,
-        logline=f"A peaceful hero snaps after bullies cross the line in {work_title} and springs clever payback.",
-        characters=["Hero", "Bully Leader", "Sidekicks"],
+        logline=analysis.logline if analysis else f"A peaceful hero snaps after bullies cross the line in {work_title}.",
+        complete_plot_summary=analysis.complete_plot_summary if analysis else "",
+        characters=char_names,
         scene_log=scenes,
-        setup=StoryBeatRole(role="setup", start_sec=s_s, end_sec=s_e, description="Hero enjoys peaceful morning.", emotional_tone="calm"),
-        inciting_incident=StoryBeatRole(role="inciting_incident", start_sec=i_s, end_sec=i_e, description="Bullies ambush hero and destroy what he loves.", emotional_tone="shocked"),
+        crux_moments=crux_list,
+        causal_chain=list(analysis.causal_chain) if analysis else [],
+        main_twists=list(analysis.main_twists) if analysis else [],
+        recommended_parts=analysis.recommended_parts if analysis else total_parts,
+        setup=_find_crux("setup", s_s, s_e, "Hero enjoys peaceful morning.", "setup", "calm"),
+        inciting_incident=_find_crux("inciting_offense", i_s, i_e, "Bullies squash hero's butterfly.", "inciting_incident", "shocked"),
         rising_action=[
-            StoryBeatRole(role="rising_action", start_sec=r1_s, end_sec=r1_e, description="Hero crafts traps.", emotional_tone="scheming"),
-            StoryBeatRole(role="rising_action", start_sec=r2_s, end_sec=r2_e, description="Villains fall into traps.", emotional_tone="funny"),
+            _find_crux("preparation_setup", r1_s, r1_e, "Hero crafts clever traps.", "rising_action", "scheming"),
+            _find_crux("villain_defeat", r2_s, r2_e, "Villains fall into traps one by one.", "rising_action", "funny"),
         ],
-        turning_point_cliffhanger=StoryBeatRole(role="turning_point_cliffhanger", start_sec=t_s, end_sec=t_e, description="Traps armed, revenge begins.", emotional_tone="tense"),
-        climax=StoryBeatRole(role="climax", start_sec=c_s, end_sec=c_e, description="Final showdown with ringleader.", emotional_tone="hyped"),
-        resolution_payoff=StoryBeatRole(role="resolution_payoff", start_sec=p_s, end_sec=p_e, description="Final comedic twist punchline before credits.", emotional_tone="smug"),
+        turning_point_cliffhanger=_find_crux("emotional_turn", t_s, t_e, "Hero snaps and vows revenge.", "turning_point_cliffhanger", "tense"),
+        climax=_find_crux("climax", c_s, c_e, "Final showdown with ringleader.", "climax", "hyped"),
+        resolution_payoff=_find_crux("resolution_payoff", p_s, p_e, "Final comedic twist punchline before credits.", "resolution_payoff", "smug"),
         part_plans=part_plans,
     )
-    return sanitize_story_blueprint(raw_bp, total_parts)
+    return sanitize_story_blueprint(raw_bp, total_parts, target_part_sec=56.0, max_part_sec=76.0)
 
 
 def build_or_load_story_blueprint(
@@ -872,56 +1257,161 @@ def build_or_load_story_blueprint(
     *,
     dialogue_segments: list[dict[str, Any]] | None = None,
     raw_scene_cuts: list[float] | None = None,
+    story_analysis_obj: StoryAnalysis | None = None,
+    scene_report_obj: SceneAnalysisReport | None = None,
     mock_llm: bool = False,
     force: bool = False,
 ) -> StoryBlueprint:
-    """Build or load cached Story-First narrative blueprint + unified multi-part continuity manifest."""
+    """Build or load cached Story-First narrative blueprint powered by deep StoryAnalysis & SceneAnalysis."""
     bp_path = project_dir / "story_blueprint.json"
     if bp_path.exists() and not force:
         try:
             loaded = StoryBlueprint(**json.loads(bp_path.read_text(encoding="utf-8")))
             if len(loaded.part_plans) == total_parts:
-                log.info("Loaded cached StoryBlueprint from %s (%d parts).", bp_path, total_parts)
+                log.info(
+                    "Loaded cached StoryBlueprint from %s (%d parts, %d crux moments, %.0f%% coverage).",
+                    bp_path,
+                    total_parts,
+                    len(loaded.crux_moments),
+                    loaded.must_include_coverage_pct,
+                )
                 return loaded
         except Exception as exc:
             log.warning("Cached %s invalid (%s); regenerating StoryBlueprint.", bp_path, exc)
 
-    scenes = build_dense_scene_log(
-        source_path,
-        bounds,
-        work_dir,
-        config,
-        dialogue_segments=dialogue_segments,
-        raw_scene_cuts=raw_scene_cuts,
+    # Step 1: Deep Full-Film Story & Video+Audio Comprehension (replaces blind 15s single-frame thumbnails!)
+    analysis = story_analysis_obj or story_analyzer.analyze_full_story(
+        source_path=source_path,
+        bounds=bounds,
+        base_slug=base_slug,
         work_title=work_title,
+        project_dir=project_dir,
+        work_dir=work_dir,
+        config=config,
+        dialogue_segments=dialogue_segments,
         mock_llm=mock_llm,
+        force=force,
     )
 
+    # Step 2: Multimodal Best-Scene, Funny/Action & Audio-Impact Analysis (PySceneDetect + PCM spikes + OpenCV)
+    if scene_report_obj is not None:
+        scene_report = scene_report_obj
+    else:
+        scene_report, analysis = scene_analyzer.analyze_scenes(
+            video_path=source_path,
+            bounds=bounds,
+            story_analysis=analysis,
+            work_dir=work_dir,
+            project_dir=project_dir,
+            config=config,
+            dialogue_segments=dialogue_segments,
+            raw_scene_cuts=raw_scene_cuts,
+            mock_mode=mock_llm,
+            force=force,
+        )
+
+    scenes = scene_analyzer.build_enriched_scene_log(scene_report)
+    if not scenes:
+        scenes = build_dense_scene_log(
+            source_path,
+            bounds,
+            work_dir,
+            config,
+            dialogue_segments=dialogue_segments,
+            raw_scene_cuts=raw_scene_cuts,
+            work_title=work_title,
+            mock_llm=mock_llm,
+        )
+
+    filler_intervals = [(sc.start_sec, sc.end_sec) for sc in scene_report.scenes if sc.is_filler]
+    target_part_sec, max_part_sec, max_final_sec = story_analyzer.compute_part_duration_budget(
+        analysis, total_parts, config
+    )
+    if analysis.recommended_parts > total_parts:
+        log.warning(
+            "StoryAnalysis recommends %d parts for '%s' (%d must-include crux beats, %d antagonists), "
+            "rendering requested %d parts with expanded budget (raw target=%.1fs, max=%.1fs, final<=%.0fs).",
+            analysis.recommended_parts,
+            base_slug,
+            sum(1 for m in analysis.crux_moments if m.must_include),
+            analysis.antagonist_count,
+            total_parts,
+            target_part_sec,
+            max_part_sec,
+            max_final_sec,
+        )
+
     if mock_llm:
-        bp = _mock_story_blueprint(base_slug, work_title, bounds, scenes, total_parts)
+        bp = _mock_story_blueprint(base_slug, work_title, bounds, scenes, total_parts, analysis=analysis)
     else:
         prompt_tmpl = _BLUEPRINT_PROMPT.read_text(encoding="utf-8") if _BLUEPRINT_PROMPT.exists() else ""
-        prompt_tmpl = prompt_tmpl.replace("{TOTAL_PARTS}", str(total_parts))
+        clips_min = max(38, int(round(target_part_sec - 7.5)))
+        clips_max = max(clips_min + 8, int(round(max_part_sec - 2.5)))
+        prompt_tmpl = (
+            prompt_tmpl.replace("{TOTAL_PARTS}", str(total_parts))
+            .replace("{TARGET_CLIPS_MIN}", str(clips_min))
+            .replace("{TARGET_CLIPS_MAX}", str(clips_max))
+            .replace("{MAX_FINAL_SEC}", f"{max_final_sec:.0f}")
+        )
+
+        # Build explicit balanced Act partition guiding which CruxMoments go in each Part 1..N
+        buckets = _partition_crux_across_parts(analysis.crux_moments, total_parts)
+        partition_lines: list[str] = []
+        for p_idx, b_list in enumerate(buckets, start=1):
+            ids_str = ", ".join(f"C{m.crux_id:02d} '{m.title}' [{m.start_sec:.1f}-{m.end_sec:.1f}s]" for m in b_list)
+            partition_lines.append(f"  - Part {p_idx}/{total_parts}: {ids_str or '(bridge action)'}")
+
+        chars_txt = "\n".join(
+            f"  - {ch.name} [{ch.role.upper()}{' | MUST SHOW FATE!' if ch.must_show_fate else ''}]: "
+            f"{ch.visual_traits} | Arc: {ch.arc_summary}"
+            for ch in analysis.characters
+        ) or "  (see scene log)"
+        chain_txt = "\n".join(f"  - {step}" for step in analysis.causal_chain) or "  (chronological cause -> effect)"
+        twists_txt = "\n".join(f"  - {tw}" for tw in analysis.main_twists) or "  (none flagged)"
+        crux_txt = "\n".join(
+            f"  - C{m.crux_id:02d} {'[MUST_INCLUDE] ' if m.must_include else '[OPTIONAL] '}"
+            f"[{m.category}] [{m.start_sec:.1f}s-{m.end_sec:.1f}s, PEAK={m.peak_moment_sec:.1f}s, min={m.recommended_min_sec:.1f}s] "
+            f"(imp={m.importance_score}/10 fun={m.funny_score}/10 act={m.action_score}/10) "
+            f"'{m.title}': {m.what_happens} | Cause: {m.cause} -> Effect: {m.effect}"
+            for m in analysis.crux_moments
+        )
         scene_log_txt = "\n".join(
             f"- S{sc.scene_id:02d} [{sc.start_sec:.1f}s-{sc.end_sec:.1f}s] "
-            f"(luma={sc.mean_luma:.0f}, action={sc.action_intensity:.0f}/10): {sc.summary}"
+            f"(luma={sc.mean_luma:.0f}, fun={sc.funny_score:.0f}/10, act={sc.action_intensity:.0f}/10, sfx={sc.audio_energy_score:.0f}/10"
+            f"{', CRUX=' + ','.join(f'C{cid:02d}' for cid in sc.matched_crux_ids) if sc.matched_crux_ids else ''}"
+            f"{', FILLER - SKIP' if sc.is_filler else ''}): {sc.summary}"
             + (f' | dialogue="{sc.dialogue_excerpt}"' if sc.dialogue_excerpt else "")
             for sc in scenes
         )
+        filler_summary = ", ".join(
+            f"S{sc.scene_id:02d} [{sc.start_sec:.0f}-{sc.end_sec:.0f}s]"
+            for sc in scene_report.scenes
+            if sc.is_filler
+        ) or "none"
+
         meta = (
             f"WORK_TITLE: {work_title}\n"
             f"BASE_SLUG: {base_slug}\n"
-            f"TOTAL_PARTS: {total_parts}\n"
+            f"TOTAL_PARTS: {total_parts} (StoryAnalysis recommended: {analysis.recommended_parts})\n"
             f"STORY_START_SEC: {bounds.story_start_sec:.1f}\n"
             f"STORY_END_SEC: {bounds.story_end_sec:.1f} (HARD CLAMP — credits start after this!)\n"
-            f"USABLE_STORY_DURATION_SEC: {bounds.story_end_sec - bounds.story_start_sec:.1f}\n\n"
-            f"COMPLETE CHRONOLOGICAL SCENE LOG ({len(scenes)} scenes covering 100% of story):\n"
-            f"{scene_log_txt}"
+            f"USABLE_STORY_DURATION_SEC: {bounds.story_end_sec - bounds.story_start_sec:.1f}\n"
+            f"PER_PART_RAW_CLIPS_TARGET: {clips_min}-{clips_max}s (final Short <= {max_final_sec:.0f}s)\n\n"
+            f"COMPLETE PLOT SUMMARY:\n{analysis.complete_plot_summary}\n\n"
+            f"CHARACTERS & REQUIRED FATES ({analysis.antagonist_count} antagonist(s)):\n{chars_txt}\n\n"
+            f"CAUSAL CHAIN (every link must make sense to a first-time viewer!):\n{chain_txt}\n\n"
+            f"MAIN TWISTS & PAYOFFS:\n{twists_txt}\n\n"
+            f"MANDATORY CRUX MOMENTS ({len(analysis.crux_moments)} total, "
+            f"{sum(1 for m in analysis.crux_moments if m.must_include)} MUST_INCLUDE — PySceneDetect cut-snapped!):\n{crux_txt}\n\n"
+            "SUGGESTED BALANCED ACT PARTITION:\n" + "\n".join(partition_lines) + "\n\n"
+            f"FILLER SCENES TO SKIP (dead walking/static B-roll): {filler_summary}\n\n"
+            f"ENRICHED CHRONOLOGICAL SCENE LOG ({len(scenes)} shot-aligned scenes):\n{scene_log_txt}"
         )
 
         best_bp: StoryBlueprint | None = None
+        best_missing_cnt = 999
         feedback = ""
-        for attempt in range(1, 3):
+        for attempt in range(1, 4):
             raw = chapter_commentator.call_gemini_structured(
                 f"{prompt_tmpl}\n\n{meta}{feedback}",
                 [],
@@ -953,6 +1443,14 @@ def build_or_load_story_blueprint(
                                 visual_description=cl.visual_description,
                                 story_purpose=cl.story_purpose,
                                 allow_impact_pause=bool(cl.allow_impact_pause),
+                                crux_ids=[int(cid) for cid in cl.crux_ids if int(cid) >= 1],
+                                peak_moment_sec=(
+                                    float(cl.peak_moment_sec)
+                                    if float(cl.src_start_sec) <= float(cl.peak_moment_sec) <= float(cl.src_end_sec)
+                                    else None
+                                ),
+                                funny_score=float(max(0, min(10, int(cl.funny_score)))),
+                                action_score=float(max(0, min(10, int(cl.action_score)))),
                             )
                             for cl in pp.ordered_clips
                         ],
@@ -967,9 +1465,14 @@ def build_or_load_story_blueprint(
                     work_title=work_title,
                     genre=wire.genre,
                     content_bounds=bounds,
-                    logline=wire.logline,
-                    characters=wire.characters,
+                    logline=wire.logline or analysis.logline,
+                    complete_plot_summary=analysis.complete_plot_summary,
+                    characters=wire.characters or [f"{c.name} ({c.role})" for c in analysis.characters],
                     scene_log=scenes,
+                    crux_moments=list(analysis.crux_moments),
+                    causal_chain=list(analysis.causal_chain),
+                    main_twists=list(analysis.main_twists),
+                    recommended_parts=analysis.recommended_parts,
                     setup=StoryBeatRole(
                         role="setup",
                         start_sec=wire.setup.start_sec,
@@ -1017,37 +1520,66 @@ def build_or_load_story_blueprint(
                     ),
                     part_plans=part_plans_obj,
                 )
-                best_bp = cand_bp
-                # Check raw quality before sanitizing
+
                 issues: list[str] = []
                 if len(cand_bp.part_plans) != total_parts:
                     issues.append(f"Expected {total_parts} part_plans, got {len(cand_bp.part_plans)}.")
-                p1 = cand_bp.part_plans[0]
-                if not any(c.role == "inciting_incident" for c in p1.ordered_clips):
-                    issues.append("Part 1 ordered_clips is missing mandatory inciting_incident!")
-                pf = cand_bp.part_plans[-1]
-                if not any(c.role == "resolution_payoff" for c in pf.ordered_clips):
-                    issues.append("Final part ordered_clips is missing mandatory resolution_payoff!")
-                if not issues or attempt == 2:
+                else:
+                    if not any(c.role == "inciting_incident" for c in cand_bp.part_plans[0].ordered_clips):
+                        issues.append("Part 1 ordered_clips is missing mandatory inciting_incident!")
+                    if not any(c.role == "resolution_payoff" for c in cand_bp.part_plans[-1].ordered_clips):
+                        issues.append("Final part ordered_clips is missing mandatory resolution_payoff!")
+                missing_m = _missing_must_include_crux(analysis.crux_moments, cand_bp.part_plans)
+                if missing_m:
+                    miss_str = "; ".join(
+                        f"C{m.crux_id:02d} [{m.category}] '{m.title}' ({m.start_sec:.1f}-{m.end_sec:.1f}s, peak={m.peak_moment_sec:.1f}s)"
+                        for m in missing_m[:6]
+                    )
+                    issues.append(
+                        f"MISSING {len(missing_m)} MUST_INCLUDE CRUX MOMENT(S) — INCLUDE EVERY ONE WITH ITS PEAK: {miss_str}"
+                    )
+
+                if len(missing_m) < best_missing_cnt or best_bp is None:
+                    best_bp = cand_bp
+                    best_missing_cnt = len(missing_m)
+
+                if not issues:
+                    log.info(
+                        "StoryBlueprint attempt %d/3 passed 100%% structural & must-include crux check!",
+                        attempt,
+                    )
                     break
-                feedback = "\n\nFIX THESE STRUCTURAL ISSUES:\n- " + "\n- ".join(issues)
+                log.warning("StoryBlueprint attempt %d/3 issues: %s", attempt, issues)
+                feedback = "\n\nFIX THESE MANDATORY STRUCTURAL & CRUX COVERAGE ERRORS:\n- " + "\n- ".join(issues)
             except Exception as exc:
-                log.warning("StoryBlueprint attempt %d/2 schema error (%s).", attempt, exc)
-                if attempt == 2 and best_bp is None:
-                    best_bp = _mock_story_blueprint(base_slug, work_title, bounds, scenes, total_parts)
-                feedback = f"\n\nPrevious JSON was invalid ({exc}). Ensure all timestamps are within [{bounds.story_start_sec:.1f}, {bounds.story_end_sec:.1f}]."
+                log.warning("StoryBlueprint attempt %d/3 schema error (%s).", attempt, exc)
+                if attempt == 3 and best_bp is None:
+                    best_bp = _mock_story_blueprint(base_slug, work_title, bounds, scenes, total_parts, analysis=analysis)
+                feedback = (
+                    f"\n\nPrevious JSON was invalid ({exc}). Ensure all timestamps are within "
+                    f"[{bounds.story_start_sec:.1f}, {bounds.story_end_sec:.1f}]."
+                )
 
         assert best_bp is not None
-        bp = sanitize_story_blueprint(best_bp, total_parts)
+        bp = sanitize_story_blueprint(
+            best_bp,
+            total_parts,
+            target_part_sec=target_part_sec,
+            max_part_sec=max_part_sec,
+            filler_intervals=filler_intervals,
+        )
 
     project_dir.mkdir(parents=True, exist_ok=True)
     work_dir.mkdir(parents=True, exist_ok=True)
-    bp_path.write_text(bp.model_dump_json(indent=2) + "\n", encoding="utf-8")
-    (work_dir / "story_blueprint.json").write_text(bp.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    bp_json = bp.model_dump_json(indent=2) + "\n"
+    bp_path.write_text(bp_json, encoding="utf-8")
+    (work_dir / "story_blueprint.json").write_text(bp_json, encoding="utf-8")
     log.info(
-        "StoryBlueprint finalized for '%s' (%d scenes, %d parts, logline='%s').",
+        "StoryBlueprint finalized for '%s' (%d scenes, %d crux moments, %.0f%% MUST_INCLUDE coverage, %d parts, logline='%s').",
         base_slug,
         len(bp.scene_log),
+        len(bp.crux_moments),
+        bp.must_include_coverage_pct,
         len(bp.part_plans),
         bp.logline[:90],
     )

@@ -259,10 +259,13 @@ jobs:
           assert qa_path.exists(), f"Missing {qa_path}"
           summary = json.loads(qa_path.read_text(encoding="utf-8"))
           assert summary.get("all_passed") is True, f"Pre-render QA failed: {summary}"
-          for k in range(1, parts + 1):
+          eff_parts = int(summary.get("total_parts") or parts)
+          for k in range(1, eff_parts + 1):
               mp4 = out_dir / f"part{k}_final_short.mp4"
               assert mp4.exists() and mp4.stat().st_size > 500_000, f"Invalid or missing {mp4}"
-          print(f"Pre-render QA PASSED for {slug} ({parts} part(s))!")
+          crux_cov = (summary.get("crux_coverage") or {}).get("coverage_pct")
+          cov_msg = f", crux_coverage={crux_cov:.0f}%" if crux_cov is not None else ""
+          print(f"Pre-render QA PASSED for {slug} ({eff_parts} part(s){cov_msg})!")
           PY
 
       - name: Upload pre-rendered series artifact (14-day retention)
@@ -273,6 +276,8 @@ jobs:
           path: |
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_final_short.mp4
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/content_bounds.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/story_analysis.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/scene_analysis.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/story_blueprint.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/qa_summary.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_qa_report.json

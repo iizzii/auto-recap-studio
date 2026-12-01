@@ -300,3 +300,172 @@ def test_surgical_dead_air_gap_filler_closes_gaps_across_freeze_offset() -> None
     assert starts == sorted(starts)
     assert all(0.0 <= s < 20.5 for s in starts)
 
+
+def test_story_analyzer_chunks_timestamp_shift_dedup_and_adaptive_parts() -> None:
+    """Verify overlapping video chunking, relative->absolute shift, overlap dedup, and 1/2/3/4 part sizing."""
+    from pipeline import story_analyzer
+    from pipeline.models import CruxMoment
+
+    bounds = ContentBounds(video_duration_sec=596.0, story_start_sec=12.0, story_end_sec=491.5)
+    chunks = story_analyzer.compute_video_chunks(12.0, 491.5, target_chunk_sec=175.0, overlap_sec=15.0)
+    assert len(chunks) == 3
+    assert chunks[0][0] == 12.0
+    assert chunks[-1][1] == 491.5
+    # Adjacent chunks overlap cleanly so boundary scenes are never cut in half
+    assert chunks[0][1] - chunks[1][0] >= 14.0
+    assert chunks[1][1] - chunks[2][0] >= 14.0
+
+    # Relative timestamp auto-shift when model forgets chunk offset
+    shifted, did_shift = story_analyzer._normalize_chunk_timestamps(
+        [(10.0, 22.0, 18.0), (45.0, 60.0, 54.0)],
+        chunk_start_sec=172.0,
+        chunk_end_sec=347.0,
+    )
+    assert did_shift is True
+    assert shifted[0] == (182.0, 194.0, 190.0)
+    assert shifted[1] == (217.0, 232.0, 226.0)
+
+    # Already-absolute timestamps must NOT be double-shifted
+    kept, did_shift2 = story_analyzer._normalize_chunk_timestamps(
+        [(205.0, 218.0, 213.0), (326.0, 340.0, 335.0)],
+        chunk_start_sec=172.0,
+        chunk_end_sec=347.0,
+    )
+    assert did_shift2 is False
+    assert kept[0] == (205.0, 218.0, 213.0)
+
+    # Deduplication preserves distinct villain_defeats and auto-promotes funny/villain beats to must_include=True
+    raw_m = [
+        CruxMoment(crux_id=1, start_sec=160.0, end_sec=174.0, peak_moment_sec=168.0, category="antagonist_mischief", title="Nut ambush", what_happens="Squirrels hurl berries at bunny.", importance_score=7, funny_score=8, action_score=6, must_include=False),
+        CruxMoment(crux_id=2, start_sec=161.0, end_sec=175.0, peak_moment_sec=168.5, category="antagonist_mischief", title="Nut ambush dup", what_happens="Duplicate overlap from chunk 2.", importance_score=6, funny_score=7, action_score=5, must_include=False),
+        CruxMoment(crux_id=3, start_sec=325.0, end_sec=338.0, peak_moment_sec=334.0, category="villain_defeat", title="Takedown 1", what_happens="Red squirrel catapulted.", importance_score=8, funny_score=9, action_score=9, must_include=False),
+        CruxMoment(crux_id=4, start_sec=350.0, end_sec=364.0, peak_moment_sec=360.0, category="villain_defeat", title="Takedown 2", what_happens="Chinchilla smashed.", importance_score=8, funny_score=9, action_score=9, must_include=False),
+        CruxMoment(crux_id=5, start_sec=430.0, end_sec=448.0, peak_moment_sec=442.0, category="villain_defeat", title="Takedown 3", what_happens="Leader caught on branch.", importance_score=9, funny_score=9, action_score=10, must_include=False),
+    ]
+    dedup = story_analyzer.deduplicate_and_promote_crux_moments(raw_m, bounds)
+    assert len(dedup) == 4  # Overlap dup merged, all 3 distinct takedowns preserved!
+    assert all(m.must_include for m in dedup)
+
+    # Adaptive part sizing: tiny film -> 1 part; BBB-scale dense film with 3 villains -> >= 3 parts
+    tiny_bounds = ContentBounds(video_duration_sec=160.0, story_start_sec=5.0, story_end_sec=140.0)
+    tiny_parts, _ = story_analyzer.recommend_series_structure(dedup[:2], tiny_bounds, antagonist_count=1)
+    assert tiny_parts == 1
+
+    dense_crux = dedup + [
+        CruxMoment(crux_id=i, start_sec=40.0 + i * 22.0, end_sec=50.0 + i * 22.0, peak_moment_sec=46.0 + i * 22.0, category="preparation_setup", title=f"Beat {i}", what_happens="Trap crafting gag.", importance_score=8, funny_score=8, action_score=7, must_include=True, recommended_min_sec=9.0)
+        for i in range(6, 12)
+    ]
+    bbb_parts, _ = story_analyzer.recommend_series_structure(dense_crux, bounds, antagonist_count=3)
+    assert bbb_parts >= 3
+
+
+def test_scene_analyzer_refines_crux_windows_preserving_peak_and_audio_spike() -> None:
+    """refine_crux_windows snaps to PySceneDetect cuts, locks onto sharp audio SFX spikes, and protects lead-in & tail."""
+    from pipeline import scene_analyzer
+    from pipeline.models import CruxMoment
+
+    bounds = ContentBounds(video_duration_sec=500.0, story_start_sec=10.0, story_end_sec=480.0)
+    crux = [
+        CruxMoment(
+            crux_id=1,
+            start_sec=205.8,
+            end_sec=214.2,
+            peak_moment_sec=211.0,
+            category="villain_defeat",
+            title="Log trap smack",
+            what_happens="Swinging log hits villain.",
+            importance_score=9,
+            funny_score=10,
+            action_score=9,
+            must_include=True,
+        )
+    ]
+    cuts = [205.0, 215.0, 230.0]
+    audio_env = [(210.0, -28.0, 3.5), (212.0, -4.0, 9.2), (213.5, -24.0, 4.0)]
+    refined, win_map = scene_analyzer.refine_crux_windows(crux, cuts, audio_env, bounds)
+    assert refined[0].peak_moment_sec == 212.0  # Locked onto exact SFX thwack spike!
+    assert refined[0].start_sec <= 210.0  # >= 2.0s setup lead-in before peak
+    assert refined[0].end_sec >= 213.8  # >= 1.8s reaction tail after peak
+    assert win_map["1"] == (refined[0].start_sec, refined[0].end_sec)
+
+
+def test_sanitizer_auto_injects_missing_villain_defeat_and_preserves_peak_on_trim() -> None:
+    """sanitize_story_blueprint must rescue any dropped must_include villain defeat and trim AWAY from peak_moment_sec."""
+    from pipeline import qa_validator
+    from pipeline.models import CruxMoment, SceneEntry
+
+    bounds = ContentBounds(video_duration_sec=520.0, story_start_sec=12.0, story_end_sec=490.0)
+    crux_list = [
+        CruxMoment(crux_id=1, start_sec=150.0, end_sec=164.0, peak_moment_sec=160.0, category="antagonist_mischief", title="Squirrels pelt bunny", what_happens="Bullies throw apples.", importance_score=8, funny_score=9, action_score=7, must_include=True, recommended_min_sec=6.0),
+        CruxMoment(crux_id=2, start_sec=204.0, end_sec=218.0, peak_moment_sec=215.0, category="inciting_offense", title="Butterfly squashed", what_happens="Leader squashes butterfly with rock.", importance_score=10, funny_score=4, action_score=8, must_include=True, recommended_min_sec=6.0),
+        CruxMoment(crux_id=3, start_sec=325.0, end_sec=337.0, peak_moment_sec=334.0, category="villain_defeat", title="Red squirrel catapulted", what_happens="Red squirrel launched into tree.", importance_score=9, funny_score=10, action_score=9, must_include=True, recommended_min_sec=6.0),
+        CruxMoment(crux_id=4, start_sec=475.0, end_sec=489.0, peak_moment_sec=486.0, category="resolution_payoff", title="Kite twist reveal", what_happens="Leader revealed tied to kite.", importance_score=10, funny_score=10, action_score=7, must_include=True, recommended_min_sec=6.0),
+    ]
+    filler_scene = SceneEntry(scene_id=1, start_sec=400.0, end_sec=440.0, summary="Walking across empty grass", action_intensity=2.0, funny_score=1.0, is_filler=True)
+    raw_bp = StoryBlueprint(
+        base_slug="bbb_test",
+        work_title="Big Buck Bunny",
+        genre="comedy",
+        content_bounds=bounds,
+        logline="Giant bunny gets payback on three bullies.",
+        characters=["Bunny", "Frank", "Rinky", "Gamera"],
+        scene_log=[filler_scene],
+        crux_moments=crux_list,
+        setup=StoryBeatRole(role="setup", start_sec=12.0, end_sec=24.0, description="Peaceful morning."),
+        inciting_incident=StoryBeatRole(role="inciting_incident", start_sec=204.0, end_sec=218.0, description="Butterfly squashed."),
+        rising_action=[StoryBeatRole(role="rising_action", start_sec=325.0, end_sec=337.0, description="Trap takedown.")],
+        turning_point_cliffhanger=StoryBeatRole(role="turning_point_cliffhanger", start_sec=230.0, end_sec=240.0, description="Bunny snaps."),
+        climax=StoryBeatRole(role="climax", start_sec=445.0, end_sec=465.0, description="Final chase."),
+        resolution_payoff=StoryBeatRole(role="resolution_payoff", start_sec=475.0, end_sec=489.0, description="Kite reveal."),
+        part_plans=[
+            PartBlueprintPlan(
+                part_number=1,
+                total_parts=2,
+                top_headline="THEY MESSED WITH THE WRONG BUNNY",
+                act_goal="Inciting incident",
+                kiko_viral_hook=KikoViralHook(hook_text="Three bullies just crossed the wrong giant bunny.", hook_visual_clip_start=208.0, hook_visual_clip_end=210.5, kiko_emotion_state="shocked", hook_duration_sec=2.5),
+                ordered_clips=[
+                    PlannedClip(clip_id=1, role="inciting_incident", src_start_sec=190.0, src_end_sec=218.0, peak_moment_sec=215.0, visual_description="Long lead-in before butterfly squash", story_purpose="Inciting"),
+                ],
+                cliffhanger_or_payoff_summary="Bunny snaps.",
+            ),
+            PartBlueprintPlan(
+                part_number=2,
+                total_parts=2,
+                top_headline="KARMA JUST FLEW A KITE",
+                act_goal="Payoff",
+                kiko_viral_hook=KikoViralHook(hook_text="They crushed his butterfly and now payback begins.", hook_visual_clip_start=478.0, hook_visual_clip_end=480.5, kiko_emotion_state="hyped", hook_duration_sec=2.5),
+                ordered_clips=[
+                    # Deliberately OMITS C01 (mischief) and C03 (villain_defeat), includes 35s walking filler!
+                    PlannedClip(clip_id=1, role="rising_action", src_start_sec=400.0, src_end_sec=435.0, visual_description="Walking across grass", story_purpose="Filler"),
+                    PlannedClip(clip_id=2, role="resolution_payoff", src_start_sec=475.0, src_end_sec=489.0, peak_moment_sec=486.0, visual_description="Kite reveal", story_purpose="Payoff"),
+                ],
+                cliffhanger_or_payoff_summary="Frank is the kite.",
+            ),
+        ],
+    )
+
+    # Gate 6 MUST catch the missing mischief & villain_defeat BEFORE sanitization!
+    pre_errs, pre_m = qa_validator.check_crux_and_highlights_coverage(raw_bp)
+    assert len(pre_errs) >= 1
+    assert pre_m["coverage_pct"] < 100.0
+
+    # Gate 7 MUST flag excessive walking filler when highlights were omitted!
+    hi_scene = SceneEntry(scene_id=2, start_sec=325.0, end_sec=337.0, summary="Funny catapult", action_intensity=9.0, funny_score=10.0, is_filler=False)
+    raw_bp_with_hi = raw_bp.model_copy(update={"scene_log": [filler_scene, hi_scene]})
+    f_errs, _, f_m = qa_validator.check_anti_filler_ratio(raw_bp_with_hi, raw_bp_with_hi.part_plans[1])
+    assert len(f_errs) == 1
+    assert f_m["filler_ratio"] > 0.25
+
+    # After sanitize_story_blueprint, ALL 4 must_include beats (including C01 & C03!) are injected,
+    # pure filler is trimmed/dropped, and peak_moment_sec=215.0 / 486.0 remain intact!
+    clean = story_blueprint.sanitize_story_blueprint(raw_bp_with_hi, total_parts=2, target_part_sec=42.0, max_part_sec=46.0)
+    assert clean.must_include_coverage_pct == 100.0
+    post_errs, post_m = qa_validator.check_crux_and_highlights_coverage(clean)
+    assert not post_errs, f"Expected 100% crux coverage after sanitize, got {post_errs}"
+    assert post_m["must_include_covered"] == 4
+    # Even under aggressive trimming, C02 peak (215.0s) was NOT chopped off the end!
+    all_clips = [c for pp in clean.part_plans for c in pp.ordered_clips]
+    assert any(c.src_start_sec <= 215.0 <= c.src_end_sec for c in all_clips)
+    assert any(c.src_start_sec <= 334.0 <= c.src_end_sec for c in all_clips)
+    assert any(c.src_start_sec <= 486.0 <= c.src_end_sec for c in all_clips)

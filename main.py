@@ -39,6 +39,7 @@ from pipeline import (
     script_generator,
     source_fetcher,
     srt_parser,
+    story_analyzer,
     story_blueprint,
     story_scout,
     transcriber,
@@ -47,7 +48,7 @@ from pipeline import (
     viral_packager,
 )
 from pipeline.budget import TimeBudget
-from pipeline.models import ApprovalRecord, Beat, ProjectManifest, QueueFile, RunReport
+from pipeline.models import ApprovalRecord, Beat, ProjectManifest, QueueFile, RunReport, SceneAnalysisReport
 
 load_dotenv()
 
@@ -796,7 +797,9 @@ def run_series(
     video_source: Optional[str] = typer.Option(
         None, "--video-source", help="Video URL or local path (auto-resolved from rights/catalog if omitted)."
     ),
-    parts: int = typer.Option(3, "--parts", help="Number of chronological parts."),
+    parts: int = typer.Option(
+        3, "--parts", help="Number of chronological parts (0 = auto-select 1-4 parts via deep StoryAnalysis)."
+    ),
     only_parts: str = typer.Option(
         "", "--only-parts", help="Optional comma-separated 1-indexed part numbers to render (e.g. '2' or '2,3')."
     ),
@@ -813,6 +816,38 @@ def run_series(
     work_dir = Path(str(cfg.get("runtime", {}).get("work_dir", "/tmp/recap_work"))) / slug
     out_dir = work_dir / "output"
     project_dir = Path("projects") / slug
+
+    # Adaptive part count (--parts 0): inspect the full film once and pick 1-4 parts so ZERO crux beats get dropped!
+    if parts <= 0:
+        strict_rights = bool(cfg.get("rights", {}).get("strict_rights_check", True))
+        rights_rec = rights_guard.validate_rights(slug, project_dir, strict=strict_rights)
+        src_local, _ = source_fetcher.fetch_source(resolved_source, work_dir, cfg)
+        bounds_pre = content_bounds.detect_content_bounds(
+            src_local,
+            work_dir,
+            cfg,
+            project_dir=project_dir,
+            exclude_head_hint_sec=rights_rec.exclude_head_sec,
+            exclude_tail_hint_sec=rights_rec.exclude_tail_sec,
+            force=force,
+        )
+        dlg_pre = chapter_slicer.extract_film_dialogue(src_local, work_dir, cfg, srt_source=srt_source)
+        analysis_pre = story_analyzer.analyze_full_story(
+            source_path=src_local,
+            bounds=bounds_pre,
+            base_slug=slug,
+            work_title=rights_rec.work_title,
+            project_dir=project_dir,
+            work_dir=work_dir,
+            config=cfg,
+            dialogue_segments=dlg_pre,
+            force=force,
+        )
+        parts = max(1, min(4, int(analysis_pre.recommended_parts)))
+        typer.echo(
+            f"Deep StoryAnalysis selected {parts} part(s) for '{slug}' "
+            f"({len(analysis_pre.crux_moments)} crux moments, {analysis_pre.antagonist_count} antagonist(s))."
+        )
 
     if only_parts.strip():
         selected_parts = sorted({int(x.strip()) for x in only_parts.split(",") if x.strip()})
@@ -841,9 +876,15 @@ def run_series(
             allow_reproduce=True,
         )
 
-    # Aggregate series QA summary & copy Story-First planning artifacts into output directory
+    # Aggregate series QA summary & copy Story-First planning + deep analysis artifacts into output directory
     out_dir.mkdir(parents=True, exist_ok=True)
-    for fname in ("content_bounds.json", "story_blueprint.json", "three_act_plan.json"):
+    for fname in (
+        "content_bounds.json",
+        "story_analysis.json",
+        "scene_analysis.json",
+        "story_blueprint.json",
+        "three_act_plan.json",
+    ):
         src_f = project_dir / fname
         if src_f.exists():
             shutil.copy2(src_f, out_dir / fname)
@@ -872,11 +913,24 @@ def run_series(
             all_passed = False
         parts_summary.append(qa_data)
 
+    crux_cov_summary: dict[str, Any] = {}
+    bp_file = project_dir / "story_blueprint.json"
+    if bp_file.exists():
+        try:
+            from pipeline.models import StoryBlueprint as _SB
+
+            bp_loaded = _SB(**json.loads(bp_file.read_text(encoding="utf-8")))
+            cov_errs, cov_metrics = qa_validator.check_crux_and_highlights_coverage(bp_loaded)
+            crux_cov_summary = {"passed": not cov_errs, "failures": cov_errs, **cov_metrics}
+        except Exception as exc:
+            log.warning("Could not compute series crux_coverage summary (%s).", exc)
+
     qa_summary = {
         "slug": slug,
         "total_parts": parts,
         "selected_parts": selected_parts,
         "all_passed": all_passed,
+        "crux_coverage": crux_cov_summary,
         "parts": parts_summary,
     }
     summary_text = json.dumps(qa_summary, indent=2) + "\n"
@@ -958,6 +1012,17 @@ def run_chapter_commentary(
     (out_dir / "story_blueprint.json").write_text(
         blueprint.model_dump_json(indent=2) + "\n", encoding="utf-8"
     )
+    scene_analysis_obj: SceneAnalysisReport | None = None
+    for aux_name in ("story_analysis.json", "scene_analysis.json"):
+        aux_src = project_dir / aux_name
+        if aux_src.exists():
+            shutil.copy2(aux_src, out_dir / aux_name)
+    sa_rep_path = project_dir / "scene_analysis.json"
+    if sa_rep_path.exists():
+        try:
+            scene_analysis_obj = SceneAnalysisReport(**json.loads(sa_rep_path.read_text(encoding="utf-8")))
+        except Exception as exc:
+            log.warning("Could not load %s for anti-filler QA gate (%s).", sa_rep_path, exc)
 
     part_idx = max(0, min(len(blueprint.part_plans) - 1, (split_part - 1) if split_part > 0 else 0))
     part_plan = blueprint.part_plans[part_idx]
@@ -1128,6 +1193,7 @@ def run_chapter_commentary(
             chapter_video_path=None if mock_llm else chapter_raw,
             timeline_clips=expanded_clips_meta,
             callout_start_sec=exp_callout_t,
+            scene_analysis=scene_analysis_obj,
             mock_mode=mock_llm,
         )
         qv_report_dict = qv_res.model_dump()
@@ -1212,6 +1278,7 @@ def run_chapter_commentary(
                 chapter_video_path=None if mock_llm else chapter_raw,
                 timeline_clips=expanded_clips_meta,
                 callout_start_sec=exp_callout_t,
+                scene_analysis=scene_analysis_obj,
                 mock_mode=mock_llm,
             )
             qv_report_dict = qv_res.model_dump()

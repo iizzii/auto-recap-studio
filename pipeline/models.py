@@ -414,9 +414,135 @@ class SceneEntry(BaseModel):
     summary: str = ""
     characters: list[str] = Field(default_factory=list)
     action_intensity: float = Field(default=5.0, ge=0.0, le=10.0)
+    funny_score: float = Field(default=0.0, ge=0.0, le=10.0)
+    audio_energy_score: float = Field(default=5.0, ge=0.0, le=10.0)
     mean_luma: float = Field(default=100.0, ge=0.0, le=255.0)
     motion_score: float = Field(default=5.0, ge=0.0)
+    is_filler: bool = False
+    matched_crux_ids: list[int] = Field(default_factory=list)
     dialogue_excerpt: str = ""
+
+
+CruxCategory = Literal[
+    "setup",
+    "antagonist_mischief",
+    "inciting_offense",
+    "emotional_turn",
+    "preparation_setup",
+    "villain_defeat",
+    "comedy_gag",
+    "action_setpiece",
+    "twist_reveal",
+    "climax",
+    "resolution_payoff",
+    "post_credits_gag",
+]
+
+CharacterRoleType = Literal[
+    "protagonist",
+    "antagonist",
+    "sidekick",
+    "victim",
+    "catalyst",
+    "supporting",
+]
+
+
+class CharacterProfile(BaseModel):
+    """Structured character dossier ensuring EVERY antagonist's fate & arc is tracked individually."""
+
+    name: str = Field(..., min_length=1)
+    role: CharacterRoleType = "supporting"
+    visual_traits: str = ""
+    arc_summary: str = ""
+    must_show_fate: bool = False
+
+
+class CruxMoment(BaseModel):
+    """An irreplaceable plot beat, twist, funny gag, prep montage, or individual villain defeat."""
+
+    crux_id: int = Field(..., ge=1)
+    start_sec: float = Field(..., ge=0.0)
+    end_sec: float = Field(..., gt=0.0)
+    category: CruxCategory = "action_setpiece"
+    title: str = Field(..., min_length=2)
+    what_happens: str = Field(..., min_length=4)
+    characters_involved: list[str] = Field(default_factory=list)
+    cause: str = ""
+    effect: str = ""
+    peak_moment_sec: float = Field(..., ge=0.0)
+    importance_score: int = Field(default=7, ge=1, le=10)
+    funny_score: int = Field(default=5, ge=1, le=10)
+    action_score: int = Field(default=5, ge=1, le=10)
+    must_include: bool = True
+    recommended_min_sec: float = Field(default=4.0, ge=2.0, le=20.0)
+
+    @model_validator(mode="after")
+    def _validate_window(self) -> CruxMoment:
+        if self.end_sec <= self.start_sec:
+            self.end_sec = round(self.start_sec + 3.5, 2)
+        if self.peak_moment_sec < self.start_sec or self.peak_moment_sec > self.end_sec:
+            self.peak_moment_sec = round(0.5 * (self.start_sec + self.end_sec), 2)
+        return self
+
+
+class StoryAnalysis(BaseModel):
+    """Deep full-movie narrative comprehension output built by watching native video+audio chunks."""
+
+    base_slug: str
+    work_title: str
+    genre: MovieGenre = "comedy"
+    content_bounds: ContentBounds
+    is_dialogue_free: bool = False
+    complete_plot_summary: str
+    logline: str
+    characters: list[CharacterProfile] = Field(default_factory=list)
+    crux_moments: list[CruxMoment] = Field(default_factory=list)
+    causal_chain: list[str] = Field(default_factory=list)
+    main_twists: list[str] = Field(default_factory=list)
+    antagonist_count: int = Field(default=0, ge=0)
+    recommended_parts: int = Field(default=2, ge=1, le=4)
+    recommended_part_target_sec: float = Field(default=64.0, ge=35.0, le=90.0)
+    raw_beat_log: list[SceneEntry] = Field(default_factory=list)
+    analysis_method: str = "native_video_chunks"
+
+
+class ScoredScene(BaseModel):
+    """Multimodal-scored shot/scene combining PySceneDetect cuts, motion, audio impact spikes & story crux scores."""
+
+    scene_id: int = Field(..., ge=1)
+    start_sec: float = Field(..., ge=0.0)
+    end_sec: float = Field(..., gt=0.0)
+    duration_sec: float = Field(..., gt=0.0)
+    mean_luma: float = Field(default=100.0, ge=0.0, le=255.0)
+    motion_score: float = Field(default=5.0, ge=0.0)
+    peak_motion_sec: float = Field(default=0.0, ge=0.0)
+    audio_peak_db: float = -24.0
+    audio_energy_score: float = Field(default=5.0, ge=0.0, le=10.0)
+    peak_audio_sec: float = Field(default=0.0, ge=0.0)
+    funny_score: float = Field(default=0.0, ge=0.0, le=10.0)
+    action_score: float = Field(default=0.0, ge=0.0, le=10.0)
+    story_importance: float = Field(default=0.0, ge=0.0, le=10.0)
+    composite_score: float = Field(default=0.0, ge=0.0, le=10.0)
+    is_filler: bool = False
+    matched_crux_ids: list[int] = Field(default_factory=list)
+    best_window_start_sec: float = Field(default=0.0, ge=0.0)
+    best_window_end_sec: float = Field(default=0.0, ge=0.0)
+    summary: str = ""
+    characters: list[str] = Field(default_factory=list)
+    dialogue_excerpt: str = ""
+
+
+class SceneAnalysisReport(BaseModel):
+    """Output of pipeline.scene_analyzer pinning exact highlight windows & tagging dead filler B-roll."""
+
+    base_slug: str
+    scene_cuts_sec: list[float] = Field(default_factory=list)
+    scenes: list[ScoredScene] = Field(default_factory=list)
+    top_funny_scene_ids: list[int] = Field(default_factory=list)
+    top_action_scene_ids: list[int] = Field(default_factory=list)
+    filler_scene_ids: list[int] = Field(default_factory=list)
+    crux_refined_windows: dict[str, tuple[float, float]] = Field(default_factory=dict)
 
 
 class KikoViralHook(BaseModel):
@@ -469,6 +595,10 @@ class PlannedClip(BaseModel):
     visual_description: str = ""
     story_purpose: str = ""
     allow_impact_pause: bool = False
+    crux_ids: list[int] = Field(default_factory=list)
+    peak_moment_sec: Optional[float] = None
+    funny_score: float = Field(default=0.0, ge=0.0, le=10.0)
+    action_score: float = Field(default=0.0, ge=0.0, le=10.0)
 
     @model_validator(mode="after")
     def _validate_clip(self) -> PlannedClip:
@@ -499,8 +629,14 @@ class StoryBlueprint(BaseModel):
     genre: MovieGenre
     content_bounds: ContentBounds
     logline: str
+    complete_plot_summary: str = ""
     characters: list[str] = Field(default_factory=list)
     scene_log: list[SceneEntry] = Field(default_factory=list)
+    crux_moments: list[CruxMoment] = Field(default_factory=list)
+    causal_chain: list[str] = Field(default_factory=list)
+    main_twists: list[str] = Field(default_factory=list)
+    recommended_parts: Optional[int] = None
+    must_include_coverage_pct: float = Field(default=100.0, ge=0.0, le=100.0)
     setup: StoryBeatRole
     inciting_incident: StoryBeatRole
     rising_action: list[StoryBeatRole] = Field(default_factory=list)

@@ -225,8 +225,9 @@ def call_gemini_structured(
             models_to_try.append(m_name)
 
     temperature = float(llm_cfg.get("temperature", 0.7))
+    req_timeout_ms = 120_000 if video_path is not None else 90_000
     clients = [
-        (lbl, genai.Client(api_key=k_val, http_options=types.HttpOptions(timeout=90_000)))
+        (lbl, genai.Client(api_key=k_val, http_options=types.HttpOptions(timeout=req_timeout_ms)))
         for lbl, k_val in api_keys
     ]
 
@@ -1125,13 +1126,25 @@ def generate_chapter_commentary(
         bp_lines = [
             "GROUNDED FULL-MOVIE STORY_BLUEPRINT (ABSOLUTE TRUTH — NEVER CONTRADICT!):",
             f"- LOGLINE: {story_blueprint.logline}",
-            f"- CHARACTERS: {', '.join(story_blueprint.characters)}",
-            f"- SETUP: {story_blueprint.setup.description}",
-            f"- INCITING_INCIDENT: {story_blueprint.inciting_incident.description}",
-            f"- TURNING_POINT: {story_blueprint.turning_point_cliffhanger.description}",
-            f"- CLIMAX: {story_blueprint.climax.description}",
-            f"- RESOLUTION_PAYOFF: {story_blueprint.resolution_payoff.description}",
         ]
+        full_plot = getattr(story_blueprint, "complete_plot_summary", "") or ""
+        if full_plot:
+            bp_lines.append(f"- COMPLETE_PLOT_SUMMARY: {full_plot}")
+        bp_lines.extend(
+            [
+                f"- CHARACTERS: {', '.join(story_blueprint.characters)}",
+                f"- SETUP: {story_blueprint.setup.description}",
+                f"- INCITING_INCIDENT: {story_blueprint.inciting_incident.description}",
+                f"- TURNING_POINT: {story_blueprint.turning_point_cliffhanger.description}",
+                f"- CLIMAX: {story_blueprint.climax.description}",
+                f"- RESOLUTION_PAYOFF: {story_blueprint.resolution_payoff.description}",
+            ]
+        )
+        chain = list(getattr(story_blueprint, "causal_chain", []) or [])
+        if chain:
+            bp_lines.append("- CAUSAL_CHAIN (so first-time viewers NEVER ask 'why did that happen?'):")
+            for step in chain[:12]:
+                bp_lines.append(f"    * {step}")
         if part_plan is not None:
             hk = part_plan.kiko_viral_hook
             bp_lines.extend(
@@ -1145,20 +1158,27 @@ def generate_chapter_commentary(
             )
         if ordered_clips:
             bp_lines.append("")
-            bp_lines.append("ORDERED_CLIPS ON SCREEN (exact chapter timestamps & what is ACTUALLY happening):")
+            bp_lines.append("ORDERED_CLIPS ON SCREEN (exact chapter timestamps, funny/action peaks & cause->effect — REACT TO EVERY GAG & TAKEDOWN!):")
             for cl in ordered_clips:
                 imp_tag = " [ALLOW_IMPACT_PAUSE]" if cl.get("allow_impact_pause") else ""
+                pk_ch = cl.get("peak_chapter_sec")
+                pk_tag = f" PEAK@{float(pk_ch):.1f}s" if pk_ch is not None else ""
+                fun_s = float(cl.get("funny_score", 0.0) or 0.0)
+                act_s = float(cl.get("action_score", 0.0) or 0.0)
+                score_tag = f" fun={fun_s:.0f}/10 act={act_s:.0f}/10" if (fun_s >= 5.0 or act_s >= 5.0) else ""
                 bp_lines.append(
                     f"  - [{float(cl['chapter_start_sec']):05.1f}s-{float(cl['chapter_end_sec']):05.1f}s] "
-                    f"ROLE={cl.get('role', 'story')}{imp_tag}: {cl.get('visual_description', '')} "
-                    f"(Purpose: {cl.get('story_purpose', '')})"
+                    f"ROLE={cl.get('role', 'story')}{pk_tag}{score_tag}{imp_tag}: {cl.get('visual_description', '')} "
+                    f"(Cause->Effect: {cl.get('story_purpose', '')})"
                 )
         blueprint_block = "\n".join(bp_lines) + "\n\n"
 
     timeline_block = dialogue_timeline.strip() or subtitles_text.strip() or "(Dialogue-free / visual storytelling — narrate continuously with <= 2.0s gaps!)"
     headline_str = top_headline or chapter_slice.top_headline or ""
-    is_tight_short = story_blueprint is not None or dur <= 62.0
+    is_tight_short = story_blueprint is not None or dur <= 82.0
     target_words = max(130, round(0.68 * dur * 3.45)) if is_tight_short else max(135, round(0.46 * (dur + 9.0) * 3.65))
+    min_cue_tgt = max(12, round(dur / 4.0))
+    max_cue_tgt = max(min_cue_tgt + 4, round(dur / 3.0))
     max_gap_note = "max silent gap <= 2.2s (NO dead air!)" if is_tight_short else "max silent gap <= 12.0s!"
     cta_anchor = round(min(dur, max(dur - 0.12, last_movie_word_end + 0.30)), 2) if last_movie_word_end > 0.0 else round(dur - 0.12, 2)
     cta_rule = (
@@ -1173,7 +1193,7 @@ def generate_chapter_commentary(
         f"TOP_HEADLINE: {headline_str}\n"
         f"CHAPTER_DURATION_SEC: {dur:.2f}s\n"
         f"{cta_rule}\n"
-        f"TARGET_TOTAL_SPOKEN_WORDS: ~{target_words} words across 13-17 punchy 7-12 word cues ({max_gap_note})\n"
+        f"TARGET_TOTAL_SPOKEN_WORDS: ~{target_words} words across {min_cue_tgt}-{max_cue_tgt} punchy 7-12 word cues ({max_gap_note})\n"
         f"PREVIOUS_CLIFFHANGER: {previous_cliffhanger or 'None (Part 1 opening)'}\n"
         f"NEXT_CLIFFHANGER_GOAL: {next_cliffhanger_goal or 'Deliver the true final twist/payoff'}\n\n"
         f"{blueprint_block}"
@@ -1552,7 +1572,9 @@ def fill_dead_air_gaps_surgically(
             "STRICT RULES:\n"
             "1. Stay STRICTLY within each slot's exact `target` word count (short and punchy!).\n"
             "2. Ground 100% in ON_SCREEN and Story summary — NEVER invent fake plot details or motivations.\n"
-            "3. Sound like a genuinely funny human friend (dry understatement, inner monologue, or sharp visual roast). "
+            "3. Sound like a genuinely funny human friend reacting to the EXACT gag, trap, expression, or action in ON_SCREEN "
+            "(dry understatement, inner monologue, or sharp visual roast). NEVER write generic bland filler like "
+            "'strolling calmly across the field', 'peaceful vibes restored', or 'just enjoying a quiet afternoon'. "
             "Do NOT repeat PREV_LINE or NEXT_LINE.\n"
             "4. NEVER mention credits, follow, subscribe, comments, or 'Part 2'.\n"
             "5. NEVER use clichés: big mistake, bad idea, plot twist, buckle up, pure chaos, pure madness, "

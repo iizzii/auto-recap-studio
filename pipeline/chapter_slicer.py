@@ -1633,6 +1633,10 @@ def assemble_blueprint_chapter(
                 "visual_description": str(cl.visual_description),
                 "story_purpose": str(cl.story_purpose),
                 "allow_impact_pause": bool(cl.allow_impact_pause),
+                "crux_ids": list(getattr(cl, "crux_ids", []) or []),
+                "peak_moment_sec": getattr(cl, "peak_moment_sec", None),
+                "funny_score": float(getattr(cl, "funny_score", 0.0) or 0.0),
+                "action_score": float(getattr(cl, "action_score", 0.0) or 0.0),
             }
         )
 
@@ -1656,9 +1660,16 @@ def assemble_blueprint_chapter(
         allowed_end=float(bounds.story_end_sec),
     )
 
-    # Enrich each mapped segment with its exact narrative role, visual description & impact pause flag
+    # Enrich each mapped segment with its exact narrative role, visual description, crux metadata & chapter peak time
     enriched_clips: list[dict[str, Any]] = []
     for seg_map, cm in zip(timeline_map.get("segments", []), clip_meta_list):
+        pk_src = cm.get("peak_moment_sec")
+        pk_ch = None
+        if pk_src is not None:
+            seg_src_s = float(seg_map.get("src_start_sec", cm["src_start_sec"]))
+            seg_ch_s = float(seg_map.get("chapter_start_sec", 0.0))
+            seg_ch_e = float(seg_map.get("chapter_end_sec", seg_ch_s))
+            pk_ch = round(max(seg_ch_s, min(seg_ch_e, seg_ch_s + (float(pk_src) - seg_src_s))), 2)
         merged = {
             **seg_map,
             "clip_id": cm["clip_id"],
@@ -1666,6 +1677,11 @@ def assemble_blueprint_chapter(
             "visual_description": cm["visual_description"],
             "story_purpose": cm["story_purpose"],
             "allow_impact_pause": cm["allow_impact_pause"],
+            "crux_ids": cm.get("crux_ids", []),
+            "peak_moment_sec": pk_src,
+            "peak_chapter_sec": pk_ch,
+            "funny_score": cm.get("funny_score", 0.0),
+            "action_score": cm.get("action_score", 0.0),
         }
         enriched_clips.append(merged)
 

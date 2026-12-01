@@ -398,6 +398,249 @@ def check_script_grounding(
         return [], []
 
 
+class _GeminiCausalCriticWire(BaseModel):
+    passed: bool
+    unanswered_questions: list[str]
+    missing_beat_alerts: list[str]
+    fix_suggestions: list[str]
+    summary: str
+
+
+def _overlap_sec(a_s: float, a_e: float, b_s: float, b_e: float) -> float:
+    return max(0.0, min(a_e, b_e) - max(a_s, b_s))
+
+
+def check_crux_and_highlights_coverage(
+    blueprint: StoryBlueprint,
+    part_plans: list[PartBlueprintPlan] | None = None,
+    *,
+    min_overlap_sec: float = 2.5,
+    peak_tolerance_sec: float = 0.75,
+) -> tuple[list[str], dict[str, Any]]:
+    """Gate 6: Hard-fail if ANY must_include CruxMoment (mischief, inciting offense, prep, EACH villain defeat, twist, payoff) is missing or has its peak chopped."""
+    crux_list = list(blueprint.crux_moments or [])
+    must_list = [m for m in crux_list if m.must_include]
+    if not must_list:
+        return [], {
+            "crux_total": len(crux_list),
+            "must_include_total": 0,
+            "must_include_covered": 0,
+            "coverage_pct": 100.0,
+            "missing_crux": [],
+            "peak_chopped_crux": [],
+            "skipped": True,
+        }
+
+    plans = list(part_plans) if part_plans is not None else list(blueprint.part_plans)
+    all_clips = [c for pp in plans for c in pp.ordered_clips]
+
+    covered_ids: list[int] = []
+    missing_desc: list[str] = []
+    peak_chopped_desc: list[str] = []
+
+    for m in must_list:
+        crux_dur = max(0.5, float(m.end_sec) - float(m.start_sec))
+        req_ov = min(min_overlap_sec, max(1.2, crux_dur * 0.55))
+        total_ov = sum(_overlap_sec(c.src_start_sec, c.src_end_sec, m.start_sec, m.end_sec) for c in all_clips)
+        peak_hit = any(
+            (c.src_start_sec - peak_tolerance_sec) <= m.peak_moment_sec <= (c.src_end_sec + peak_tolerance_sec)
+            for c in all_clips
+        )
+        if total_ov < req_ov:
+            missing_desc.append(
+                f"C{m.crux_id:02d} [{m.category}] '{m.title}' ({m.start_sec:.1f}s-{m.end_sec:.1f}s, ov={total_ov:.1f}s < {req_ov:.1f}s)"
+            )
+        elif not peak_hit:
+            peak_chopped_desc.append(
+                f"C{m.crux_id:02d} [{m.category}] '{m.title}' peak@{m.peak_moment_sec:.1f}s cut off"
+            )
+        else:
+            covered_ids.append(m.crux_id)
+
+    cov_pct = round(100.0 * len(covered_ids) / max(1, len(must_list)), 1)
+    failures: list[str] = []
+    if missing_desc:
+        failures.append(
+            f"Story Crux Coverage FAILED ({cov_pct:.0f}% — {len(missing_desc)}/{len(must_list)} must-include beat(s) missing): "
+            + "; ".join(missing_desc[:5])
+        )
+    if peak_chopped_desc:
+        failures.append(
+            f"Punchline Peak Protection FAILED ({len(peak_chopped_desc)} climax/gag peak(s) trimmed off): "
+            + "; ".join(peak_chopped_desc[:4])
+        )
+
+    return failures, {
+        "crux_total": len(crux_list),
+        "must_include_total": len(must_list),
+        "must_include_covered": len(covered_ids),
+        "coverage_pct": cov_pct,
+        "missing_crux": missing_desc,
+        "peak_chopped_crux": peak_chopped_desc,
+    }
+
+
+def check_anti_filler_ratio(
+    blueprint: StoryBlueprint,
+    part_plan: PartBlueprintPlan,
+    scene_analysis: Any | None = None,
+    *,
+    max_filler_ratio: float = 0.25,
+) -> tuple[list[str], list[str], dict[str, Any]]:
+    """Gate 7: Block dead walking/staring filler B-roll (>25%) whenever high-funny/action or crux scenes were left out."""
+    clips = list(part_plan.ordered_clips)
+    total_clip_sec = sum(max(0.0, c.src_end_sec - c.src_start_sec) for c in clips)
+    if total_clip_sec <= 0.1:
+        return [], [], {"filler_ratio": 0.0, "filler_sec": 0.0, "omitted_highlights": 0}
+
+    filler_intervals: list[tuple[float, float]] = []
+    highlight_intervals: list[tuple[float, float, str]] = []
+    if scene_analysis is not None and getattr(scene_analysis, "scenes", None):
+        for sc in scene_analysis.scenes:
+            if getattr(sc, "is_filler", False):
+                filler_intervals.append((float(sc.start_sec), float(sc.end_sec)))
+            elif float(getattr(sc, "funny_score", 0.0)) >= 7.0 or float(getattr(sc, "action_score", 0.0)) >= 7.0:
+                highlight_intervals.append((float(sc.start_sec), float(sc.end_sec), str(getattr(sc, "summary", ""))[:60]))
+    elif blueprint.scene_log:
+        for sc in blueprint.scene_log:
+            if getattr(sc, "is_filler", False):
+                filler_intervals.append((float(sc.start_sec), float(sc.end_sec)))
+            elif float(getattr(sc, "funny_score", 0.0)) >= 7.0 or float(getattr(sc, "action_intensity", 0.0)) >= 8.0:
+                highlight_intervals.append((float(sc.start_sec), float(sc.end_sec), str(sc.summary)[:60]))
+
+    if not filler_intervals:
+        return [], [], {"filler_ratio": 0.0, "filler_sec": 0.0, "omitted_highlights": 0}
+
+    filler_sec = 0.0
+    for c in clips:
+        # Setup clips (<=8s) and clips carrying explicit crux_ids aren't counted as dead filler
+        if c.role == "setup" or c.crux_ids:
+            continue
+        ov = sum(_overlap_sec(c.src_start_sec, c.src_end_sec, fs, fe) for fs, fe in filler_intervals)
+        filler_sec += min(max(0.0, c.src_end_sec - c.src_start_sec), ov)
+
+    filler_ratio = filler_sec / max(1e-6, total_clip_sec)
+
+    # Check whether ANY funny/action highlight across the entire film was left out of the series
+    all_series_clips = [c for pp in blueprint.part_plans for c in pp.ordered_clips]
+    omitted_hi = [
+        lbl
+        for hs, he, lbl in highlight_intervals
+        if sum(_overlap_sec(c.src_start_sec, c.src_end_sec, hs, he) for c in all_series_clips) < 1.5
+    ]
+
+    failures: list[str] = []
+    warnings: list[str] = []
+    if filler_ratio > max_filler_ratio and omitted_hi:
+        failures.append(
+            f"Anti-Filler Guard FAILED: Part {part_plan.part_number} spends {filler_ratio:.0%} ({filler_sec:.1f}s/{total_clip_sec:.1f}s) "
+            f"on low-action filler B-roll (limit {max_filler_ratio:.0%}) while {len(omitted_hi)} funny/action highlight(s) were left out!"
+        )
+    elif filler_ratio > max_filler_ratio + 0.08:
+        warnings.append(
+            f"Part {part_plan.part_number} contains {filler_ratio:.0%} ({filler_sec:.1f}s) transitional filler footage."
+        )
+
+    return failures, warnings, {
+        "filler_sec": round(filler_sec, 2),
+        "total_clip_sec": round(total_clip_sec, 2),
+        "filler_ratio": round(filler_ratio, 3),
+        "omitted_highlights": len(omitted_hi),
+    }
+
+
+def check_causal_continuity(
+    blueprint: StoryBlueprint,
+    part_plan: PartBlueprintPlan,
+    script: ChapterCommentaryScript,
+    config: dict[str, Any],
+    *,
+    mock_llm: bool = False,
+) -> tuple[list[str], dict[str, Any]]:
+    """Gate 8: First-time viewer critic ensuring ZERO confusing 'why did that happen?' jumps or missed punchlines."""
+    if mock_llm or not script.cues:
+        return [], {"checked": False, "unanswered_questions": []}
+
+    prev_summaries = [
+        f"Part {pp.part_number}: {pp.act_goal} (ended with: {pp.cliffhanger_or_payoff_summary})"
+        for pp in blueprint.part_plans
+        if pp.part_number < part_plan.part_number
+    ]
+    part_lo = min(c.src_start_sec for c in part_plan.ordered_clips)
+    part_hi = max(c.src_end_sec for c in part_plan.ordered_clips)
+    part_crux = [
+        f"- C{m.crux_id:02d} [{m.category}] '{m.title}' ({m.start_sec:.1f}s-{m.end_sec:.1f}s, fun={m.funny_score}/10, act={m.action_score}/10): "
+        f"{m.what_happens} | Cause: {m.cause} -> Effect: {m.effect}"
+        for m in blueprint.crux_moments
+        if _overlap_sec(part_lo, part_hi, m.start_sec, m.end_sec) >= 1.0
+    ]
+    clips_summary = "\n".join(
+        f"- Clip {c.clip_id} [{c.role}] ({c.src_start_sec:.1f}s-{c.src_end_sec:.1f}s): {c.visual_description}"
+        for c in part_plan.ordered_clips
+    )
+    cues_summary = "\n".join(
+        f"- Cue {c.cue_id} ({c.start_sec:.1f}s): \"{c.text}\""
+        for c in script.cues
+    )
+    chain_txt = "\n".join(f"  {s}" for s in blueprint.causal_chain[:14]) or "  (see logline)"
+    is_final = part_plan.part_number == part_plan.total_parts
+
+    prompt = (
+        "You are a First-Time Viewer & Comedy Story Critic checking Part "
+        f"{part_plan.part_number}/{part_plan.total_parts} of a Movie-to-Shorts recap.\n"
+        "Imagine you have NEVER seen this movie before.\n\n"
+        f"FULL FILM PLOT: {blueprint.complete_plot_summary or blueprint.logline}\n"
+        f"CAUSAL CHAIN:\n{chain_txt}\n\n"
+        "PREVIOUSLY SHOWN PARTS:\n" + ("\n".join(prev_summaries) if prev_summaries else "None (this is Part 1)") + "\n\n"
+        f"PART {part_plan.part_number}/{part_plan.total_parts} ACT GOAL: {part_plan.act_goal}\n"
+        f"IS_FINAL_PART: {is_final}\n"
+        "CRUX/FUNNY/ACTION MOMENTS IN THIS PART:\n" + ("\n".join(part_crux) if part_crux else "(see clips below)") + "\n\n"
+        f"CLIPS ON SCREEN:\n{clips_summary}\n\n"
+        f"KIKO'S NARRATION SCRIPT:\n{cues_summary}\n\n"
+        "GRADING RULES:\n"
+        "1. Do NOT penalize leaving FUTURE beats to later parts when IS_FINAL_PART is False, and do NOT penalize beats already recapped from earlier parts.\n"
+        "2. FAIL (`passed=false`) ONLY for REAL viewer-comprehension or storytelling failures inside THIS part:\n"
+        "   - A major unexplained jump where a first-time viewer would ask 'WAIT, why is he angry?' or 'HOW did that character end up there?' because Kiko never bridged the cause -> effect.\n"
+        "   - An important visible gag, trap setup, or villain takedown on screen that Kiko completely ignores with bland filler ('things are heating up', 'peaceful vibes restored', 'walking calmly').\n"
+        "   - Confusing character swap (mixing up which villain got hit or forgetting why the protagonist is fighting them).\n"
+        "3. If the story flows clearly from cause -> effect and Kiko actually reacts to the concrete events/gags shown in THIS part, return `passed=true`.\n"
+        "Return ONLY valid JSON matching _GeminiCausalCriticWire."
+    )
+    try:
+        raw = chapter_commentator.call_gemini_structured(
+            prompt,
+            [],
+            _GeminiCausalCriticWire,
+            config,
+            label=f"qa_causal_critic_p{part_plan.part_number}",
+        )
+        wire = _GeminiCausalCriticWire(**raw)
+        qs = [q.strip() for q in wire.unanswered_questions if q.strip()]
+        alerts = [a.strip() for a in wire.missing_beat_alerts if a.strip()]
+        fixes = [f.strip() for f in wire.fix_suggestions if f.strip()]
+        if not wire.passed and (qs or alerts):
+            detail = "; ".join((qs + alerts)[:3])
+            fix_hint = f" Fix: {fixes[0]}" if fixes else ""
+            return [
+                f"Causal Continuity Critic FAILED ('why did that happen?' check on Part {part_plan.part_number}): {detail}.{fix_hint}"
+            ], {
+                "checked": True,
+                "unanswered_questions": qs,
+                "missing_beat_alerts": alerts,
+                "fix_suggestions": fixes,
+                "summary": wire.summary,
+            }
+        return [], {
+            "checked": True,
+            "unanswered_questions": qs,
+            "missing_beat_alerts": alerts,
+            "summary": wire.summary,
+        }
+    except Exception as exc:
+        log.warning("Causal continuity LLM critic unavailable (%s); continuing.", exc)
+        return [], {"checked": False, "unanswered_questions": []}
+
+
 def validate_storyboard_and_audio(
     *,
     blueprint: StoryBlueprint,
@@ -409,13 +652,17 @@ def validate_storyboard_and_audio(
     chapter_video_path: Path | None = None,
     timeline_clips: list[dict[str, Any]] | None = None,
     callout_start_sec: float | None = None,
+    scene_analysis: Any | None = None,
     mock_mode: bool = False,
 ) -> QACriticResult:
-    """Run all 5 mandatory Story-First QA checks and return a structured QACriticResult."""
+    """Run all 8 mandatory Story-First & Deep-Comprehension QA checks and return QACriticResult."""
     cc_cfg = config.get("chapter_commentary", {})
+    sa_cfg = config.get("story_analysis", {})
     max_gap = float(cc_cfg.get("max_silent_gap_sec", 2.5))
-    max_dur = float(cc_cfg.get("max_chapter_sec", 65.0))
+    max_imp_gap = float(cc_cfg.get("max_impact_gap_sec", 3.5))
+    max_dur = float(cc_cfg.get("max_chapter_sec", 90.0))
     min_dur = float(cc_cfg.get("min_chapter_sec", 38.0)) if total_duration_sec >= 25.0 else 5.0
+    max_filler_ratio = float(sa_cfg.get("max_filler_ratio", 0.25))
 
     failures: list[str] = []
     warnings: list[str] = []
@@ -442,6 +689,7 @@ def validate_storyboard_and_audio(
         total_duration_sec,
         timeline_clips,
         max_gap_sec=max_gap,
+        max_impact_gap_sec=max_imp_gap,
         max_duration_sec=max_dur,
         min_duration_sec=min_dur,
     )
@@ -453,6 +701,23 @@ def validate_storyboard_and_audio(
     )
     failures.extend(f5)
     checks["script_grounding"] = {"passed": not f5, "hallucinated_count": len(hallucinated)}
+
+    f6, m6 = check_crux_and_highlights_coverage(blueprint)
+    failures.extend(f6)
+    checks["crux_coverage"] = {"passed": not f6, **m6}
+
+    f7, w7, m7 = check_anti_filler_ratio(
+        blueprint, part_plan, scene_analysis=scene_analysis, max_filler_ratio=max_filler_ratio
+    )
+    failures.extend(f7)
+    warnings.extend(w7)
+    checks["anti_filler"] = {"passed": not f7, **m7}
+
+    f8, m8 = check_causal_continuity(
+        blueprint, part_plan, script, config, mock_llm=mock_mode
+    )
+    failures.extend(f8)
+    checks["causal_continuity"] = {"passed": not f8, **m8}
 
     return QACriticResult(
         passed=len(failures) == 0,

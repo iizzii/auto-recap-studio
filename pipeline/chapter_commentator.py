@@ -2209,6 +2209,58 @@ def audit_and_repair_cue_relevance(
     return patched, report
 
 
+def apply_too_early_shifts(
+    script: ChapterCommentaryScript,
+    timings: list[dict[str, Any]],
+    sync_audit: dict[str, Any],
+    chapter_duration: float,
+    *,
+    reaction_lag_sec: float = 0.35,
+    max_shift_sec: float = 6.0,
+) -> tuple[ChapterCommentaryScript, list[int]]:
+    """Shift cues the sync audit flagged TOO_EARLY so they start right AFTER the observed visual moment."""
+    verdicts = list(sync_audit.get("verdicts", []) or [])
+    if not verdicts or len(script.cues) < 3:
+        return script, []
+    raw_by_cid = {
+        int(t.get("cue_id", 0)): float(t.get("placed_raw_sec", t.get("raw_start_sec", 0.0))) for t in timings
+    }
+    cues = [c.model_copy(deep=True) for c in sorted(script.cues, key=lambda c: float(c.start_sec))]
+    first_id, last_id = int(cues[0].cue_id), int(cues[-1].cue_id)
+    idx_by_id = {int(c.cue_id): i for i, c in enumerate(cues)}
+    shifted: list[int] = []
+    for v in verdicts:
+        if str(v.get("status", "")).upper() != "TOO_EARLY":
+            continue
+        cid = int(v.get("cue_id", 0))
+        if cid in (first_id, last_id) or cid not in idx_by_id:
+            continue
+        obs = float(v.get("observed_event_sec", 0.0) or 0.0)
+        if obs > chapter_duration + 1.0 and 100.0 <= obs < 600.0:
+            mins = int(obs // 100)
+            obs = mins * 60.0 + (obs - mins * 100.0)
+        old_raw = raw_by_cid.get(cid, float(cues[idx_by_id[cid]].start_sec))
+        new_t = round(min(chapter_duration - 1.0, obs + reaction_lag_sec), 2)
+        if new_t <= old_raw + 0.2 or new_t - old_raw > max_shift_sec:
+            continue
+        i = idx_by_id[cid]
+        nxt_start = float(cues[i + 1].start_sec) if i + 1 < len(cues) else chapter_duration
+        est = 0.0 if cues[i].freeze_frame else max(1.0, len(cues[i].text.split()) / 3.6)
+        if new_t + est > nxt_start - 0.25 and not cues[i].freeze_frame:
+            continue
+        cues[i].start_sec = new_t
+        cues[i].visual_event_sec = round(obs, 2)
+        if cues[i].visual_event_end_sec is not None and float(cues[i].visual_event_end_sec) < new_t + 0.5:
+            cues[i].visual_event_end_sec = round(min(chapter_duration, new_t + est + 1.0), 2)
+        shifted.append(cid)
+        log.info("Sync fix: moved TOO_EARLY cue %d from %.2fs -> %.2fs (visual at %.2fs).", cid, old_raw, new_t, obs)
+    if not shifted:
+        return script, []
+    out = script.model_copy(deep=True)
+    out.cues = sorted(cues, key=lambda c: float(c.start_sec))
+    return out, shifted
+
+
 def audit_narration_scene_alignment(
     video_proxy_path: Path | None,
     timings: list[dict[str, Any]],

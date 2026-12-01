@@ -206,3 +206,44 @@ def _resolve_overlaps_after_localization(part_plan: Any, bounds: Any) -> None:
     for i, c in enumerate(out, start=1):
         c.clip_id = i
     part_plan.ordered_clips = out
+
+
+def enforce_part_budget(part_plan: Any, crux_moments: list[Any], max_total_sec: float) -> float:
+    """Trim clips (never their payoff peaks) until the part's total clip time fits max_total_sec. Returns new total."""
+    from pipeline import story_blueprint
+
+    clips = list(part_plan.ordered_clips or [])
+    must_ids = {int(m.crux_id) for m in crux_moments if getattr(m, "must_include", False)}
+
+    def _total() -> float:
+        return sum(c.src_end_sec - c.src_start_sec for c in clips)
+
+    before = _total()
+    if before <= max_total_sec:
+        return before
+    protected_roles = {"inciting_incident", "resolution_payoff", "turning_point_cliffhanger"}
+    for _ in range(60):
+        excess = _total() - max_total_sec
+        if excess <= 0.2:
+            break
+
+        # Priority: non-crux clips first, then setup, then crux clips; longest first. Never below a sane floor.
+        def _prio(c: Any) -> tuple[int, float]:
+            is_must = bool(must_ids.intersection(int(i) for i in (c.crux_ids or [])))
+            tier = 0 if not is_must else (1 if c.role == "setup" else (3 if c.role in protected_roles else 2))
+            return (tier, -(c.src_end_sec - c.src_start_sec))
+
+        trimmed = False
+        for c in sorted(clips, key=_prio):
+            floor = 4.0 if c.role == "setup" else 6.0
+            avail = (c.src_end_sec - c.src_start_sec) - floor
+            if avail < 0.4:
+                continue
+            if story_blueprint._trim_clip_preserving_peak(c, min(excess, avail, 2.0), floor):
+                trimmed = True
+                break
+        if not trimmed:
+            break
+    after = _total()
+    log.info("Part budget: trimmed clip total %.1fs -> %.1fs (cap %.1fs).", before, after, max_total_sec)
+    return after

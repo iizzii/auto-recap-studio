@@ -1054,6 +1054,10 @@ def run_chapter_commentary(
     (out_dir / f"part{part_plan.part_number}_clip_localization.json").write_text(
         json.dumps(loc_changes, indent=2) + "\n", encoding="utf-8"
     )
+    # 2c. Keep the final Short inside the duration budget (hook + freezes + CTA headroom reserved)
+    cc_budget = cfg.get("chapter_commentary", {})
+    max_clip_total = float(cc_budget.get("max_chapter_sec", 115.0)) - 15.0
+    clip_localizer.enforce_part_budget(part_plan, list(blueprint.crux_moments or []), max_clip_total)
 
     chapter_raw, _map_path, timeline_map = chapter_slicer.assemble_blueprint_chapter(
         source_path=source_path,
@@ -1484,6 +1488,47 @@ def run_chapter_commentary(
             (part_work / "03_timeline_expansion.json").write_text(
                 json.dumps(expansion_meta, indent=2) + "\n", encoding="utf-8"
             )
+            # Auto-fix: move lines that start before their action to just after it, then re-check once
+            if int(sync_audit.get("too_early_count", 0)) > 0 and not mock_llm:
+                script, shifted_ids = chapter_commentator.apply_too_early_shifts(
+                    script,
+                    timings,
+                    sync_audit,
+                    assembled_dur,
+                    reaction_lag_sec=float(cc_cfg.get("reaction_lag_sec", 0.35)),
+                )
+                if shifted_ids:
+                    (out_dir / f"part{part_plan.part_number}_script.json").write_text(
+                        script.model_dump_json(indent=2) + "\n", encoding="utf-8"
+                    )
+                    full_wav, timings_json, ass_path = chapter_commentator.synthesize_timed_commentary(
+                        script,
+                        assembled_dur,
+                        part_work,
+                        cfg,
+                        mock_tts=mock_tts,
+                        busy_intervals=busy_intervals,
+                        scene_cuts=chapter_scene_cuts,
+                        ordered_clips=ordered_clips_meta,
+                        seam_y=None,
+                    )
+                    timings = json.loads(timings_json.read_text(encoding="utf-8"))
+                    expansion_meta = json.loads((part_work / "03_timeline_expansion.json").read_text(encoding="utf-8"))
+                    expanded_dur = float(expansion_meta["expanded_duration_sec"])
+                    freeze_events = list(expansion_meta.get("freeze_events", []))
+                    sync_audit = chapter_commentator.audit_narration_scene_alignment(
+                        video_proxy,
+                        timings,
+                        assembled_dur,
+                        cfg,
+                        mock_llm=mock_llm,
+                        label=f"narration_sync_audit_p{part_plan.part_number}_pass{synth_pass}_fix",
+                    )
+                    sync_audit["auto_shifted_cue_ids"] = shifted_ids
+                    expansion_meta["narration_sync_audit"] = sync_audit
+                    (part_work / "03_timeline_expansion.json").write_text(
+                        json.dumps(expansion_meta, indent=2) + "\n", encoding="utf-8"
+                    )
             for audit_err in sync_audit.get("issues", []):
                 rt_issues.append(
                     f"VISUAL TIMING AUDIT FAILED: {audit_err} "

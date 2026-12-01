@@ -1135,28 +1135,42 @@ def run_chapter_commentary(
     qv_report_dict: dict[str, Any] = {"passed": True, "failures": [], "warnings": [], "checks": {}}
 
     for synth_pass in range(1, max_synth_passes + 1):
-        script = chapter_commentator.generate_chapter_commentary(
-            sheets,
-            ch_slice,
-            rights_rec.work_title,
-            cfg,
-            video_proxy_path=video_proxy,
-            dialogue_timeline=str(timeline_map.get("dialogue_timeline_text", "")),
-            busy_intervals=busy_intervals,
-            open_gaps=list(timeline_map.get("open_gaps", [])),
-            scene_cuts=chapter_scene_cuts,
-            last_movie_word_end=last_movie_word_end,
-            previous_cliffhanger=prev_cliff,
-            next_cliffhanger_goal=next_cliff,
-            genre_hint=blueprint.genre,
-            top_headline=part_plan.top_headline,
-            mock_llm=mock_llm,
-            extra_feedback=pre_render_feedback,
-            previous_script_json=prev_script_json,
-            story_blueprint=blueprint,
-            part_plan=part_plan,
-            ordered_clips=ordered_clips_meta,
-        )
+        try:
+            new_script = chapter_commentator.generate_chapter_commentary(
+                sheets,
+                ch_slice,
+                rights_rec.work_title,
+                cfg,
+                video_proxy_path=video_proxy,
+                dialogue_timeline=str(timeline_map.get("dialogue_timeline_text", "")),
+                busy_intervals=busy_intervals,
+                open_gaps=list(timeline_map.get("open_gaps", [])),
+                scene_cuts=chapter_scene_cuts,
+                last_movie_word_end=last_movie_word_end,
+                previous_cliffhanger=prev_cliff,
+                next_cliffhanger_goal=next_cliff,
+                genre_hint=blueprint.genre,
+                top_headline=part_plan.top_headline,
+                mock_llm=mock_llm,
+                extra_feedback=pre_render_feedback,
+                previous_script_json=prev_script_json,
+                story_blueprint=blueprint,
+                part_plan=part_plan,
+                ordered_clips=ordered_clips_meta,
+            )
+        except RuntimeError as exc:
+            if synth_pass == 1:
+                raise
+            # A regeneration pass failed outright: keep the previous pass's synthesized script/audio and finish
+            log.warning(
+                "Part %d regeneration pass %d failed (%s); keeping pass %d script for final QA.",
+                part_plan.part_number,
+                synth_pass,
+                str(exc)[:200],
+                synth_pass - 1,
+            )
+            break
+        script = new_script
         (out_dir / f"part{part_plan.part_number}_script.json").write_text(
             script.model_dump_json(indent=2) + "\n", encoding="utf-8"
         )

@@ -289,16 +289,98 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload diagnostic JSONs on failure
+      - name: Upload diagnostic JSONs & draft MP4s on failure
         if: failure() && steps.select.outputs.should_render == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.select.outputs.artifact_name }}-debug
           path: |
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_final_short.mp4
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/final_short.mp4
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/*.json
             projects/${{ steps.select.outputs.slug }}/*.json
           if-no-files-found: ignore
           retention-days: 3
+
+      - name: Send rendered draft video(s) to Telegram on QA failure (for review only — NOT published)
+        if: failure() && steps.select.outputs.should_render == 'true'
+        env:
+          SLUG: ${{ steps.select.outputs.slug }}
+          PARTS: ${{ steps.select.outputs.total_parts }}
+        run: |
+          python - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          cid = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+          if not tok or not cid:
+              raise SystemExit(0)
+
+          slug = os.environ["SLUG"]
+          total = int(os.environ.get("PARTS") or 1)
+          out_dir = Path("/tmp/recap_work") / slug / "output"
+          mp4s = sorted(out_dir.glob("part*_final_short.mp4"))
+          if not mp4s and (out_dir / "final_short.mp4").exists():
+              mp4s = [out_dir / "final_short.mp4"]
+          if not mp4s:
+              print("No rendered MP4 found to send as draft preview.")
+              raise SystemExit(0)
+
+          run_url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
+          for mp4 in mp4s:
+              m_num = re.search(r"part(\d+)_final_short\.mp4$", mp4.name)
+              p_num = int(m_num.group(1)) if m_num else 1
+              qa_file = out_dir / f"part{p_num}_qa_report.json"
+              if not qa_file.exists():
+                  qa_file = out_dir / "qa_report.json"
+              status_tag = "DRAFT REVIEW"
+              fail_snip = ""
+              dur_s = 0.0
+              if qa_file.exists():
+                  try:
+                      qd = json.loads(qa_file.read_text(encoding="utf-8"))
+                      dur_s = float((qd.get("metrics") or {}).get("video_duration_sec", 0.0))
+                      if qd.get("passed"):
+                          status_tag = "QA PASS (series stopped on another part)"
+                      else:
+                          fails = qd.get("failures") or []
+                          status_tag = f"QA FAILED ({len(fails)} issue(s))"
+                          fail_snip = "\n⚠️ " + "; ".join(str(x)[:110] for x in fails[:2])
+                  except Exception:
+                      pass
+              up_file = mp4
+              size_mb = up_file.stat().st_size / (1024 * 1024)
+              if size_mb > 49.0:
+                  up_file = Path(f"/tmp/tg_draft_p{p_num}.mp4")
+                  subprocess.run(
+                      ["ffmpeg", "-y", "-i", str(mp4), "-c:v", "libx264", "-preset", "fast", "-crf", "24", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(up_file)],
+                      check=False,
+                  )
+                  if up_file.exists():
+                      size_mb = up_file.stat().st_size / (1024 * 1024)
+              caption = (
+                  f"🧪 [{status_tag}] {slug.replace('_', ' ').title()} — Part {p_num}/{total}\n"
+                  f"⏱ {dur_s:.1f}s | 📦 {size_mb:.1f} MB (NOT scheduled for public upload)"
+                  f"{fail_snip}\n🔗 {run_url}"
+              )[:1024]
+              res = subprocess.run(
+                  [
+                      "curl", "-sS", "-X", "POST",
+                      f"https://api.telegram.org/bot{tok}/sendVideo",
+                      "-F", f"chat_id={cid}",
+                      "-F", f"video=@{up_file}",
+                      "-F", "supports_streaming=true",
+                      "-F", "width=1080",
+                      "-F", "height=1920",
+                      "-F", f"caption={caption}",
+                  ],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              print(f"Sent draft preview {mp4.name} -> rc={res.returncode} resp={res.stdout[:180]}")
+          PY
 
       - name: Stamp artifact_run_id into release_calendar_365.json and push
         if: steps.select.outputs.should_render == 'true'

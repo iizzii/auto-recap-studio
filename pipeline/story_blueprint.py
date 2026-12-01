@@ -139,6 +139,8 @@ def _normalize_role(raw: str) -> str:
         return val
     if "hook" in val:
         return "hook_flash_forward"
+    if any(tok in val for tok in ("prep", "trap", "craft", "build", "train", "plan", "mischief", "defeat", "gag")):
+        return "rising_action"
     if "setup" in val or "intro" in val:
         return "setup"
     if "incit" in val or "trigger" in val:
@@ -1016,13 +1018,19 @@ def sanitize_story_blueprint(
                 for c in clamped_clips:
                     if c.src_end_sec <= first_conflict.start_sec + 0.5 and c.role == "rising_action":
                         c.role = "setup"
+                    elif c.src_start_sec >= first_conflict.start_sec - 0.5 and c.role == "setup":
+                        # Mid-story beats (e.g. butterfly bonding or trap prep after conflict starts) are rising_action, NOT intro B-roll!
+                        c.role = "rising_action"
         setup_total = sum(c.src_end_sec - c.src_start_sec for c in clamped_clips if c.role == "setup")
         if setup_total > max_setup_sec:
             scale_s = max_setup_sec / setup_total
             for c in clamped_clips:
                 if c.role == "setup":
-                    new_d = max(2.5, round((c.src_end_sec - c.src_start_sec) * scale_s, 2))
-                    c.src_end_sec = round(c.src_start_sec + new_d, 2)
+                    cur_d = c.src_end_sec - c.src_start_sec
+                    target_d = max(2.5, round(cur_d * scale_s, 2))
+                    trim_amt = cur_d - target_d
+                    if trim_amt >= 0.25 and not _trim_clip_preserving_peak(c, trim_amt, 2.5):
+                        c.src_end_sec = round(c.src_start_sec + target_d, 2)
 
         def _is_pure_filler(cl: PlannedClip) -> bool:
             if cl.crux_ids or cl.role in {"setup", "inciting_incident", "resolution_payoff", "climax"}:

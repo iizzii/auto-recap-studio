@@ -497,3 +497,8 @@ def test_semantic_thematic_act_partition_2_part_and_3_part() -> None:
     assert [m.crux_id for m in b3[0]] == [1, 2, 3, 4]
     assert [m.crux_id for m in b3[1]] == [5, 6, 7]
     assert [m.crux_id for m in b3[2]] == [8, 9]
+
+    # Regression: preparation_setup MUST normalize to rising_action, NEVER intro 'setup' B-roll!
+    assert story_blueprint._normalize_role("preparation_setup") == "rising_action"
+    assert story_blueprint._normalize_role("trap_setup") == "rising_action"
+    assert story_blueprint._normalize_role("setup") == "setup"

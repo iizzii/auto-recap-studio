@@ -504,7 +504,23 @@ def _publish_youtube(
 
     yt_cfg = config.get("publishing", {}).get("youtube", {})
     raw_tags = meta.get("youtube_tags") or [t.lstrip("#") for t in meta.get("hashtags", [])]
-    clean_tags = [str(t).lstrip("#").strip() for t in raw_tags if str(t).strip()][:15]
+    clean_tags: list[str] = []
+    seen_tags: set[str] = set()
+    counted_len = 0
+    for raw_t in raw_tags:
+        tag = str(raw_t).lstrip("#").replace(",", " ").replace("<", "").replace(">", "").strip()
+        if not tag or tag.lower() in seen_tags:
+            continue
+        # YouTube counts multi-word tags with surrounding quotes plus comma separators (500-char max).
+        entry_len = len(tag) + (2 if " " in tag else 0) + (1 if clean_tags else 0)
+        if counted_len + entry_len > 480:
+            continue
+        seen_tags.add(tag.lower())
+        clean_tags.append(tag)
+        counted_len += entry_len
+        if len(clean_tags) >= 30:
+            break
+    default_lang = str(yt_cfg.get("default_language", "en") or "en").strip()
     use_publish_at = bool(publish_at_utc) and privacy == "public"
     status_payload: dict[str, Any] = {
         "privacyStatus": "private" if use_publish_at else privacy,
@@ -519,6 +535,8 @@ def _publish_youtube(
             "description": meta["description"][:5000],
             "tags": clean_tags,
             "categoryId": str(yt_cfg.get("category_id", "1")),
+            "defaultLanguage": default_lang,
+            "defaultAudioLanguage": default_lang,
         },
         "status": status_payload,
     }

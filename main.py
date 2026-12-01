@@ -1871,6 +1871,7 @@ def _publish_rendered_part_files(
     mark_calendar: bool = True,
     retire_youtube_id: str = "",
     viral_enhance: bool = True,
+    viral_package_path: str = "",
     mock_llm: bool = False,
     mock_tts: bool = False,
 ) -> dict[str, Any]:
@@ -1885,17 +1886,31 @@ def _publish_rendered_part_files(
     strict = bool(cfg.get("rights", {}).get("strict_rights_check", True))
     rights_rec = rights_guard.validate_rights(slug, project_dir, strict=strict)
 
-    saved_pkg_path = next(
-        (
-            c
-            for c in (
-                artifact_dir / f"part{part}_viral_package.json",
-                artifact_dir / "output" / f"part{part}_viral_package.json",
-            )
-            if c.is_file() and c.stat().st_size > 20
-        ),
-        None,
-    )
+    saved_pkg_path: Path | None = None
+    if viral_package_path.strip():
+        repo_root = Path.cwd().resolve()
+        override_cand = (repo_root / viral_package_path.strip()).resolve()
+        try:
+            override_cand.relative_to(repo_root)
+        except ValueError as exc:
+            raise ValueError(f"Refusing viral_package_path outside workspace: {viral_package_path!r}") from exc
+        if not override_cand.is_file() or override_cand.stat().st_size <= 20:
+            raise FileNotFoundError(f"SEO override viral package not found: {viral_package_path}")
+        saved_pkg_path = override_cand
+        log.info("Using explicit SEO override viral package: %s", override_cand.relative_to(repo_root))
+
+    if saved_pkg_path is None:
+        saved_pkg_path = next(
+            (
+                c
+                for c in (
+                    artifact_dir / f"part{part}_viral_package.json",
+                    artifact_dir / "output" / f"part{part}_viral_package.json",
+                )
+                if c.is_file() and c.stat().st_size > 20
+            ),
+            None,
+        )
     if saved_pkg_path is None:
         saved_pkg_path = next(
             (p for p in sorted(artifact_dir.rglob(f"part{part}_viral_package.json")) if p.is_file()),
@@ -2034,6 +2049,7 @@ def publish_rendered_part_cmd(
     mark_calendar: bool = typer.Option(True, "--mark-calendar/--no-mark-calendar", help="Mark matching calendar slot published."),
     retire_youtube_id: str = typer.Option("", "--retire-youtube-id", help="Optional previous YouTube video ID to delete/private before republishing."),
     viral_enhance: bool = typer.Option(True, "--viral-enhance/--no-viral-enhance", help="Apply Viral Engine 3.0 spoken Kiko outro CTA, hook pill, comment badge & progress bar."),
+    viral_package: str = typer.Option("", "--viral-package", help="Optional repo-relative JSON path overriding YouTube/IG SEO viral package."),
     config: Path = typer.Option(Path("config.yaml"), "--config", help="Config YAML path."),
 ) -> None:
     """Publish an already-rendered series part MP4 to YouTube Shorts, Instagram Reels, and Telegram."""
@@ -2049,6 +2065,7 @@ def publish_rendered_part_cmd(
         mark_calendar=mark_calendar,
         retire_youtube_id=retire_youtube_id,
         viral_enhance=viral_enhance,
+        viral_package_path=viral_package,
     )
     typer.echo(json.dumps(pub_res, indent=2))
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()

@@ -50,6 +50,11 @@ on:
         required: false
         type: string
         default: ""
+      viral_package_path:
+        description: "Optional repo-relative JSON path overriding YouTube/IG SEO viral package without re-rendering"
+        required: false
+        type: string
+        default: ""
 
 jobs:
   publish-part:
@@ -131,6 +136,7 @@ jobs:
           IN_TARGET: ${{ inputs.publish_target }}
           IN_WAIT_IST: ${{ inputs.wait_ist }}
           IN_RETIRE_YT: ${{ inputs.retire_youtube_id }}
+          IN_VIRAL_PKG: ${{ inputs.viral_package_path }}
         run: |
           ARGS=(
             publish-rendered-part
@@ -146,6 +152,9 @@ jobs:
           fi
           if [ -n "$IN_RETIRE_YT" ]; then
             ARGS+=(--retire-youtube-id "$IN_RETIRE_YT")
+          fi
+          if [ -n "$IN_VIRAL_PKG" ]; then
+            ARGS+=(--viral-package "$IN_VIRAL_PKG")
           fi
           python main.py "${ARGS[@]}"
 

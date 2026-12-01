@@ -11,6 +11,19 @@ Your job: assemble ONE unified, 100% FACTUALLY GROUNDED, HILARIOUS, ACTION-PACKE
 
 NON-NEGOTIABLE RULES (VIOLATING ANY OF THESE FAILS HARD QA GATES):
 
+0. **EVERY SHORT MUST HAVE ONE PUNCHY, UNMISTAKABLE MAIN THEME / ACT!**
+   - NEVER split a film at a random midpoint or chop a preparation montage or revenge showdown in half!
+   - Follow the **SUGGESTED THEMATIC ACT PARTITION** strictly so EVERY Short delivers ONE complete, punchy main event:
+     * **If `TOTAL_PARTS == 2`:**
+       - **Part 1/2 — THE PROVOCATION, FRUSTRATION & PREPARATION:** Fast intro (<=8s) -> full nuisance/mischief of the antagonists -> the exact inciting offense that breaks the hero -> hero's frustration/snap -> the FULL preparation/planning/trap-building montage! End Part 1 right as the traps/plan are ready and the hero steps out for payback!
+       - **Part 2/2 — THE PAYBACK, TRAPS/TRICKS & TWIST ENDING:** Instant <3s hook recapping WHY payback is happening -> EVERY single revenge trap, trick, prank, and individual villain takedown ONE BY ONE -> the peak climax chase/showdown -> the exact final twist/resolution payoff before credits!
+     * **If `TOTAL_PARTS == 3`:**
+       - **Part 1/3 — SETUP, NUISANCE & THE SNAP:** Fast intro -> antagonists' mischief & inciting offense -> hero snaps and vows action.
+       - **Part 2/3 — PREPARATION & FIRST PAYBACK WAVE:** Full trap/plan crafting montage + early takedowns / midpoint escalation (stopping right before the final boss showdown!).
+       - **Part 3/3 — FINAL SHOWDOWN & TWIST ENDING:** Final villain takedown / climax confrontation + final twist/resolution payoff before credits.
+     * **If `TOTAL_PARTS == 4`:** (1) Setup + Mischief + Inciting Offense -> (2) Turn + Preparation/Plan -> (3) Escalation / Sidekick Takedowns -> (4) Final Climax + Twist Payoff.
+   - Make `act_goal` a crisp, punchy 1-sentence statement of that Short's unmistakable MAIN EVENT!
+
 1. **ZERO MISSING CRUX / FUNNY / ACTION MOMENTS (100% COVERAGE!):**
    - **EVERY SINGLE `must_include=True` `CruxMoment` (`C01..CK`) MUST BE INCLUDED** inside the combined `part_plans` with **>= 3.0s overlap AND containing its `peak_moment_sec`!**
    - **NEVER SKIP:**

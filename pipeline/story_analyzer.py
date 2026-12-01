@@ -512,28 +512,28 @@ def compute_part_duration_budget(
     """Return (target_part_sec, max_part_sec, max_final_short_sec) scaled dynamically to crux density.
 
     `target_part_sec` & `max_part_sec` govern the raw assembled video (hook + ordered_clips) before
-    2-3 freeze roasts (~6-8s total) expand it toward `max_final_short_sec`.
+    2-3 freeze roasts (~7-10s total) expand it toward `max_final_short_sec`.
     """
     cc_cfg = (config or {}).get("chapter_commentary", {})
-    cfg_target = float(cc_cfg.get("target_chapter_sec", 64.0))
-    cfg_max_final = float(cc_cfg.get("max_chapter_sec", 90.0))
-    # Reserve ~8.5s headroom for 2-3 freeze roasts + ending CTA padding
-    freeze_headroom = 8.5 if cfg_max_final >= 75.0 else 7.0
+    cfg_target = float(cc_cfg.get("target_chapter_sec", 72.0))
+    cfg_max_final = float(cc_cfg.get("max_chapter_sec", 105.0))
+    # Reserve headroom for 2-3 freeze roasts + ending CTA padding
+    freeze_headroom = 10.0 if cfg_max_final >= 95.0 else (8.5 if cfg_max_final >= 75.0 else 7.0)
     max_raw_cap = max(48.0, cfg_max_final - freeze_headroom)
-    target_raw = max(44.0, min(max_raw_cap - 4.0, cfg_target - 5.0))
+    target_raw = max(44.0, min(max_raw_cap - 5.0, cfg_target - 5.0))
 
     if analysis is not None and analysis.crux_moments and total_parts >= 1:
         must_beats = [m for m in analysis.crux_moments if m.must_include]
         req_raw_total = sum(
-            max(float(m.recommended_min_sec), min(11.5, float(m.end_sec) - float(m.start_sec)))
+            max(float(m.recommended_min_sec), min(12.5, float(m.end_sec) - float(m.start_sec)))
             for m in must_beats
         )
-        per_part_need = (req_raw_total / float(total_parts)) + 5.5
+        per_part_need = (req_raw_total / float(total_parts)) + 6.0
         if per_part_need > target_raw:
             target_raw = min(max_raw_cap - 2.0, per_part_need)
-        max_part = min(max_raw_cap, max(target_raw + 6.0, per_part_need + 4.0))
+        max_part = min(max_raw_cap, max(target_raw + 8.0, per_part_need + 5.0))
     else:
-        max_part = min(max_raw_cap, target_raw + 6.0)
+        max_part = min(max_raw_cap, target_raw + 7.0)
 
     return round(target_raw, 1), round(max_part, 1), round(cfg_max_final, 1)
 

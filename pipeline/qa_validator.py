@@ -660,7 +660,7 @@ def validate_storyboard_and_audio(
     sa_cfg = config.get("story_analysis", {})
     max_gap = float(cc_cfg.get("max_silent_gap_sec", 2.5))
     max_imp_gap = float(cc_cfg.get("max_impact_gap_sec", 3.5))
-    max_dur = float(cc_cfg.get("max_chapter_sec", 90.0))
+    max_dur = float(cc_cfg.get("max_chapter_sec", 105.0))
     min_dur = float(cc_cfg.get("min_chapter_sec", 38.0)) if total_duration_sec >= 25.0 else 5.0
     max_filler_ratio = float(sa_cfg.get("max_filler_ratio", 0.25))
 

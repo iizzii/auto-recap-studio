@@ -502,7 +502,7 @@ class StoryAnalysis(BaseModel):
     main_twists: list[str] = Field(default_factory=list)
     antagonist_count: int = Field(default=0, ge=0)
     recommended_parts: int = Field(default=2, ge=1, le=4)
-    recommended_part_target_sec: float = Field(default=64.0, ge=35.0, le=90.0)
+    recommended_part_target_sec: float = Field(default=72.0, ge=35.0, le=110.0)
     raw_beat_log: list[SceneEntry] = Field(default_factory=list)
     analysis_method: str = "native_video_chunks"
 

@@ -2,9 +2,9 @@ pipeline:
   default_mode: chapter_commentary
 
 chapter_commentary:
-  target_chapter_sec: 64.0
+  target_chapter_sec: 72.0
   min_chapter_sec: 40.0
-  max_chapter_sec: 90.0
+  max_chapter_sec: 105.0
   contact_sheet_interval_sec: 2.0
   storyboard_interval_sec: 5.0
   source_audio_normal_db: -6.0
@@ -59,7 +59,7 @@ runtime:
   width: 1080
   height: 1920
   min_duration_sec: 38
-  max_duration_sec: 95
+  max_duration_sec: 110
   work_dir: /tmp/recap_work
   min_free_disk_gb: 4
   threads: 2

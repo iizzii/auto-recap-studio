@@ -471,29 +471,45 @@ def _overlap_sec(a_s: float, a_e: float, b_s: float, b_e: float) -> float:
     return max(0.0, min(a_e, b_e) - max(a_s, b_s))
 
 
-def _partition_crux_across_parts(
-    crux_moments: list[CruxMoment],
-    total_parts: int,
-) -> list[list[CruxMoment]]:
-    """Chronologically distribute crux_moments across `total_parts` acts balancing required duration."""
-    n = max(1, int(total_parts))
-    ordered = sorted(crux_moments, key=lambda m: (m.start_sec, m.peak_moment_sec))
-    if not ordered or n == 1:
-        return [ordered] + [[] for _ in range(n - 1)]
+def _thematic_part_label(part_number: int, total_parts: int) -> str:
+    """Return the unmistakable punchy main theme/act label for Part `part_number`/`total_parts`."""
+    if total_parts <= 1:
+        return "COMPLETE ARC: Setup -> Conflict -> Preparation -> Payback/Climax -> Final Twist"
+    if total_parts == 2:
+        return (
+            "PART 1 MAIN EVENT — PROVOCATION, FRUSTRATION & PREPARATION "
+            "(antagonists' nuisance/mischief -> inciting offense -> hero snaps -> FULL trap/plan prep!)"
+            if part_number == 1
+            else "PART 2 MAIN EVENT — FULL PAYBACK, TRAPS/TRICKS & TWIST ENDING "
+            "(ALL villain takedowns one by one -> peak climax chase -> final twist/resolution payoff!)"
+        )
+    if total_parts == 3:
+        if part_number == 1:
+            return "PART 1 MAIN EVENT — SETUP, NUISANCE & THE SNAP (mischief -> inciting offense -> hero snaps!)"
+        if part_number == 2:
+            return "PART 2 MAIN EVENT — PREPARATION & FIRST PAYBACK WAVE (full trap/plan crafting -> early takedowns!)"
+        return "PART 3 MAIN EVENT — FINAL SHOWDOWN & TWIST ENDING (final boss climax -> resolution twist payoff!)"
+    labels_4 = {
+        1: "PART 1 MAIN EVENT — SETUP, NUISANCE & INCITING OFFENSE",
+        2: "PART 2 MAIN EVENT — EMOTIONAL TURN & FULL PREPARATION/PLAN",
+        3: "PART 3 MAIN EVENT — ESCALATION, TRAPS & SIDEKICK TAKEDOWNS",
+    }
+    return labels_4.get(part_number, "PART 4 MAIN EVENT — FINAL CLIMAX & TWIST ENDING")
 
+
+def _weight_balance_crux(ordered: list[CruxMoment], n: int) -> list[list[CruxMoment]]:
+    """Fallback balanced chronological partition when a film lacks distinct prep/defeat categories."""
     weights = [
-        max(3.0, min(11.0, float(m.recommended_min_sec if m.recommended_min_sec else (m.end_sec - m.start_sec))))
+        max(3.0, min(12.0, float(m.recommended_min_sec if m.recommended_min_sec else (m.end_sec - m.start_sec))))
         for m in ordered
     ]
-    total_w = sum(weights)
-    target_w = total_w / float(n)
+    target_w = sum(weights) / float(n)
     buckets: list[list[CruxMoment]] = [[] for _ in range(n)]
     cur_part = 0
     cur_w = 0.0
     for idx, (m, w) in enumerate(zip(ordered, weights)):
         remaining_items = len(ordered) - idx
         remaining_parts = n - cur_part
-        # Keep resolution_payoff in final part and leave >=1 item per remaining part when possible
         if cur_part < n - 1 and (
             m.category == "resolution_payoff"
             or (cur_w >= target_w * 0.88 and buckets[cur_part] and remaining_items >= remaining_parts)
@@ -503,6 +519,81 @@ def _partition_crux_across_parts(
         buckets[cur_part].append(m)
         cur_w += w
     return buckets
+
+
+def _partition_crux_across_parts(
+    crux_moments: list[CruxMoment],
+    total_parts: int,
+) -> list[list[CruxMoment]]:
+    """Split crux_moments on SEMANTIC STORY-ARC boundaries so EVERY Short has one punchy main theme!
+
+    - 2 parts: Part 1 = setup + mischief + inciting offense + snap + ALL preparation_setup;
+               Part 2 = ALL villain_defeat + payoff action/gags + climax + twist_reveal + resolution_payoff.
+    - 3 parts: Part 1 = setup + mischief + inciting offense + emotional_turn;
+               Part 2 = preparation_setup + early villain_defeats / mid escalation;
+               Part 3 = final takedown (if >=3) + climax + twist_reveal + resolution_payoff.
+    - 4 parts: (1) setup+mischief+inciting, (2) turn+prep, (3) defeats/mid-action, (4) climax+twist+payoff.
+    Falls back cleanly to weight-balanced chronological splitting if any semantic bucket is empty.
+    """
+    n = max(1, int(total_parts))
+    ordered = sorted(crux_moments, key=lambda m: (m.start_sec, m.peak_moment_sec))
+    if not ordered or n == 1:
+        return [ordered] + [[] for _ in range(n - 1)]
+
+    if n == 2:
+        act1_cats = {"setup", "antagonist_mischief", "inciting_offense", "emotional_turn", "preparation_setup"}
+        act2_cats = {"villain_defeat", "climax", "resolution_payoff", "post_credits_gag"}
+        # Exact chronological boundary: right AFTER the last setup/mischief/offense/turn/prep BEFORE the first takedown/climax!
+        first_act2_idx = next((i for i, m in enumerate(ordered) if m.category in act2_cats), None)
+        last_prep_idx: int | None = None
+        for i, m in enumerate(ordered):
+            if first_act2_idx is not None and i >= first_act2_idx:
+                break
+            if m.category in act1_cats:
+                last_prep_idx = i
+        split_idx: int | None = None
+        if last_prep_idx is not None and first_act2_idx is not None and last_prep_idx < first_act2_idx:
+            # Prefer cutting right after preparation_setup (keeping bridging gags before revenge inside Part 1)
+            prep_indices = [i for i in range(first_act2_idx) if ordered[i].category == "preparation_setup"]
+            split_idx = (prep_indices[-1] + 1) if prep_indices else (last_prep_idx + 1)
+        elif first_act2_idx is not None and 0 < first_act2_idx < len(ordered):
+            split_idx = first_act2_idx
+        elif last_prep_idx is not None and 0 <= last_prep_idx < len(ordered) - 1:
+            split_idx = last_prep_idx + 1
+        if split_idx is not None and 0 < split_idx < len(ordered):
+            return [ordered[:split_idx], ordered[split_idx:]]
+        return _weight_balance_crux(ordered, 2)
+
+    if n == 3 and len(ordered) >= 3:
+        p1_cats = {"setup", "antagonist_mischief", "inciting_offense", "emotional_turn"}
+        p3_cats = {"climax", "resolution_payoff", "post_credits_gag"}
+        # Cut 1: right after emotional_turn (or inciting_offense) before preparation_setup / first defeat
+        first_post_p1 = next(
+            (i for i, m in enumerate(ordered) if m.category in {"preparation_setup", "villain_defeat", "climax"}),
+            None,
+        )
+        p1_end = None
+        if first_post_p1 is not None and first_post_p1 > 0:
+            p1_hits = [i for i in range(first_post_p1) if ordered[i].category in p1_cats]
+            p1_end = (p1_hits[-1] + 1) if p1_hits else first_post_p1
+        # Cut 2: right before climax (or final villain_defeat if >= 3 separate villain defeats and no separate climax before it)
+        defeat_idxs = [i for i, m in enumerate(ordered) if m.category == "villain_defeat"]
+        first_climax = next((i for i, m in enumerate(ordered) if m.category in p3_cats), None)
+        p2_end = first_climax
+        if len(defeat_idxs) >= 3 and (p2_end is None or defeat_idxs[-1] < p2_end):
+            p2_end = defeat_idxs[-1]
+        if p1_end is not None and p2_end is not None and 0 < p1_end < p2_end < len(ordered):
+            return [ordered[:p1_end], ordered[p1_end:p2_end], ordered[p2_end:]]
+        return _weight_balance_crux(ordered, 3)
+
+    if n == 4 and len(ordered) >= 4:
+        c1 = next((i for i, m in enumerate(ordered) if m.category in {"emotional_turn", "preparation_setup"}), None)
+        c2 = next((i for i, m in enumerate(ordered) if m.category in {"villain_defeat", "action_setpiece"} and (c1 is None or i > c1)), None)
+        c3 = next((i for i, m in enumerate(ordered) if m.category in {"climax", "resolution_payoff"}), None)
+        if c1 is not None and c2 is not None and c3 is not None and 0 < c1 < c2 < c3 < len(ordered):
+            return [ordered[:c1], ordered[c1:c2], ordered[c2:c3], ordered[c3:]]
+
+    return _weight_balance_crux(ordered, n)
 
 
 def _missing_must_include_crux(
@@ -657,10 +748,14 @@ def _inject_missing_crux_moments(
         if tot_ov >= req_ov and peak_ok:
             continue
 
-        # Pick chronological target part so cross-part ordering stays strictly monotonic!
+        # Pick chronological & thematic target part so each Short keeps its punchy main event!
         target_idx = ideal_part_by_id.get(m.crux_id, 0)
-        if m.category == "inciting_offense":
+        if m.category in {"inciting_offense", "antagonist_mischief"}:
             target_idx = 0
+        elif n_parts == 2 and m.category in {"emotional_turn", "preparation_setup"}:
+            target_idx = 0
+        elif n_parts == 2 and m.category == "villain_defeat":
+            target_idx = 1
         elif m.category in {"resolution_payoff", "post_credits_gag"}:
             target_idx = n_parts - 1
         else:
@@ -1354,12 +1449,16 @@ def build_or_load_story_blueprint(
             .replace("{MAX_FINAL_SEC}", f"{max_final_sec:.0f}")
         )
 
-        # Build explicit balanced Act partition guiding which CruxMoments go in each Part 1..N
+        # Build explicit semantic thematic-act partition so EVERY Short has one punchy main event!
         buckets = _partition_crux_across_parts(analysis.crux_moments, total_parts)
         partition_lines: list[str] = []
         for p_idx, b_list in enumerate(buckets, start=1):
-            ids_str = ", ".join(f"C{m.crux_id:02d} '{m.title}' [{m.start_sec:.1f}-{m.end_sec:.1f}s]" for m in b_list)
-            partition_lines.append(f"  - Part {p_idx}/{total_parts}: {ids_str or '(bridge action)'}")
+            theme_lbl = _thematic_part_label(p_idx, total_parts)
+            ids_str = ", ".join(
+                f"C{m.crux_id:02d} [{m.category}] '{m.title}' [{m.start_sec:.1f}-{m.end_sec:.1f}s]"
+                for m in b_list
+            )
+            partition_lines.append(f"  - Part {p_idx}/{total_parts} ({theme_lbl}):\n      Crux beats: {ids_str or '(bridge action)'}")
 
         chars_txt = "\n".join(
             f"  - {ch.name} [{ch.role.upper()}{' | MUST SHOW FATE!' if ch.must_show_fate else ''}]: "

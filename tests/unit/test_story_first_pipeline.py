@@ -469,3 +469,31 @@ def test_sanitizer_auto_injects_missing_villain_defeat_and_preserves_peak_on_tri
     assert any(c.src_start_sec <= 215.0 <= c.src_end_sec for c in all_clips)
     assert any(c.src_start_sec <= 334.0 <= c.src_end_sec for c in all_clips)
     assert any(c.src_start_sec <= 486.0 <= c.src_end_sec for c in all_clips)
+
+
+def test_semantic_thematic_act_partition_2_part_and_3_part() -> None:
+    """Verify 2-part puts mischief+offense+snap+ALL prep in Part 1 and ALL revenge takedowns+climax+twist in Part 2."""
+    from pipeline.models import CruxMoment
+
+    crux = [
+        CruxMoment(crux_id=1, start_sec=15.0, end_sec=22.0, peak_moment_sec=18.0, category="setup", title="Morning intro", what_happens="Bunny greets forest."),
+        CruxMoment(crux_id=2, start_sec=150.0, end_sec=168.0, peak_moment_sec=160.0, category="antagonist_mischief", title="Rats throw apples", what_happens="Squirrels taunt bunny."),
+        CruxMoment(crux_id=3, start_sec=204.0, end_sec=218.0, peak_moment_sec=214.0, category="inciting_offense", title="Butterfly squashed", what_happens="Frank smashes butterfly."),
+        CruxMoment(crux_id=4, start_sec=225.0, end_sec=236.0, peak_moment_sec=232.0, category="emotional_turn", title="Bunny snaps", what_happens="Bunny turns furious."),
+        CruxMoment(crux_id=5, start_sec=250.0, end_sec=285.0, peak_moment_sec=270.0, category="preparation_setup", title="Trap building montage", what_happens="Bunny sharpens stakes & rigs vines."),
+        CruxMoment(crux_id=6, start_sec=325.0, end_sec=340.0, peak_moment_sec=334.0, category="villain_defeat", title="Takedown 1", what_happens="Red squirrel launched."),
+        CruxMoment(crux_id=7, start_sec=350.0, end_sec=366.0, peak_moment_sec=360.0, category="villain_defeat", title="Takedown 2", what_happens="Chinchilla flattened."),
+        CruxMoment(crux_id=8, start_sec=410.0, end_sec=455.0, peak_moment_sec=442.0, category="climax", title="Takedown 3 chase", what_happens="Frank chased through spikes."),
+        CruxMoment(crux_id=9, start_sec=475.0, end_sec=490.0, peak_moment_sec=487.0, category="resolution_payoff", title="Kite twist", what_happens="Frank tied to bunny kite."),
+    ]
+
+    # 2-part thematic split: Part 1 = setup..prep (1..5), Part 2 = takedowns..kite twist (6..9)!
+    b2 = story_blueprint._partition_crux_across_parts(crux, 2)
+    assert [m.crux_id for m in b2[0]] == [1, 2, 3, 4, 5]
+    assert [m.crux_id for m in b2[1]] == [6, 7, 8, 9]
+
+    # 3-part thematic split: Part 1 = setup..snap (1..4), Part 2 = prep+sidekick takedowns (5..7), Part 3 = climax+twist (8..9)!
+    b3 = story_blueprint._partition_crux_across_parts(crux, 3)
+    assert [m.crux_id for m in b3[0]] == [1, 2, 3, 4]
+    assert [m.crux_id for m in b3[1]] == [5, 6, 7]
+    assert [m.crux_id for m in b3[2]] == [8, 9]

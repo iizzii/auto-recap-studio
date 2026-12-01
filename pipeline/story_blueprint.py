@@ -1165,6 +1165,29 @@ def sanitize_story_blueprint(
                 if not trimmed_any:
                     break
 
+        # Final part: the ending payoff clip must be long enough to actually show the twist (never a 0.5s sliver!)
+        if p_num == total_parts and clamped_clips:
+            res_idx = max(
+                (i for i, c in enumerate(clamped_clips) if c.role == "resolution_payoff"),
+                default=None,
+            )
+            if res_idx is not None:
+                rc = clamped_clips[res_idx]
+                if rc.src_end_sec - rc.src_start_sec < 6.0:
+                    prev_end = clamped_clips[res_idx - 1].src_end_sec if res_idx > 0 else float(bounds.story_start_sec)
+                    new_e = round(min(float(bounds.story_end_sec), max(rc.src_end_sec, rc.src_start_sec + 9.0)), 2)
+                    new_s = round(max(prev_end, min(rc.src_start_sec, new_e - 9.0)), 2)
+                    log.info(
+                        "Expanding collapsed final resolution_payoff clip [%.1f-%.1fs] -> [%.1f-%.1fs].",
+                        rc.src_start_sec,
+                        rc.src_end_sec,
+                        new_s,
+                        new_e,
+                    )
+                    rc.src_start_sec, rc.src_end_sec = new_s, new_e
+                    if rc.peak_moment_sec is None or not (new_s <= rc.peak_moment_sec <= new_e):
+                        rc.peak_moment_sec = round(new_s + 0.6 * (new_e - new_s), 2)
+
         # Final guard: every must-include crux clip must show its payoff hit + aftermath (never trimmed away!)
         if crux_moments:
             _ensure_crux_payoff_coverage(clamped_clips, crux_moments, bounds)
@@ -1487,6 +1510,14 @@ def build_or_load_story_blueprint(
         mock_llm=mock_llm,
         force=force,
     )
+    if not mock_llm and analysis.raw_beat_log:
+        analysis = analysis.model_copy(
+            update={
+                "crux_moments": story_analyzer.reconcile_crux_with_beat_log(
+                    list(analysis.crux_moments), list(analysis.raw_beat_log), bounds
+                )
+            }
+        )
 
     # Step 2: Multimodal Best-Scene, Funny/Action & Audio-Impact Analysis (PySceneDetect + PCM spikes + OpenCV)
     if scene_report_obj is not None:

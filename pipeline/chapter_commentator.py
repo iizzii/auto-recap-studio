@@ -2125,7 +2125,7 @@ def audit_and_repair_cue_relevance(
         "- false if the line talks about an action, object, character or situation that is NOT visible in either frame, "
         "contradicts them (e.g. mentions a log while frames show a bird; says 'walking' while the character is flying), or is "
         "so generic it could fit any scene.\n"
-        "For every `matches=false` cue write `rewrite`: a NEW funny reviewer reaction (6-12 words) that clearly refers to "
+        "For every `matches=false` cue write `rewrite`: a NEW funny reviewer reaction (same length or SHORTER than the original line) that clearly refers to "
         "what IS visible in those exact frames — react to the action/expression on screen, no play-by-play narration "
         "('Walking...', 'Looking...'), no cliches, no calls to action, no mention of credits. For `matches=true`, "
         "set `rewrite` to an empty string. Return one verdict per cue_id."
@@ -2157,7 +2157,7 @@ def audit_and_repair_cue_relevance(
         ]
         toks = _tokenize_words(new)
         ok = (
-            4 <= n_words <= 14
+            4 <= n_words <= max(6, len(old.split()) + 1)
             and not PLACEHOLDER_REGEX.search(new)
             and not any(cl in low for cl in BANNED_COMMENTARY_CLICHES)
             and not any(fb in low for fb in _GAP_FILL_FORBIDDEN_SUBSTRS)

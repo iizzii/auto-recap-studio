@@ -28,6 +28,16 @@ on:
         required: false
         type: string
         default: ""
+      reuse_analysis_only:
+        description: "When reusing a run, seed only story_analysis + content_bounds (re-plan clips with the current engine)"
+        required: false
+        type: boolean
+        default: false
+      stamp_calendar:
+        description: "Attach this render to the release calendar on success (false = preview only, keeps approved artifacts)"
+        required: false
+        type: boolean
+        default: true
 
 concurrency:
   group: prerender-next-day
@@ -234,10 +244,15 @@ jobs:
           SLUG: ${{ steps.select.outputs.slug }}
           PLAN_RUN: ${{ inputs.reuse_plan_from_run }}
           ART_NAME: ${{ steps.select.outputs.artifact_name }}
+          ANALYSIS_ONLY: ${{ inputs.reuse_analysis_only }}
         run: |
           mkdir -p /tmp/plan_seed "projects/$SLUG"
           gh run download "$PLAN_RUN" -n "$ART_NAME" -D /tmp/plan_seed
-          for f in story_blueprint.json story_analysis.json scene_analysis.json content_bounds.json; do
+          FILES="story_blueprint.json story_analysis.json scene_analysis.json content_bounds.json"
+          if [ "$ANALYSIS_ONLY" = "true" ]; then
+            FILES="story_analysis.json content_bounds.json"
+          fi
+          for f in $FILES; do
             src=$(find /tmp/plan_seed -name "$f" -path "*output*" | head -n 1)
             if [ -n "$src" ]; then
               cp "$src" "projects/$SLUG/$f"
@@ -417,7 +432,7 @@ jobs:
           PY
 
       - name: Stamp artifact_run_id into release_calendar_365.json and push
-        if: steps.select.outputs.should_render == 'true'
+        if: steps.select.outputs.should_render == 'true' && (github.event_name != 'workflow_dispatch' || inputs.stamp_calendar)
         env:
           SLUG: ${{ steps.select.outputs.slug }}
           ARTIFACT_NAME: ${{ steps.select.outputs.artifact_name }}

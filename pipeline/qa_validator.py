@@ -344,16 +344,25 @@ def check_script_grounding(
     script: ChapterCommentaryScript,
     config: dict[str, Any],
     *,
+    timeline_clips: list[dict[str, Any]] | None = None,
     mock_llm: bool = False,
 ) -> tuple[list[str], list[dict[str, Any]]]:
-    """Gate 5: Independent LLM grounding critic comparing Kiko's script against StoryBlueprint."""
+    """Gate 5: Independent LLM grounding critic comparing Kiko's script against StoryBlueprint + verified frames."""
     if mock_llm or not script.cues:
         return [], []
 
-    clips_summary = "\n".join(
-        f"- Clip {c.clip_id} [{c.role}] ({c.src_start_sec:.1f}s-{c.src_end_sec:.1f}s): {c.visual_description}"
-        for c in part_plan.ordered_clips
-    )
+    verified = [c for c in (timeline_clips or []) if c.get("visual_verified")]
+    if verified:
+        clips_summary = "\n".join(
+            f"- Clip {c.get('clip_id')} [{c.get('role', '')}] (chapter {float(c.get('chapter_start_sec', 0.0)):.1f}s-"
+            f"{float(c.get('chapter_end_sec', 0.0)):.1f}s) VERIFIED ON-SCREEN: {c.get('visual_description', '')}"
+            for c in (timeline_clips or [])
+        )
+    else:
+        clips_summary = "\n".join(
+            f"- Clip {c.clip_id} [{c.role}] ({c.src_start_sec:.1f}s-{c.src_end_sec:.1f}s): {c.visual_description}"
+            for c in part_plan.ordered_clips
+        )
     cues_summary = "\n".join(
         f"- Cue {c.cue_id} ({c.start_sec:.1f}s): \"{c.text}\""
         for c in script.cues
@@ -370,7 +379,10 @@ def check_script_grounding(
         f"KIKO'S NARRATION SCRIPT:\n{cues_summary}\n\n"
         "GRADING RULES:\n"
         "1. Comic exaggeration, sarcastic roasts, and brief pop-culture/movie-hero comparisons (e.g. 'John Wick mode', 'Looney Tunes physics') ARE GOOD AND ALLOWED.\n"
-        "2. REJECT (`passed=false`) ONLY if a cue:\n"
+        "2. Lines reacting to props, faces or background details that are plausibly visible in the clip on screen at that "
+        "time (fruit, branches, vines, rocks, sky, expressions) are GROUNDED even if the story summary never mentions them — "
+        "the narrator is reacting to the picture, not the plot summary.\n"
+        "3. REJECT (`passed=false`) ONLY if a cue:\n"
         "   - HALLUCINATES a fake plot event or character motive that contradicts the true story (e.g. claiming an innocent butterfly is plotting evil, or claiming villains are throwing a party).\n"
         "   - References end credits or narrates scrolling names.\n"
         "   - Claims an event happened that contradicts cause -> effect.\n"
@@ -697,7 +709,7 @@ def validate_storyboard_and_audio(
     checks["pacing_and_dead_air"] = {"passed": not f4, **m4}
 
     f5, hallucinated = check_script_grounding(
-        blueprint, part_plan, script, config, mock_llm=mock_mode
+        blueprint, part_plan, script, config, timeline_clips=timeline_clips, mock_llm=mock_mode
     )
     failures.extend(f5)
     checks["script_grounding"] = {"passed": not f5, "hallucinated_count": len(hallucinated)}

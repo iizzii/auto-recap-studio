@@ -750,9 +750,9 @@ def _inject_missing_crux_moments(
 
         # Pick chronological & thematic target part so each Short keeps its punchy main event!
         target_idx = ideal_part_by_id.get(m.crux_id, 0)
-        if m.category in {"inciting_offense", "antagonist_mischief"}:
-            target_idx = 0
-        elif n_parts == 2 and m.category in {"emotional_turn", "preparation_setup"}:
+        if m.category in {"inciting_offense", "antagonist_mischief"} or (
+            n_parts == 2 and m.category in {"emotional_turn", "preparation_setup"}
+        ):
             target_idx = 0
         elif n_parts == 2 and m.category == "villain_defeat":
             target_idx = 1

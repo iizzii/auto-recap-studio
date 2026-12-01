@@ -2185,6 +2185,18 @@ def synthesize_timed_commentary(
                 elif not is_last:
                     want_freeze = False
 
+            # Pre-cut zone guard: if cursor_exp pushed a mid-chapter freeze into [ct - 0.55, ct + 0.15), step to ct + 0.18
+            if want_freeze and idx > 0 and not is_last and sorted_scene_cuts:
+                for ct in sorted_scene_cuts:
+                    if (ct - 0.55) <= t_raw < (ct + 0.15):
+                        if ev_start is not None and ev_start <= ct - 0.55:
+                            break
+                        step_raw = round(ct + 0.18, 3)
+                        if (ev_end is None or step_raw < ev_end - 0.10) and step_raw <= chapter_duration - 0.35:
+                            t_raw = step_raw
+                            t_exp = round(t_raw + cumulative_shift, 3)
+                        break
+
             # Hard drift guard for non-CTA freezes (<= 2.5s from orig_start_sec)
             if want_freeze and not is_last and abs(t_raw - orig_start_sec) > 2.5:
                 log.warning(
@@ -2279,6 +2291,17 @@ def synthesize_timed_commentary(
         else:
             t_exp = max(cursor_exp, t_raw + cumulative_shift)
             placed_raw_sec = round(max(0.0, t_exp - cumulative_shift), 3)
+            # Pre-cut zone guard: if cursor_exp pushed a mid-chapter cue into [ct - 0.55, ct + 0.15), step to ct + 0.18
+            if idx > 0 and not is_last and sorted_scene_cuts:
+                for ct in sorted_scene_cuts:
+                    if (ct - 0.55) <= placed_raw_sec < (ct + 0.15):
+                        if ev_start is not None and ev_start <= ct - 0.55:
+                            break
+                        step_raw = round(ct + 0.18, 3)
+                        if (ev_end is None or step_raw < ev_end - 0.10) and step_raw < chapter_duration - 0.50:
+                            placed_raw_sec = step_raw
+                            t_exp = round(placed_raw_sec + cumulative_shift, 3)
+                        break
             raw_drift_sec = round(abs(placed_raw_sec - orig_start_sec), 3)
 
             # HARD DRIFT GUARD: NEVER allow any non-freeze cue to drift > 2.5s from its visual moment!

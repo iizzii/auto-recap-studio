@@ -25,6 +25,7 @@ from pipeline import (
     chapter_commentator,
     chapter_composer,
     chapter_slicer,
+    clip_localizer,
     clip_selector,
     content_bounds,
     ffutil,
@@ -1039,6 +1040,21 @@ def run_chapter_commentary(
     )
     if bound_viols:
         raise RuntimeError(f"{slug} Part {part_plan.part_number} clips violate ContentBounds: {bound_viols}")
+    # 2b. Re-anchor every key clip on the window where its action is VISIBLY happening in the source frames
+    loc_changes = clip_localizer.localize_crux_clips(
+        source_path,
+        part_plan,
+        list(blueprint.crux_moments or []),
+        bounds,
+        cfg,
+        part_work,
+        mock_llm=mock_llm,
+        label=f"crux_localizer_p{part_plan.part_number}",
+    )
+    (out_dir / f"part{part_plan.part_number}_clip_localization.json").write_text(
+        json.dumps(loc_changes, indent=2) + "\n", encoding="utf-8"
+    )
+
     chapter_raw, _map_path, timeline_map = chapter_slicer.assemble_blueprint_chapter(
         source_path=source_path,
         part_plan=part_plan,
@@ -1404,7 +1420,9 @@ def run_chapter_commentary(
         # Fast pre-render real-TTS + Story-First QA Critic + narration-sync gate (BEFORE 1080p FFmpeg render!)
         rt_issues: list[str] = list(qv_res.failures)
         unresolved_rel = [
-            d for d in relevance_report.get("details", []) if not d.get("applied")
+            d
+            for d in relevance_report.get("details", [])
+            if not d.get("applied") and d.get("kind", "mismatch") == "mismatch"
         ]
         if len(unresolved_rel) >= 3:
             rt_issues.append(

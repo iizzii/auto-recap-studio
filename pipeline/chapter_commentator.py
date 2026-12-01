@@ -1927,6 +1927,7 @@ class _GeminiClipVisualReport(BaseModel):
 class _GeminiCueRelevanceWire(BaseModel):
     cue_id: int
     matches: bool
+    is_caption: bool
     reason: str
     rewrite: str
 
@@ -2115,20 +2116,28 @@ def audit_and_repair_cue_relevance(
         return script, report
 
     prompt = (
-        f"You are a strict QA editor for a funny movie-reviewer commentary Short of '{work_title}'.\n"
+        f"You are a strict QA editor for a COMEDY MOVIE-REVIEWER commentary Short of '{work_title}'.\n"
+        "The narrator is a funny critic reacting to the movie — NOT a narrator describing it. Viewers can already see the picture.\n"
         "Each cue below has two labeled frames: `CUE N BEFORE` (what just happened) and `CUE N NOW` (what is on screen "
         "while the narrator speaks that line).\n\n"
         + "\n".join(cue_lines)
-        + "\n\nFor EACH cue decide `matches`:\n"
+        + "\n\nFor EACH cue decide:\n"
+        "`matches`:\n"
         "- true if the line clearly reacts to something visible in its BEFORE/NOW frames (jokes, metaphors, pop-culture "
         "references and exaggeration are FINE as long as they are obviously about what is on screen).\n"
         "- false if the line talks about an action, object, character or situation that is NOT visible in either frame, "
         "contradicts them (e.g. mentions a log while frames show a bird; says 'walking' while the character is flying), or is "
         "so generic it could fit any scene.\n"
-        "For every `matches=false` cue write `rewrite`: a NEW funny reviewer reaction (same length or SHORTER than the original line) that clearly refers to "
-        "what IS visible in those exact frames — react to the action/expression on screen, no play-by-play narration "
-        "('Walking...', 'Looking...'), no cliches, no calls to action, no mention of credits. For `matches=true`, "
-        "set `rewrite` to an empty string. Return one verdict per cue_id."
+        "`is_caption`:\n"
+        "- true if the line merely DESCRIBES or NARRATES what is on screen with no joke, opinion, roast, or emotional "
+        "reaction (e.g. 'Winged visitor lands right on his head.', 'Sneaky critter peeking from behind the grey rock.', "
+        "'Bunch of shady characters plotting under that tree.'). A caption test: if it could be alt-text for the frame, it is a caption.\n"
+        "- false if it contains a joke, comparison, roast, judgment, or a genuine emotional reaction.\n"
+        "For every cue with `matches=false` OR `is_caption=true`, write `rewrite`: a NEW line (same length or SHORTER than "
+        "the original) in the voice of a hilarious movie critic reacting to what IS visible in those frames — a roast, a "
+        "deadpan judgment, an absurd comparison, or a character's inner thought. NEVER describe the scene, no play-by-play "
+        "('Walking...', 'Looking...'), no cliches, no calls to action, no mention of credits. Otherwise set `rewrite` to \"\". "
+        "Return one verdict per cue_id."
     )
     try:
         raw = call_gemini_structured(prompt, images, _GeminiCueRelevanceReport, config, label=label)
@@ -2139,17 +2148,28 @@ def audit_and_repair_cue_relevance(
 
     report["audited"] = True
     report["checked"] = len(mid)
+    report["captions"] = 0
     cues = [c.model_copy(deep=True) for c in sorted(script.cues, key=lambda c: float(c.start_sec))]
     idx_by_id = {int(c.cue_id): i for i, c in enumerate(cues)}
     for v in verdicts:
         cid = int(v.cue_id)
-        if cid not in idx_by_id or v.matches:
+        if cid not in idx_by_id or (v.matches and not v.is_caption):
             continue
-        report["mismatches"] += 1
+        if v.matches and v.is_caption:
+            report["captions"] += 1
+        else:
+            report["mismatches"] += 1
         i = idx_by_id[cid]
         old = cues[i].text
         new = re.sub(r"\s+", " ", str(v.rewrite or "")).strip().strip('"')
-        detail = {"cue_id": cid, "old": old, "new": new, "reason": str(v.reason)[:200], "applied": False}
+        detail = {
+            "cue_id": cid,
+            "kind": "caption" if v.matches else "mismatch",
+            "old": old,
+            "new": new,
+            "reason": str(v.reason)[:200],
+            "applied": False,
+        }
         low = new.lower()
         n_words = len(new.split())
         neighbors = [

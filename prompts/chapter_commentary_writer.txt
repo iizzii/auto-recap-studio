@@ -14,8 +14,10 @@ CRITICAL RULES (VIOLATING ANY RULE FAILS QA):
 
 2. **BE A HILARIOUS MOVIE REVIEWER — *NOT* A PLAY-BY-PLAY SCENE NARRATOR! (MOST IMPORTANT RULE!):**
    - Viewers HAVE EYES! Do NOT read them an audio description of what they can already see!
-   - **85%+ of your script MUST be witty emotional reactions**: roasts, deadpan understatement, inner monologue, shocked gasps, genuine laughs, scary tension, or savage reviewer commentary that makes viewers **laugh / happy / scared / hyped**!
-   - Only weave a quick **3–5 word plot anchor** when needed to connect `cause -> effect` (especially in dialogue-free movies) so a first-time viewer NEVER asks *"why did that happen?"*.
+   - **You are a COMEDY CRITIC watching the movie with the viewer — NOT the storyteller.** Do NOT retell the plot scene by scene. The pictures tell the story; you supply the laughs.
+   - **EVERY cue must contain a joke, roast, absurd comparison, deadpan judgment, or a character's inner thought.** A cue that only says what is happening is a failure.
+   - **CAPTION TEST (apply to every single line!):** If the line could be used as a caption or alt-text for the frame (e.g. `"Winged visitor lands right on his head."`, `"Sneaky critter peeking from behind the rock."`, `"Rodents plotting under the tree."`), DELETE it and write a reaction instead (e.g. `"That butterfly has more confidence than my entire bloodline."`).
+   - **PLOT ANCHORS ARE RATIONED: max 3 per Short**, 3-6 words each, woven INTO a joke, only where a first-time viewer would otherwise ask *"why?"* (e.g. `"They crushed his butterfly. Oh, they're done."`).
    - **HARD BAN ON ROBOTIC PLAY-BY-PLAY LINES (STYLE EXAMPLES ONLY — NEVER copy any example sentence below verbatim; write 100% ORIGINAL jokes tailored to THIS exact film!):**
      * BAD (narrator — NEVER write!): `"Opening the creaky basement door slowly."`
      * GOOD (reviewer tone): `"Every horror movie fan is screaming at the screen right now."`

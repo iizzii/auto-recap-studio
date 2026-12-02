@@ -150,6 +150,31 @@
       },
       "created_at": "2026-12-01T16:07:31+00:00",
       "updated_at": "2026-12-01T16:07:31+00:00"
+    },
+    {
+      "slug": "big_buck_bunny_p2",
+      "work_title": "Big Buck Bunny (Part 2/2)",
+      "normalized_title": "big buck bunny part 2 2",
+      "source_id": "",
+      "source_url": "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4",
+      "source_sha256": "",
+      "status": "published_all",
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "url": "https://www.youtube.com/shorts/RjccXn6Xgk8",
+          "published_at": "2026-12-02T12:30:22+00:00",
+          "privacy": null
+        },
+        "instagram": {
+          "published": true,
+          "url": "https://www.instagram.com/reel/DgcjFT4B1El/",
+          "published_at": "2026-12-02T12:30:22+00:00",
+          "privacy": null
+        }
+      },
+      "created_at": "2026-12-02T12:30:22+00:00",
+      "updated_at": "2026-12-02T12:30:22+00:00"
     }
   ]
 }

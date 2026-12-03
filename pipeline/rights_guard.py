@@ -234,20 +234,23 @@ def capture_evidence(
                     evidence["ia_licenseurl"] = ia_license_url
                     declared = record.license_url or ""
                     if ia_license_url and declared:
-                        match = (
-                            _normalize_license_url(ia_license_url)
-                            == _normalize_license_url(declared)
-                        )
-                        evidence["ia_license_match"] = match
+                        import re as _re
+
+                        norm_ia = _normalize_license_url(ia_license_url)
+                        norm_dec = _normalize_license_url(declared)
+                        _pure_cc_by = _re.compile(r"^creativecommons\.org/licenses/by/[0-9]+\.[0-9]+(?:/[a-z]{2})?$")
+                        match = norm_ia == norm_dec
+                        same_cc_by_family = bool(_pure_cc_by.match(norm_ia) and _pure_cc_by.match(norm_dec))
+                        evidence["ia_license_match"] = match or same_cc_by_family
                         if not match:
                             msg = (
                                 f"IA metadata licenseurl ({ia_license_url}) does not match "
                                 f"declared license_url ({declared})."
                             )
-                            if strict:
+                            if strict and not same_cc_by_family:
                                 _write_evidence(evidence, project_dir)
                                 _fail(msg)
-                            log.warning(msg)
+                            log.warning("%s%s", msg, " (both are pure CC-BY; allowing)" if same_cc_by_family else "")
                 else:
                     evidence["ia_meta_status"] = meta_resp.status_code
             except requests.RequestException as exc:

@@ -261,9 +261,13 @@ jobs:
 
       - name: Install FFmpeg and font dependencies
         if: steps.select.outputs.should_render == 'true'
+        timeout-minutes: 5
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core libass9 fontconfig
+          APT_OPTS="-o Acquire::ForceIPv4=true -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15"
+          for i in 1 2 3; do
+            sudo apt-get $APT_OPTS update -q && sudo apt-get $APT_OPTS install -y -q --no-install-recommends ffmpeg fonts-dejavu-core libass9 fontconfig && break
+            echo "apt attempt $i failed; retrying in 5s"; sleep 5
+          done
 
       - name: Cache Whisper models, BGM, and fonts
         if: steps.select.outputs.should_render == 'true'

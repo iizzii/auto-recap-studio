@@ -18,6 +18,12 @@ import gdown
 import requests
 
 from pipeline import ffutil
+from pipeline.source_health import (
+    MIN_HTTP_VIDEO_BYTES,
+    InvalidSourceMediaError,
+    is_non_video_content_type,
+    looks_like_html_or_text,
+)
 
 log = logging.getLogger(__name__)
 
@@ -50,13 +56,30 @@ def _check_disk_space(work_dir: Path, min_gb: float) -> None:
         sys.exit(2)
 
 
+def _unlink_quiet(path: Path) -> None:
+    try:
+        if path.exists():
+            path.unlink()
+    except OSError:
+        pass
+
+
 def _download_http(url: str, dest: Path, max_gb: float) -> Path:
-    """Stream-download an HTTP(S) file with Range resume, retries, and *max_gb* cap."""
+    """Stream-download an HTTP(S) file with Range resume, retries, HTML/non-video guard, and *max_gb* cap."""
     max_bytes = int(max_gb * (1024**3))
     for attempt in range(4):
+        # Drop any leftover bogus HTML/tiny cached file before attempting Range resume.
+        if dest.exists():
+            try:
+                head_prev = dest.read_bytes()[:512] if dest.stat().st_size < 1024 * 1024 else dest.open("rb").read(512)
+                if looks_like_html_or_text(head_prev):
+                    log.warning("Removing stale non-video file before download: %s", dest)
+                    _unlink_quiet(dest)
+            except OSError:
+                pass
         existing_size = dest.stat().st_size if dest.exists() else 0
         headers: dict[str, str] = {
-            "User-Agent": "auto-recap-studio/1.0 (https://github.com/local/auto-recap-studio)"
+            "User-Agent": "auto-recap-studio/1.0 (https://github.com/iizzii/auto-recap-studio)"
         }
         if existing_size > 0:
             headers["Range"] = f"bytes={existing_size}-"
@@ -65,7 +88,23 @@ def _download_http(url: str, dest: Path, max_gb: float) -> Path:
             with requests.get(url, headers=headers, stream=True, timeout=(30, 120)) as resp:
                 if resp.status_code == 416:
                     return dest
+                if resp.status_code in (404, 410):
+                    _unlink_quiet(dest)
+                    raise InvalidSourceMediaError(
+                        f"Source URL permanently unavailable (HTTP {resp.status_code}): {url}",
+                        url=url,
+                        permanent=True,
+                    )
                 resp.raise_for_status()
+
+                ctype = resp.headers.get("Content-Type", "")
+                if is_non_video_content_type(ctype):
+                    _unlink_quiet(dest)
+                    raise InvalidSourceMediaError(
+                        f"Source URL returned non-video Content-Type '{ctype}' (HTTP {resp.status_code}): {url}",
+                        url=url,
+                        permanent=True,
+                    )
 
                 content_length = resp.headers.get("Content-Length")
                 if content_length is not None:
@@ -76,13 +115,31 @@ def _download_http(url: str, dest: Path, max_gb: float) -> Path:
                         raise ValueError(
                             f"Source size ({total / (1024**3):.2f} GB) exceeds max_source_gb ({max_gb} GB)."
                         )
+                    if resp.status_code == 200 and total < MIN_HTTP_VIDEO_BYTES:
+                        _unlink_quiet(dest)
+                        raise InvalidSourceMediaError(
+                            f"Source payload too small ({total} bytes) to be a valid video: {url}",
+                            url=url,
+                            permanent=True,
+                        )
 
                 mode = "ab" if resp.status_code == 206 else "wb"
                 written = existing_size if resp.status_code == 206 else 0
+                checked_magic = mode == "ab"
                 with dest.open(mode) as fh:
                     for chunk in resp.iter_content(chunk_size=_CHUNK_BYTES):
                         if not chunk:
                             continue
+                        if not checked_magic:
+                            checked_magic = True
+                            if looks_like_html_or_text(chunk[:512]):
+                                fh.close()
+                                _unlink_quiet(dest)
+                                raise InvalidSourceMediaError(
+                                    f"Source URL returned HTML/XML/JSON body instead of video: {url}",
+                                    url=url,
+                                    permanent=True,
+                                )
                         written += len(chunk)
                         if written > max_bytes:
                             raise ValueError(
@@ -90,6 +147,8 @@ def _download_http(url: str, dest: Path, max_gb: float) -> Path:
                             )
                         fh.write(chunk)
             return dest
+        except InvalidSourceMediaError:
+            raise
         except requests.RequestException as exc:
             if attempt >= 3:
                 raise
@@ -209,10 +268,43 @@ def fetch_source(url: str, work_dir: Path, config: dict[str, Any]) -> tuple[Path
     else:
         raise ValueError(f"Unsupported video source URL or missing local path: {url}")
 
-    info = ffutil.probe(dest)
+    is_http = parsed.scheme in ("http", "https")
+    if is_http and dest.exists():
+        try:
+            with dest.open("rb") as _fh:
+                head = _fh.read(512)
+            if looks_like_html_or_text(head):
+                _unlink_quiet(dest)
+                raise InvalidSourceMediaError(
+                    f"Downloaded file {dest} is HTML/XML/JSON, not a video: {url}",
+                    url=url,
+                    permanent=True,
+                )
+        except InvalidSourceMediaError:
+            raise
+        except OSError:
+            pass
+
+    try:
+        info = ffutil.probe(dest)
+    except Exception as exc:
+        if is_http:
+            _unlink_quiet(dest)
+            raise InvalidSourceMediaError(
+                f"Downloaded file {dest} failed ffprobe validation ({exc}): {url}",
+                url=url,
+                permanent=True,
+            ) from exc
+        raise
     has_video = any(s.get("codec_type") == "video" for s in info.get("streams", []))
     if not has_video:
-        raise ValueError(f"Downloaded file {dest} does not contain a valid video stream.")
+        if is_http:
+            _unlink_quiet(dest)
+        raise InvalidSourceMediaError(
+            f"Downloaded file {dest} does not contain a valid video stream.",
+            url=url,
+            permanent=is_http,
+        )
 
     sha256 = compute_sha256(dest)
     return dest, sha256

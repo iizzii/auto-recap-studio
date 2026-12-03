@@ -2123,6 +2123,7 @@ def run_next_day(
     import subprocess
 
     from pipeline.models import ReleaseCalendar365, RightsRecord
+    from pipeline.source_health import InvalidSourceMediaError, probe_source_url, prune_broken_series_and_shift
 
     cal_path = Path("release_calendar_365.json")
     if not cal_path.exists():
@@ -2133,155 +2134,204 @@ def run_next_day(
     h = history.load()
     is_gha = os.environ.get("GITHUB_ACTIONS") == "true"
 
-    chosen = None
-    for slot in sorted(cal.slots, key=lambda s: s.day_number):
-        if slot.status != "scheduled":
-            continue
-        if is_gha and slot.runner_target != "github_actions":
-            continue
-        if slot.total_parts > 1:
-            part_slug = f"{slot.base_slug}_p{slot.part_number}"
-            rec = history.is_duplicate(h, slug=part_slug) or history.is_duplicate(h, slug=slot.slot_id)
-        else:
-            rec = history.is_duplicate(h, slug=slot.base_slug, work_title=slot.work_title)
-        if rec is not None and history.is_published_anywhere(rec):
-            slot.status = "published"
-            continue
-        if slot.license == "public_domain" and not slot.pd_verified_by_human:
-            slot.status = "awaiting_pd_verification"
-            typer.echo(f"Day {slot.day_number} ({slot.work_title}) awaiting PD verification: {slot.source_page_url}")
-            continue
-        chosen = slot
-        break
+    def _pick_next_slot(calendar_obj: ReleaseCalendar365):
+        for s in sorted(calendar_obj.slots, key=lambda x: x.day_number):
+            if s.status != "scheduled":
+                continue
+            if is_gha and s.runner_target != "github_actions":
+                continue
+            if s.total_parts > 1:
+                part_slug = f"{s.base_slug}_p{s.part_number}"
+                rec = history.is_duplicate(h, slug=part_slug) or history.is_duplicate(h, slug=s.slot_id)
+            else:
+                rec = history.is_duplicate(h, slug=s.base_slug, work_title=s.work_title)
+            if rec is not None and history.is_published_anywhere(rec):
+                s.status = "published"
+                continue
+            if s.license == "public_domain" and not s.pd_verified_by_human:
+                s.status = "awaiting_pd_verification"
+                typer.echo(f"Day {s.day_number} ({s.work_title}) awaiting PD verification: {s.source_page_url}")
+                continue
+            return s
+        return None
 
-    cal_path.write_text(cal.model_dump_json(indent=2) + "\n", encoding="utf-8")
-    if chosen is None:
-        typer.echo("No eligible scheduled slots remaining.")
-        return
-
-    typer.echo(f"Selected Day {chosen.day_number}: {chosen.work_title} (Part {chosen.part_number}/{chosen.total_parts})")
-    if dry_run:
-        return
-
-    if not allow_multiple_today and publish_target != "artifact_only":
-        already_today = _published_today_ist(h)
-        if already_today:
-            today_str = dt.datetime.now(_IST).date().isoformat()
-            typer.echo(
-                f"Already published today ({today_str} IST): {', '.join(already_today)}; "
-                "skipping to enforce strict 1-part/day cadence."
+    def _prune_and_save(calendar_obj: ReleaseCalendar365, bad_slug: str, reason: str) -> ReleaseCalendar365:
+        raw_d = json.loads(calendar_obj.model_dump_json())
+        removed = prune_broken_series_and_shift(raw_d, bad_slug)
+        if removed:
+            new_cal = ReleaseCalendar365(**raw_d)
+            cal_path.write_text(new_cal.model_dump_json(indent=2) + "\n", encoding="utf-8")
+            log.warning(
+                "Removed %d permanently broken slot(s) for '%s' (%s) and shifted remaining queue up.",
+                len(removed),
+                bad_slug,
+                reason,
             )
+            typer.echo(
+                f"[AUTO-PRUNE] Removed {len(removed)} broken slot(s) for '{bad_slug}' ({reason}) "
+                "and shifted remaining days up in release_calendar_365.json."
+            )
+            return new_cal
+        return calendar_obj
+
+    max_broken_skips = 6
+    for skip_attempt in range(max_broken_skips):
+        chosen = _pick_next_slot(cal)
+        cal_path.write_text(cal.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        if chosen is None:
+            typer.echo("No eligible scheduled slots remaining.")
             return
 
-    if enforce_ist_window and wait_ist.strip() and publish_target != "artifact_only":
-        in_window, window_reason = publisher.is_within_ist_publish_window(wait_ist.strip())
-        if not in_window:
-            typer.echo(
-                f"Skipping off-hours scheduled run ({window_reason}) so reels only publish around {wait_ist.strip()} IST."
-            )
+        typer.echo(f"Selected Day {chosen.day_number}: {chosen.work_title} (Part {chosen.part_number}/{chosen.total_parts})")
+        if dry_run:
             return
 
-    proj_dir = Path("projects") / chosen.base_slug
-    proj_dir.mkdir(parents=True, exist_ok=True)
-    if not (proj_dir / "rights.json").exists():
-        rr = RightsRecord(
-            work_title=chosen.work_title,
-            creator=chosen.source_provider,
-            year=chosen.year or 2020,
-            license=chosen.license,
-            license_url=chosen.license_url,
-            source_page_url=chosen.source_page_url,
-            commercial_use_allowed=True,
-            derivatives_allowed=True,
-            attribution_text=chosen.attribution_text,
-            pd_verified_by_human=chosen.pd_verified_by_human,
-            exclude_head_sec=chosen.exclude_head_sec,
-            verified_by="calendar_365",
-            verified_on=dt.date.today().isoformat(),
-        )
-        (proj_dir / "rights.json").write_text(rr.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        if not allow_multiple_today and publish_target != "artifact_only":
+            already_today = _published_today_ist(h)
+            if already_today:
+                today_str = dt.datetime.now(_IST).date().isoformat()
+                typer.echo(
+                    f"Already published today ({today_str} IST): {', '.join(already_today)}; "
+                    "skipping to enforce strict 1-part/day cadence."
+                )
+                return
 
-    cfg = _load_config(Path("config.yaml"))
+        if enforce_ist_window and wait_ist.strip() and publish_target != "artifact_only":
+            in_window, window_reason = publisher.is_within_ist_publish_window(wait_ist.strip())
+            if not in_window:
+                typer.echo(
+                    f"Skipping off-hours scheduled run ({window_reason}) so reels only publish around {wait_ist.strip()} IST."
+                )
+                return
 
-    # Fast path: reuse pre-rendered QA-passed artifact if attached to this calendar slot
-    if chosen.artifact_run_id and chosen.artifact_name and shutil.which("gh"):
-        dl_dir = Path("/tmp/recap_work") / chosen.base_slug / f"artifact_{chosen.artifact_run_id}"
-        dl_dir.mkdir(parents=True, exist_ok=True)
-        dl = subprocess.run(
-            [
-                "gh",
-                "run",
-                "download",
-                str(chosen.artifact_run_id),
-                "-n",
-                str(chosen.artifact_name),
-                "-D",
-                str(dl_dir),
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if dl.returncode == 0 and _find_part_mp4(dl_dir, chosen.part_number) is not None:
-            typer.echo(
-                f"Using pre-rendered artifact '{chosen.artifact_name}' (run {chosen.artifact_run_id}) "
-                f"for {chosen.work_title} Part {chosen.part_number}/{chosen.total_parts}."
+        proj_dir = Path("projects") / chosen.base_slug
+        proj_dir.mkdir(parents=True, exist_ok=True)
+        if not (proj_dir / "rights.json").exists():
+            rr = RightsRecord(
+                work_title=chosen.work_title,
+                creator=chosen.source_provider,
+                year=chosen.year or 2020,
+                license=chosen.license,
+                license_url=chosen.license_url,
+                source_page_url=chosen.source_page_url,
+                commercial_use_allowed=True,
+                derivatives_allowed=True,
+                attribution_text=chosen.attribution_text,
+                pd_verified_by_human=chosen.pd_verified_by_human,
+                exclude_head_sec=chosen.exclude_head_sec,
+                verified_by="calendar_365",
+                verified_on=dt.date.today().isoformat(),
             )
-            pub_res = _publish_rendered_part_files(
+            (proj_dir / "rights.json").write_text(rr.model_dump_json(indent=2) + "\n", encoding="utf-8")
+
+        cfg = _load_config(Path("config.yaml"))
+
+        # Fast path: reuse pre-rendered QA-passed artifact if attached to this calendar slot
+        if chosen.artifact_run_id and chosen.artifact_name and shutil.which("gh"):
+            dl_dir = Path("/tmp/recap_work") / chosen.base_slug / f"artifact_{chosen.artifact_run_id}"
+            dl_dir.mkdir(parents=True, exist_ok=True)
+            dl = subprocess.run(
+                [
+                    "gh",
+                    "run",
+                    "download",
+                    str(chosen.artifact_run_id),
+                    "-n",
+                    str(chosen.artifact_name),
+                    "-D",
+                    str(dl_dir),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if dl.returncode == 0 and _find_part_mp4(dl_dir, chosen.part_number) is not None:
+                typer.echo(
+                    f"Using pre-rendered artifact '{chosen.artifact_name}' (run {chosen.artifact_run_id}) "
+                    f"for {chosen.work_title} Part {chosen.part_number}/{chosen.total_parts}."
+                )
+                pub_res = _publish_rendered_part_files(
+                    slug=chosen.base_slug,
+                    part=chosen.part_number,
+                    total_parts=chosen.total_parts,
+                    artifact_dir=dl_dir,
+                    publish_target=publish_target,
+                    cfg=cfg,
+                    wait_ist=wait_ist,
+                    mark_calendar=False,
+                )
+                typer.echo(json.dumps(pub_res, indent=2))
+                if publish_target in ("all_socials", "youtube_and_instagram"):
+                    yt_ok = (pub_res.get("youtube") or {}).get("status") == "uploaded"
+                    ig_ok = (pub_res.get("instagram") or {}).get("status") == "published"
+                    if not (yt_ok or ig_ok):
+                        log.error("Both YouTube and Instagram failed for %s Part %d; leaving slot scheduled for retry.", chosen.base_slug, chosen.part_number)
+                        raise typer.Exit(code=1)
+                chosen.status = "published" if publish_target != "artifact_only" else "rendered"
+                cal_path.write_text(cal.model_dump_json(indent=2) + "\n", encoding="utf-8")
+                return
+            log.warning(
+                "Pre-rendered artifact %s (run %s) unavailable; falling back to live render.",
+                chosen.artifact_name,
+                chosen.artifact_run_id,
+            )
+
+        # Pre-flight URL health check: immediately prune dead/HTML/404/410 links and move to next video!
+        url_ok, is_perm, detail = probe_source_url(chosen.video_url)
+        if not url_ok:
+            if is_perm and skip_attempt + 1 < max_broken_skips:
+                cal = _prune_and_save(cal, chosen.base_slug, detail)
+                continue
+            if is_perm:
+                cal = _prune_and_save(cal, chosen.base_slug, detail)
+                raise InvalidSourceMediaError(
+                    f"Aborted after skipping {max_broken_skips} permanently broken source URLs (last: {chosen.base_slug}: {detail}).",
+                    url=chosen.video_url,
+                    permanent=True,
+                )
+            log.warning(
+                "Transient probe issue for '%s' (%s); keeping slot scheduled and proceeding with download retry.",
+                chosen.base_slug,
+                detail,
+            )
+
+        prev_wait_env = os.environ.get("PUBLISH_AT_IST")
+        try:
+            if wait_ist.strip():
+                os.environ["PUBLISH_AT_IST"] = wait_ist.strip()
+            run(
+                config=Path("config.yaml"),
                 slug=chosen.base_slug,
-                part=chosen.part_number,
-                total_parts=chosen.total_parts,
-                artifact_dir=dl_dir,
+                video_source=chosen.video_url,
+                srt_source=chosen.srt_url,
+                mode=mode,
+                style="commentary",
                 publish_target=publish_target,
-                cfg=cfg,
-                wait_ist=wait_ist,
-                mark_calendar=False,
+                mock_llm=False,
+                mock_tts=False,
+                mock_vision=False,
+                force=True,
+                split_part=0 if chosen.total_parts == 1 else chosen.part_number,
+                total_parts=chosen.total_parts,
+                max_duration=175,
+                allow_reproduce=True,
             )
-            typer.echo(json.dumps(pub_res, indent=2))
-            if publish_target in ("all_socials", "youtube_and_instagram"):
-                yt_ok = (pub_res.get("youtube") or {}).get("status") == "uploaded"
-                ig_ok = (pub_res.get("instagram") or {}).get("status") == "published"
-                if not (yt_ok or ig_ok):
-                    log.error("Both YouTube and Instagram failed for %s Part %d; leaving slot scheduled for retry.", chosen.base_slug, chosen.part_number)
-                    raise typer.Exit(code=1)
-            chosen.status = "published" if publish_target != "artifact_only" else "rendered"
-            cal_path.write_text(cal.model_dump_json(indent=2) + "\n", encoding="utf-8")
-            return
-        log.warning(
-            "Pre-rendered artifact %s (run %s) unavailable; falling back to live render.",
-            chosen.artifact_name,
-            chosen.artifact_run_id,
-        )
+        except InvalidSourceMediaError as exc:
+            if exc.permanent and skip_attempt + 1 < max_broken_skips:
+                cal = _prune_and_save(cal, chosen.base_slug, str(exc))
+                continue
+            if exc.permanent:
+                _prune_and_save(cal, chosen.base_slug, str(exc))
+            raise
+        finally:
+            if prev_wait_env is None:
+                os.environ.pop("PUBLISH_AT_IST", None)
+            else:
+                os.environ["PUBLISH_AT_IST"] = prev_wait_env
 
-    prev_wait_env = os.environ.get("PUBLISH_AT_IST")
-    try:
-        if wait_ist.strip():
-            os.environ["PUBLISH_AT_IST"] = wait_ist.strip()
-        run(
-            config=Path("config.yaml"),
-            slug=chosen.base_slug,
-            video_source=chosen.video_url,
-            srt_source=chosen.srt_url,
-            mode=mode,
-            style="commentary",
-            publish_target=publish_target,
-            mock_llm=False,
-            mock_tts=False,
-            mock_vision=False,
-            force=True,
-            split_part=0 if chosen.total_parts == 1 else chosen.part_number,
-            total_parts=chosen.total_parts,
-            max_duration=175,
-            allow_reproduce=True,
-        )
-    finally:
-        if prev_wait_env is None:
-            os.environ.pop("PUBLISH_AT_IST", None)
-        else:
-            os.environ["PUBLISH_AT_IST"] = prev_wait_env
-
-    chosen.status = "published" if publish_target != "artifact_only" else "rendered"
-    cal_path.write_text(cal.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        chosen.status = "published" if publish_target != "artifact_only" else "rendered"
+        cal_path.write_text(cal.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        return
 
 
 @app.command(name="instagram-token-check")

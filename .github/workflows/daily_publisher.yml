@@ -253,6 +253,18 @@ jobs:
           if-no-files-found: ignore
           retention-days: 2
 
+      - name: Commit auto-pruned calendar if run failed after dropping dead URLs
+        if: failure() && steps.precheck.outputs.should_run == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release_calendar_365.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-prune broken source URL(s) and shift queue [skip ci]"
+            git pull --rebase origin main || true
+            git push origin main
+          fi
+
       - name: Commit calendar and history updates
         if: steps.precheck.outputs.should_run == 'true'
         run: |

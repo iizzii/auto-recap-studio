@@ -122,25 +122,65 @@ jobs:
               except Exception:
                   return False
 
+          import sys
+          sys.path.insert(0, ".")
+          from pipeline.source_health import probe_source_url, prune_broken_series_and_shift
+
+          pruned_slugs: list[str] = []
           chosen = None
-          for slot in slots:
-              if input_slug:
-                  if slot.get("base_slug") != input_slug:
-                      continue
-                  if not force_rerender and slot.get("status") != "scheduled":
-                      continue
-              else:
-                  if slot.get("status") != "scheduled":
-                      continue
-                  if slot.get("runner_target") != "github_actions":
-                      continue
-                  if slot.get("license") == "public_domain" and not slot.get("pd_verified_by_human"):
-                      continue
-                  part_slug = f"{slot['base_slug']}_p{slot['part_number']}" if int(slot.get("total_parts", 1)) > 1 else slot["base_slug"]
-                  if part_slug in hist_published or slot.get("slot_id") in hist_published:
-                      continue
-              chosen = slot
+          checked_perm = 0
+          while checked_perm < 8:
+              slots = sorted(cal.get("slots", []), key=lambda s: int(s.get("day_number", 0)))
+              cand = None
+              for slot in slots:
+                  if input_slug:
+                      if slot.get("base_slug") != input_slug:
+                          continue
+                      if not force_rerender and slot.get("status") != "scheduled":
+                          continue
+                  else:
+                      if slot.get("status") != "scheduled":
+                          continue
+                      if slot.get("runner_target") != "github_actions":
+                          continue
+                      if slot.get("license") == "public_domain" and not slot.get("pd_verified_by_human"):
+                          continue
+                      part_slug = f"{slot['base_slug']}_p{slot['part_number']}" if int(slot.get("total_parts", 1)) > 1 else slot["base_slug"]
+                      if part_slug in hist_published or slot.get("slot_id") in hist_published:
+                          continue
+                  cand = slot
+                  break
+              if cand is None:
+                  break
+              c_slug = str(cand["base_slug"])
+              existing_run = cand.get("artifact_run_id")
+              if not force_rerender and existing_run and artifact_is_fresh(int(existing_run)):
+                  chosen = cand
+                  break
+              # Pre-flight URL health probe (skips full render install if source URL is dead/HTML/404/410!)
+              ok, is_perm, detail = probe_source_url(str(cand.get("video_url") or ""))
+              if ok:
+                  print(f"[PROBE OK] Day {cand['day_number']} '{c_slug}': {detail}")
+                  chosen = cand
+                  break
+              if is_perm and not input_slug:
+                  removed = prune_broken_series_and_shift(cal, c_slug)
+                  pruned_slugs.append(f"{c_slug} ({len(removed)} slot(s): {detail})")
+                  print(f"[AUTO-PRUNE] Removed '{c_slug}' ({len(removed)} slot(s), {detail}) and shifted calendar up!")
+                  checked_perm += 1
+                  continue
+              if is_perm:
+                  print(f"[ERROR] Explicitly requested slug '{c_slug}' has permanently broken URL: {detail}")
+                  raise SystemExit(1)
+              print(f"[PROBE WARN] Transient issue on '{c_slug}' ({detail}); keeping in queue and trying render.")
+              chosen = cand
               break
+
+          if pruned_slugs:
+              cal_path.write_text(json.dumps(cal, indent=2) + "\n", encoding="utf-8")
+              write_out({"calendar_pruned": "true", "pruned_summary": "; ".join(pruned_slugs)})
+          else:
+              write_out({"calendar_pruned": "false"})
 
           if chosen is None:
               print("No eligible scheduled series found to pre-render.")
@@ -195,6 +235,21 @@ jobs:
               }
           )
           PY
+
+      - name: Commit auto-pruned broken calendar slots (if any)
+        if: steps.select.outputs.calendar_pruned == 'true'
+        env:
+          PRUNED_SUMMARY: ${{ steps.select.outputs.pruned_summary }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release_calendar_365.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-prune broken source URL(s) and shift queue [skip ci]"
+            git pull --rebase origin main || true
+            git push origin main
+            echo "Auto-pruned and shifted calendar: ${PRUNED_SUMMARY}"
+          fi
 
       - name: Reclaim disk space if needed
         if: steps.select.outputs.should_render == 'true'

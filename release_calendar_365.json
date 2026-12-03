@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at": "2026-11-29T09:15:00+00:00",
-  "total_slots": 196,
+  "total_slots": 192,
   "slots": [
     {
       "day_number": 1,
@@ -23,7 +23,7 @@
       "likes": 85000,
       "views": 500000,
       "editorial_score": 96.0,
-      "viral_hook_angle": "Sprite Fright Part 1/3 — Kiko's Reel",
+      "viral_hook_angle": "Sprite Fright Part 1/3 \u2014 Kiko's Reel",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 46192836393,
@@ -50,7 +50,7 @@
       "likes": 85000,
       "views": 500000,
       "editorial_score": 96.0,
-      "viral_hook_angle": "Sprite Fright Part 2/3 — Kiko's Reel",
+      "viral_hook_angle": "Sprite Fright Part 2/3 \u2014 Kiko's Reel",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 46192836393,
@@ -77,7 +77,7 @@
       "likes": 85000,
       "views": 500000,
       "editorial_score": 96.0,
-      "viral_hook_angle": "Sprite Fright Part 3/3 — Kiko's Reel",
+      "viral_hook_angle": "Sprite Fright Part 3/3 \u2014 Kiko's Reel",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 46362374074,
@@ -104,7 +104,7 @@
       "likes": 70000,
       "views": 400000,
       "editorial_score": 93.0,
-      "viral_hook_angle": "Big Buck Bunny Part 1/2 — Kiko's Reel",
+      "viral_hook_angle": "Big Buck Bunny Part 1/2 \u2014 Kiko's Reel",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 46680354032,
@@ -131,7 +131,7 @@
       "likes": 70000,
       "views": 400000,
       "editorial_score": 93.0,
-      "viral_hook_angle": "Big Buck Bunny Part 2/2 — Kiko's Reel",
+      "viral_hook_angle": "Big Buck Bunny Part 2/2 \u2014 Kiko's Reel",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 46635939436,
@@ -140,114 +140,6 @@
     },
     {
       "day_number": 6,
-      "slot_id": "day_006_wing_it_p1",
-      "base_slug": "wing_it",
-      "work_title": "Wing It!",
-      "year": 2023,
-      "part_number": 1,
-      "total_parts": 1,
-      "source_provider": "blender_peertube",
-      "runner_target": "github_actions",
-      "license": "cc_by",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://video.blender.org/download/videos/9862d02a-e95b-4236-8d35-2c3a440b8071-1080.mp4",
-      "video_url": "https://video.blender.org/download/videos/9862d02a-e95b-4236-8d35-2c3a440b8071-1080.mp4",
-      "srt_url": null,
-      "attribution_text": "Wing It! (2023) by Blender Studio. License: CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
-      "duration_sec": 330.0,
-      "likes": 65000,
-      "views": 300000,
-      "editorial_score": 92.0,
-      "viral_hook_angle": "Wing It! — Full Short Commentary",
-      "exclude_head_sec": 8.0,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 7,
-      "slot_id": "day_007_charge_p1",
-      "base_slug": "charge",
-      "work_title": "Charge",
-      "year": 2022,
-      "part_number": 1,
-      "total_parts": 1,
-      "source_provider": "blender_peertube",
-      "runner_target": "github_actions",
-      "license": "cc_by",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://video.blender.org/download/videos/d6a496f5-3330-4259-a848-77334890364c-1080.mp4",
-      "video_url": "https://video.blender.org/download/videos/d6a496f5-3330-4259-a848-77334890364c-1080.mp4",
-      "srt_url": null,
-      "attribution_text": "Charge (2022) by Blender Studio. License: CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
-      "duration_sec": 240.0,
-      "likes": 70000,
-      "views": 300000,
-      "editorial_score": 91.0,
-      "viral_hook_angle": "Charge — Cyberpunk Heist Commentary",
-      "exclude_head_sec": 8.0,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 8,
-      "slot_id": "day_008_spring_p1",
-      "base_slug": "spring",
-      "work_title": "Spring",
-      "year": 2019,
-      "part_number": 1,
-      "total_parts": 2,
-      "source_provider": "blender_peertube",
-      "runner_target": "github_actions",
-      "license": "cc_by",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://video.blender.org/download/videos/097822e0-5c11-4091-b27d-4e5c8e3c7b20-1080.mp4",
-      "video_url": "https://video.blender.org/download/videos/097822e0-5c11-4091-b27d-4e5c8e3c7b20-1080.mp4",
-      "srt_url": null,
-      "attribution_text": "Spring (2019) by Blender Animation Studio. License: CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
-      "duration_sec": 464.0,
-      "likes": 75000,
-      "views": 350000,
-      "editorial_score": 90.0,
-      "viral_hook_angle": "Spring Part 1/2",
-      "exclude_head_sec": 10.0,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 9,
-      "slot_id": "day_009_spring_p2",
-      "base_slug": "spring",
-      "work_title": "Spring",
-      "year": 2019,
-      "part_number": 2,
-      "total_parts": 2,
-      "source_provider": "blender_peertube",
-      "runner_target": "github_actions",
-      "license": "cc_by",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://video.blender.org/download/videos/097822e0-5c11-4091-b27d-4e5c8e3c7b20-1080.mp4",
-      "video_url": "https://video.blender.org/download/videos/097822e0-5c11-4091-b27d-4e5c8e3c7b20-1080.mp4",
-      "srt_url": null,
-      "attribution_text": "Spring (2019) by Blender Animation Studio. License: CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
-      "duration_sec": 464.0,
-      "likes": 75000,
-      "views": 350000,
-      "editorial_score": 90.0,
-      "viral_hook_angle": "Spring Part 2/2",
-      "exclude_head_sec": 10.0,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 10,
       "slot_id": "day_010_elephants_dream_p1",
       "base_slug": "elephants_dream",
       "work_title": "Elephants Dream",
@@ -274,7 +166,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 11,
+      "day_number": 7,
       "slot_id": "day_011_elephants_dream_p2",
       "base_slug": "elephants_dream",
       "work_title": "Elephants Dream",
@@ -301,7 +193,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 12,
+      "day_number": 8,
       "slot_id": "day_012_cosmos_laundromat_p1",
       "base_slug": "cosmos_laundromat",
       "work_title": "Cosmos Laundromat",
@@ -328,7 +220,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 13,
+      "day_number": 9,
       "slot_id": "day_013_cosmos_laundromat_p2",
       "base_slug": "cosmos_laundromat",
       "work_title": "Cosmos Laundromat",
@@ -355,7 +247,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 14,
+      "day_number": 10,
       "slot_id": "day_014_sintel_p1",
       "base_slug": "sintel",
       "work_title": "Sintel",
@@ -382,7 +274,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 15,
+      "day_number": 11,
       "slot_id": "day_015_sintel_p2",
       "base_slug": "sintel",
       "work_title": "Sintel",
@@ -409,7 +301,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 16,
+      "day_number": 12,
       "slot_id": "day_016_sintel_p3",
       "base_slug": "sintel",
       "work_title": "Sintel",
@@ -436,7 +328,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 29,
+      "day_number": 13,
       "slot_id": "day_029_sita_sings_the_blues_p1",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -463,7 +355,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 30,
+      "day_number": 14,
       "slot_id": "day_030_sita_sings_the_blues_p2",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -490,7 +382,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 31,
+      "day_number": 15,
       "slot_id": "day_031_sita_sings_the_blues_p3",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -517,7 +409,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 32,
+      "day_number": 16,
       "slot_id": "day_032_sita_sings_the_blues_p4",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -544,7 +436,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 33,
+      "day_number": 17,
       "slot_id": "day_033_sita_sings_the_blues_p5",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -571,7 +463,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 34,
+      "day_number": 18,
       "slot_id": "day_034_sita_sings_the_blues_p6",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -598,7 +490,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 35,
+      "day_number": 19,
       "slot_id": "day_035_sita_sings_the_blues_p7",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -625,7 +517,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 36,
+      "day_number": 20,
       "slot_id": "day_036_sita_sings_the_blues_p8",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -652,7 +544,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 37,
+      "day_number": 21,
       "slot_id": "day_037_sita_sings_the_blues_p9",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -679,7 +571,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 38,
+      "day_number": 22,
       "slot_id": "day_038_sita_sings_the_blues_p10",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -706,7 +598,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 39,
+      "day_number": 23,
       "slot_id": "day_039_sita_sings_the_blues_p11",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -733,7 +625,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 40,
+      "day_number": 24,
       "slot_id": "day_040_sita_sings_the_blues_p12",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -760,7 +652,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 41,
+      "day_number": 25,
       "slot_id": "day_041_gulliver_s_travels_p1",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -787,7 +679,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 42,
+      "day_number": 26,
       "slot_id": "day_042_gulliver_s_travels_p2",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -814,7 +706,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 43,
+      "day_number": 27,
       "slot_id": "day_043_gulliver_s_travels_p3",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -841,7 +733,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 44,
+      "day_number": 28,
       "slot_id": "day_044_gulliver_s_travels_p4",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -868,7 +760,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 45,
+      "day_number": 29,
       "slot_id": "day_045_gulliver_s_travels_p5",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -895,7 +787,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 46,
+      "day_number": 30,
       "slot_id": "day_046_gulliver_s_travels_p6",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -922,7 +814,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 47,
+      "day_number": 31,
       "slot_id": "day_047_gulliver_s_travels_p7",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -949,7 +841,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 48,
+      "day_number": 32,
       "slot_id": "day_048_gulliver_s_travels_p8",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -976,7 +868,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 49,
+      "day_number": 33,
       "slot_id": "day_049_gulliver_s_travels_p9",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -1003,7 +895,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 50,
+      "day_number": 34,
       "slot_id": "day_050_gulliver_s_travels_p10",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -1030,7 +922,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 51,
+      "day_number": 35,
       "slot_id": "day_051_gulliver_s_travels_p11",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -1057,7 +949,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 52,
+      "day_number": 36,
       "slot_id": "day_052_gulliver_s_travels_p12",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -1084,7 +976,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 53,
+      "day_number": 37,
       "slot_id": "day_053_destination_earth_p1",
       "base_slug": "destination_earth",
       "work_title": "Destination Earth",
@@ -1111,7 +1003,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 54,
+      "day_number": 38,
       "slot_id": "day_054_destination_earth_p2",
       "base_slug": "destination_earth",
       "work_title": "Destination Earth",
@@ -1138,7 +1030,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 55,
+      "day_number": 39,
       "slot_id": "day_055_balloon_land_p1",
       "base_slug": "balloon_land",
       "work_title": "Balloon Land",
@@ -1165,7 +1057,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 56,
+      "day_number": 40,
       "slot_id": "day_056_the_headless_horseman_p1",
       "base_slug": "the_headless_horseman",
       "work_title": "The Headless Horseman",
@@ -1192,7 +1084,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 57,
+      "day_number": 41,
       "slot_id": "day_057_aladdin_and_the_wonderful_lamp_p1",
       "base_slug": "aladdin_and_the_wonderful_lamp",
       "work_title": "Aladdin and the Wonderful Lamp",
@@ -1219,7 +1111,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 58,
+      "day_number": 42,
       "slot_id": "day_058_sinbad_the_sailor_p1",
       "base_slug": "sinbad_the_sailor",
       "work_title": "Sinbad the Sailor",
@@ -1246,7 +1138,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 59,
+      "day_number": 43,
       "slot_id": "day_059_ali_baba_p1",
       "base_slug": "ali_baba",
       "work_title": "Ali Baba",
@@ -1273,7 +1165,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 60,
+      "day_number": 44,
       "slot_id": "day_060_somewhere_in_dreamland_p1",
       "base_slug": "somewhere_in_dreamland",
       "work_title": "Somewhere in Dreamland",
@@ -1300,7 +1192,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 61,
+      "day_number": 45,
       "slot_id": "day_061_ants_in_the_plants_p1",
       "base_slug": "ants_in_the_plants",
       "work_title": "Ants in the Plants",
@@ -1327,7 +1219,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 62,
+      "day_number": 46,
       "slot_id": "day_062_the_fresh_vegetable_mystery_p1",
       "base_slug": "the_fresh_vegetable_mystery",
       "work_title": "The Fresh Vegetable Mystery",
@@ -1354,7 +1246,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 63,
+      "day_number": 47,
       "slot_id": "day_063_greedy_humpty_dumpty_p1",
       "base_slug": "greedy_humpty_dumpty",
       "work_title": "Greedy Humpty Dumpty",
@@ -1381,7 +1273,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 64,
+      "day_number": 48,
       "slot_id": "day_064_the_valiant_tailor_p1",
       "base_slug": "the_valiant_tailor",
       "work_title": "The Valiant Tailor",
@@ -1408,7 +1300,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 65,
+      "day_number": 49,
       "slot_id": "day_065_jack_frost_p1",
       "base_slug": "jack_frost",
       "work_title": "Jack Frost",
@@ -1435,7 +1327,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 66,
+      "day_number": 50,
       "slot_id": "day_066_small_fry_p1",
       "base_slug": "small_fry",
       "work_title": "Small Fry",
@@ -1462,7 +1354,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 67,
+      "day_number": 51,
       "slot_id": "day_067_the_kids_in_the_shoe_p1",
       "base_slug": "the_kids_in_the_shoe",
       "work_title": "The Kids in the Shoe",
@@ -1489,7 +1381,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 68,
+      "day_number": 52,
       "slot_id": "day_068_educated_fish_p1",
       "base_slug": "educated_fish",
       "work_title": "Educated Fish",
@@ -1516,7 +1408,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 69,
+      "day_number": 53,
       "slot_id": "day_069_the_bremen_town_musicians_p1",
       "base_slug": "the_bremen_town_musicians",
       "work_title": "The Bremen Town Musicians",
@@ -1543,7 +1435,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 70,
+      "day_number": 54,
       "slot_id": "day_070_tom_thumb_p1",
       "base_slug": "tom_thumb",
       "work_title": "Tom Thumb",
@@ -1570,7 +1462,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 71,
+      "day_number": 55,
       "slot_id": "day_071_the_queen_of_hearts_p1",
       "base_slug": "the_queen_of_hearts",
       "work_title": "The Queen of Hearts",
@@ -1597,7 +1489,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 72,
+      "day_number": 56,
       "slot_id": "day_072_don_quixote_p1",
       "base_slug": "don_quixote",
       "work_title": "Don Quixote",
@@ -1624,7 +1516,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 73,
+      "day_number": 57,
       "slot_id": "day_073_dick_whittington_s_cat_p1",
       "base_slug": "dick_whittington_s_cat",
       "work_title": "Dick Whittington's Cat",
@@ -1651,7 +1543,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 74,
+      "day_number": 58,
       "slot_id": "day_074_the_playful_polar_bears_p1",
       "base_slug": "the_playful_polar_bears",
       "work_title": "The Playful Polar Bears",
@@ -1678,7 +1570,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 75,
+      "day_number": 59,
       "slot_id": "day_075_hunky_and_spunky_p1",
       "base_slug": "hunky_and_spunky",
       "work_title": "Hunky and Spunky",
@@ -1705,7 +1597,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 76,
+      "day_number": 60,
       "slot_id": "day_076_little_dutch_mill_p1",
       "base_slug": "little_dutch_mill",
       "work_title": "Little Dutch Mill",
@@ -1732,7 +1624,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 77,
+      "day_number": 61,
       "slot_id": "day_077_the_three_bears_p1",
       "base_slug": "the_three_bears",
       "work_title": "The Three Bears",
@@ -1759,7 +1651,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 78,
+      "day_number": 62,
       "slot_id": "day_078_humpty_dumpty_p1",
       "base_slug": "humpty_dumpty",
       "work_title": "Humpty Dumpty",
@@ -1786,7 +1678,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 79,
+      "day_number": 63,
       "slot_id": "day_079_dancing_on_the_moon_p1",
       "base_slug": "dancing_on_the_moon",
       "work_title": "Dancing on the Moon",
@@ -1813,7 +1705,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 80,
+      "day_number": 64,
       "slot_id": "day_080_simple_simon_p1",
       "base_slug": "simple_simon",
       "work_title": "Simple Simon",
@@ -1840,7 +1732,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 81,
+      "day_number": 65,
       "slot_id": "day_081_new_how_i_met_my_baby_polar_be_p1",
       "base_slug": "new_how_i_met_my_baby_polar_be",
       "work_title": "(NEW) How I Met My Baby Polar Bear- - SEALOOK - EP.109",
@@ -1867,7 +1759,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 82,
+      "day_number": 66,
       "slot_id": "day_082_new_how_i_met_my_baby_polar_be_p2",
       "base_slug": "new_how_i_met_my_baby_polar_be",
       "work_title": "(NEW) How I Met My Baby Polar Bear- - SEALOOK - EP.109",
@@ -1894,7 +1786,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 83,
+      "day_number": 67,
       "slot_id": "day_083_arsenty_tcukanov_antonio_roset_p1",
       "base_slug": "arsenty_tcukanov_antonio_roset",
       "work_title": "Arsenty Tcukanov - Antonio Rosettco (2024)",
@@ -1921,7 +1813,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 84,
+      "day_number": 68,
       "slot_id": "day_084_caminandes_3_llamigos_blender__p1",
       "base_slug": "caminandes_3_llamigos_blender_",
       "work_title": "Caminandes 3 - Llamigos - Blender Animated Short",
@@ -1948,7 +1840,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 85,
+      "day_number": 69,
       "slot_id": "day_085_joshua_why_requiem_2023_p1",
       "base_slug": "joshua_why_requiem_2023",
       "work_title": "Joshua Why - Requiem (2023)",
@@ -1975,7 +1867,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 86,
+      "day_number": 70,
       "slot_id": "day_086_joy_heron_animated_cgi_spot_by_p1",
       "base_slug": "joy_heron_animated_cgi_spot_by",
       "work_title": "Joy & Heron - Animated CGI Spot by Passion Pictures",
@@ -2002,7 +1894,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 87,
+      "day_number": 71,
       "slot_id": "day_087_nikolay_prodanov_my_moon_p1",
       "base_slug": "nikolay_prodanov_my_moon",
       "work_title": "Nikolay Prodanov - My Moon",
@@ -2029,7 +1921,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 88,
+      "day_number": 72,
       "slot_id": "day_088_oggy_and_the_cockroaches_the_m_p1",
       "base_slug": "oggy_and_the_cockroaches_the_m",
       "work_title": "Oggy and the Cockroaches - THE MOVIE Oggy-Wan Kenoggy ",
@@ -2056,7 +1948,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 89,
+      "day_number": 73,
       "slot_id": "day_089_samuel_mergenthaler_sound_asle_p1",
       "base_slug": "samuel_mergenthaler_sound_asle",
       "work_title": "Samuel Mergenthaler - Sound Asleep (2021)",
@@ -2083,7 +1975,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 90,
+      "day_number": 74,
       "slot_id": "day_090_taylor_reynolds_aki_2017_p1",
       "base_slug": "taylor_reynolds_aki_2017",
       "work_title": "Taylor Reynolds - Aki (2017)",
@@ -2110,7 +2002,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 91,
+      "day_number": 75,
       "slot_id": "day_091_oo_animation_short_film_2017_p1",
       "base_slug": "oo_animation_short_film_2017",
       "work_title": "(OO) - Animation Short Film (2017)",
@@ -2137,7 +2029,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 92,
+      "day_number": 76,
       "slot_id": "day_092_afternoon_class_animation_shor_p1",
       "base_slug": "afternoon_class_animation_shor",
       "work_title": "Afternoon Class - Animation Short Film (2014)",
@@ -2164,7 +2056,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 93,
+      "day_number": 77,
       "slot_id": "day_093_alicja_janik_kino_i_film_2023_p1",
       "base_slug": "alicja_janik_kino_i_film_2023",
       "work_title": "Alicja Janik - Kino i film (2023)",
@@ -2191,7 +2083,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 94,
+      "day_number": 78,
       "slot_id": "day_094_award_winning_animated_short_f_p1",
       "base_slug": "award_winning_animated_short_f",
       "work_title": "Award Winning Animated Short Film - Koji",
@@ -2218,7 +2110,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 95,
+      "day_number": 79,
       "slot_id": "day_095_emma_rose_marshall_notre_jeu_c_p1",
       "base_slug": "emma_rose_marshall_notre_jeu_c",
       "work_title": "Emma Rose Marshall - Notre Jeu - Cave Flower, The (2024)",
@@ -2245,10 +2137,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 96,
+      "day_number": 80,
       "slot_id": "day_096_eni_tali_acab_2019_p1",
       "base_slug": "eni_tali_acab_2019",
-      "work_title": "Eni Talić - ACAB (2019)",
+      "work_title": "Eni Tali\u0107 - ACAB (2019)",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -2259,12 +2151,12 @@
       "source_page_url": "https://commons.wikimedia.org/wiki/File:Eni_Tali%C4%87_-_ACAB_(2019).webm",
       "video_url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Eni_Tali%C4%87_-_ACAB_%282019%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
       "srt_url": "",
-      "attribution_text": "\"Eni Talić - ACAB (2019)\" by Eni Talić (YT: 1, 2), CC BY 3.0",
+      "attribution_text": "\"Eni Tali\u0107 - ACAB (2019)\" by Eni Tali\u0107 (YT: 1, 2), CC BY 3.0",
       "duration_sec": 251.40000000000003,
       "likes": 10000,
       "views": 0,
       "editorial_score": 89.0,
-      "viral_hook_angle": "Watch Eni Talić - ACAB (2019) (1/1)",
+      "viral_hook_angle": "Watch Eni Tali\u0107 - ACAB (2019) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -2272,7 +2164,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 97,
+      "day_number": 81,
       "slot_id": "day_097_singularity_painterly_space_ad_p1",
       "base_slug": "singularity_painterly_space_ad",
       "work_title": "SINGULARITY - Painterly Space Adventure",
@@ -2299,7 +2191,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 98,
+      "day_number": 82,
       "slot_id": "day_098_wing_it_blender_open_movie_p1",
       "base_slug": "wing_it_blender_open_movie",
       "work_title": "WING IT! - Blender Open Movie",
@@ -2326,7 +2218,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 99,
+      "day_number": 83,
       "slot_id": "day_099_hoang_nguyen_and_giang_hoang_d_p1",
       "base_slug": "hoang_nguyen_and_giang_hoang_d",
       "work_title": "Hoang Nguyen and Giang Hoang - Dream (2021)",
@@ -2353,7 +2245,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 100,
+      "day_number": 84,
       "slot_id": "day_100_victoria_kociman_blight_2018_p1",
       "base_slug": "victoria_kociman_blight_2018",
       "work_title": "Victoria Kociman - Blight (2018)",
@@ -2380,7 +2272,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 101,
+      "day_number": 85,
       "slot_id": "day_101_big_buck_bunny_60fps_4k_offici_p1",
       "base_slug": "big_buck_bunny_60fps_4k_offici",
       "work_title": "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film",
@@ -2407,7 +2299,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 102,
+      "day_number": 86,
       "slot_id": "day_102_big_buck_bunny_60fps_4k_offici_p2",
       "base_slug": "big_buck_bunny_60fps_4k_offici",
       "work_title": "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film",
@@ -2434,7 +2326,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 103,
+      "day_number": 87,
       "slot_id": "day_103_charge_blender_open_movie_p1",
       "base_slug": "charge_blender_open_movie",
       "work_title": "Charge - Blender Open Movie",
@@ -2461,7 +2353,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 104,
+      "day_number": 88,
       "slot_id": "day_104_isabel_waller_poached_2018_p1",
       "base_slug": "isabel_waller_poached_2018",
       "work_title": "Isabel Waller - Poached (2018)",
@@ -2488,7 +2380,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 105,
+      "day_number": 89,
       "slot_id": "day_105_jona_melvin_grobe_no_need_to_r_p1",
       "base_slug": "jona_melvin_grobe_no_need_to_r",
       "work_title": "Jona Melvin Grobe - No Need to Rush Life (2022)",
@@ -2515,7 +2407,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 106,
+      "day_number": 90,
       "slot_id": "day_106_destiny_zukevich_et_al_jeremy__p1",
       "base_slug": "destiny_zukevich_et_al_jeremy_",
       "work_title": "Destiny Zukevich et al. - Jeremy (2024)",
@@ -2542,7 +2434,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 107,
+      "day_number": 91,
       "slot_id": "day_107_sprite_fright_open_movie_by_bl_p1",
       "base_slug": "sprite_fright_open_movie_by_bl",
       "work_title": "Sprite Fright - Open Movie by Blender Studio",
@@ -2569,7 +2461,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 108,
+      "day_number": 92,
       "slot_id": "day_108_sprite_fright_open_movie_by_bl_p2",
       "base_slug": "sprite_fright_open_movie_by_bl",
       "work_title": "Sprite Fright - Open Movie by Blender Studio",
@@ -2596,7 +2488,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 109,
+      "day_number": 93,
       "slot_id": "day_109_spring_blender_open_movie_p1",
       "base_slug": "spring_blender_open_movie",
       "work_title": "Spring - Blender Open Movie",
@@ -2623,7 +2515,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 110,
+      "day_number": 94,
       "slot_id": "day_110_accordion_joe_1930_p1",
       "base_slug": "accordion_joe_1930",
       "work_title": "Accordion Joe (1930)",
@@ -2650,7 +2542,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 111,
+      "day_number": 95,
       "slot_id": "day_111_caminandes_3_llamigos_funny_3d_p1",
       "base_slug": "caminandes_3_llamigos_funny_3d",
       "work_title": "Caminandes 3: Llamigos - Funny 3D Animated Short",
@@ -2677,7 +2569,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 112,
+      "day_number": 96,
       "slot_id": "day_112_glass_half_blender_animated_ca_p1",
       "base_slug": "glass_half_blender_animated_ca",
       "work_title": "Glass Half - Blender animated cartoon",
@@ -2704,7 +2596,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 113,
+      "day_number": 97,
       "slot_id": "day_113_tears_of_steel_blender_vfx_ope_p1",
       "base_slug": "tears_of_steel_blender_vfx_ope",
       "work_title": "Tears of Steel - Blender VFX Open Movie",
@@ -2731,7 +2623,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 114,
+      "day_number": 98,
       "slot_id": "day_114_tears_of_steel_blender_vfx_ope_p2",
       "base_slug": "tears_of_steel_blender_vfx_ope",
       "work_title": "Tears of Steel - Blender VFX Open Movie",
@@ -2758,7 +2650,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 115,
+      "day_number": 99,
       "slot_id": "day_115_the_bandmaster_1931_p1",
       "base_slug": "the_bandmaster_1931",
       "work_title": "The Bandmaster (1931)",
@@ -2785,7 +2677,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 116,
+      "day_number": 100,
       "slot_id": "day_116_cinderella_laugh_o_gram_1922_p1",
       "base_slug": "cinderella_laugh_o_gram_1922",
       "work_title": "Cinderella Laugh-O-Gram (1922)",
@@ -2812,7 +2704,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 117,
+      "day_number": 101,
       "slot_id": "day_117_sintel_third_open_movie_by_ble_p1",
       "base_slug": "sintel_third_open_movie_by_ble",
       "work_title": "Sintel - Third Open Movie by Blender Foundation",
@@ -2839,7 +2731,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 118,
+      "day_number": 102,
       "slot_id": "day_118_sintel_third_open_movie_by_ble_p2",
       "base_slug": "sintel_third_open_movie_by_ble",
       "work_title": "Sintel - Third Open Movie by Blender Foundation",
@@ -2866,7 +2758,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 119,
+      "day_number": 103,
       "slot_id": "day_119_coffee_run_blender_open_movie_p1",
       "base_slug": "coffee_run_blender_open_movie",
       "work_title": "Coffee Run - Blender Open Movie",
@@ -2893,7 +2785,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 120,
+      "day_number": 104,
       "slot_id": "day_120_cosmos_laundromat_first_cycle__p1",
       "base_slug": "cosmos_laundromat_first_cycle_",
       "work_title": "Cosmos Laundromat - First Cycle. Official Blender Foundation release.",
@@ -2920,7 +2812,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 121,
+      "day_number": 105,
       "slot_id": "day_121_cosmos_laundromat_first_cycle__p2",
       "base_slug": "cosmos_laundromat_first_cycle_",
       "work_title": "Cosmos Laundromat - First Cycle. Official Blender Foundation release.",
@@ -2947,7 +2839,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 122,
+      "day_number": 106,
       "slot_id": "day_122_barnacle_bill_1930_p1",
       "base_slug": "barnacle_bill_1930",
       "work_title": "Barnacle Bill (1930)",
@@ -2974,7 +2866,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 123,
+      "day_number": 107,
       "slot_id": "day_123_elephants_dream_p1",
       "base_slug": "elephants_dream",
       "work_title": "Elephants Dream",
@@ -3001,7 +2893,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 124,
+      "day_number": 108,
       "slot_id": "day_124_elephants_dream_p2",
       "base_slug": "elephants_dream",
       "work_title": "Elephants Dream",
@@ -3028,7 +2920,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 125,
+      "day_number": 109,
       "slot_id": "day_125_dna_replication_3d_p1",
       "base_slug": "dna_replication_3d",
       "work_title": "DNA replication - 3D",
@@ -3055,7 +2947,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 126,
+      "day_number": 110,
       "slot_id": "day_126_pmv_free_huntr_x_p1",
       "base_slug": "pmv_free_huntr_x",
       "work_title": "[PMV] FREE - HUNTR/X",
@@ -3082,7 +2974,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 127,
+      "day_number": 111,
       "slot_id": "day_127_the_mechanical_monsters_1941_s_p1",
       "base_slug": "the_mechanical_monsters_1941_s",
       "work_title": "The Mechanical Monsters (1941) (short cartoon by the Fleischer Brothers)",
@@ -3109,7 +3001,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 128,
+      "day_number": 112,
       "slot_id": "day_128_the_mechanical_monsters_1941_s_p2",
       "base_slug": "the_mechanical_monsters_1941_s",
       "work_title": "The Mechanical Monsters (1941) (short cartoon by the Fleischer Brothers)",
@@ -3136,10 +3028,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 129,
+      "day_number": 113,
       "slot_id": "day_129_hero_blender_grease_pencil_sho_p1",
       "base_slug": "hero_blender_grease_pencil_sho",
-      "work_title": "HERO – Blender Grease Pencil Showcase",
+      "work_title": "HERO \u2013 Blender Grease Pencil Showcase",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -3150,12 +3042,12 @@
       "source_page_url": "https://video.blender.org/w/3eb93cab-79a2-4fd5-a636-d42e5c59ddea",
       "video_url": "https://video.blender.org/download/web-videos/3eb93cab-79a2-4fd5-a636-d42e5c59ddea-536.mp4",
       "srt_url": "",
-      "attribution_text": "\"HERO – Blender Grease Pencil Showcase\" by Blender Studio (video.blender.org), CC BY 4.0",
+      "attribution_text": "\"HERO \u2013 Blender Grease Pencil Showcase\" by Blender Studio (video.blender.org), CC BY 4.0",
       "duration_sec": 237.0,
       "likes": 373,
       "views": 0,
       "editorial_score": 70.51,
-      "viral_hook_angle": "Watch HERO – Blender Grease Pencil Showcase (1/1)",
+      "viral_hook_angle": "Watch HERO \u2013 Blender Grease Pencil Showcase (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -3163,10 +3055,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 130,
+      "day_number": 114,
       "slot_id": "day_130_la_r_volution_des_crabes_court_p1",
       "base_slug": "la_r_volution_des_crabes_court",
-      "work_title": "La Révolution des Crabes - Court métrage d'animation - de Arthur de Pins",
+      "work_title": "La R\u00e9volution des Crabes - Court m\u00e9trage d'animation - de Arthur de Pins",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -3177,12 +3069,12 @@
       "source_page_url": "https://tube-arts-lettres-sciences-humaines.apps.education.fr/videos/watch/a4b526e7-18c9-49f6-b414-f4019b5de701",
       "video_url": "https://tube-arts-lettres-sciences-humaines.apps.education.fr/download/streaming-playlists/hls/videos/a4b526e7-18c9-49f6-b414-f4019b5de701-720-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"La Révolution des Crabes - Court métrage d'animation - de Arthur de Pins\" (tube-arts-lettres-sciences-humaines.apps.education.fr), CC_BY",
+      "attribution_text": "\"La R\u00e9volution des Crabes - Court m\u00e9trage d'animation - de Arthur de Pins\" (tube-arts-lettres-sciences-humaines.apps.education.fr), CC_BY",
       "duration_sec": 292.2,
       "likes": 159,
       "views": 0,
       "editorial_score": 70.29,
-      "viral_hook_angle": "Watch La Révolution des Crabes - Court métrage d'animation - de Arthur de Pins (1/1)",
+      "viral_hook_angle": "Watch La R\u00e9volution des Crabes - Court m\u00e9trage d'animation - de Arthur de Pins (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -3190,10 +3082,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 131,
+      "day_number": 115,
       "slot_id": "day_131_lecteur_3d_d_analyse_cin_matiq_p1",
       "base_slug": "lecteur_3d_d_analyse_cin_matiq",
-      "work_title": "Lecteur 3D d'analyse cinématique : présentation longue",
+      "work_title": "Lecteur 3D d'analyse cin\u00e9matique : pr\u00e9sentation longue",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -3204,12 +3096,12 @@
       "source_page_url": "https://tube-sciences-technologies.apps.education.fr/videos/watch/db7d8cc4-b5a9-4a70-9f4b-58e9179c1059",
       "video_url": "https://tube-sciences-technologies.apps.education.fr/download/streaming-playlists/hls/videos/db7d8cc4-b5a9-4a70-9f4b-58e9179c1059-1080-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"Lecteur 3D d'analyse cinématique : présentation longue\" (tube-sciences-technologies.apps.education.fr), CC_BY_SA",
+      "attribution_text": "\"Lecteur 3D d'analyse cin\u00e9matique : pr\u00e9sentation longue\" (tube-sciences-technologies.apps.education.fr), CC_BY_SA",
       "duration_sec": 417.0,
       "likes": 108,
       "views": 0,
       "editorial_score": 69.83,
-      "viral_hook_angle": "Watch Lecteur 3D d'analyse cinématique : présentation longue (1/1)",
+      "viral_hook_angle": "Watch Lecteur 3D d'analyse cin\u00e9matique : pr\u00e9sentation longue (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -3217,7 +3109,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 132,
+      "day_number": 116,
       "slot_id": "day_132_krazy_kat_bugologist_1916_p1",
       "base_slug": "krazy_kat_bugologist_1916",
       "work_title": "Krazy Kat: Bugologist (1916)",
@@ -3244,7 +3136,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 133,
+      "day_number": 117,
       "slot_id": "day_133_ep14_colony_finale_fanmade_p1",
       "base_slug": "ep14_colony_finale_fanmade",
       "work_title": "EP14 Colony - Finale FanMade",
@@ -3271,10 +3163,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 134,
+      "day_number": 118,
       "slot_id": "day_134_grandma_z_clay_pencil_animatio_p1",
       "base_slug": "grandma_z_clay_pencil_animatio",
-      "work_title": "Grandma Z: Clay Pencil Animation, an Official Blender Lab Project — BCON26",
+      "work_title": "Grandma Z: Clay Pencil Animation, an Official Blender Lab Project \u2014 BCON26",
       "year": null,
       "part_number": 1,
       "total_parts": 3,
@@ -3285,12 +3177,12 @@
       "source_page_url": "https://video.blender.org/videos/watch/03ef2af0-186c-4180-8434-62e270212817",
       "video_url": "https://video.blender.org/download/streaming-playlists/hls/videos/03ef2af0-186c-4180-8434-62e270212817-1080-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"Grandma Z: Clay Pencil Animation, an Official Blender Lab Project — BCON26\" (video.blender.org), CC_BY_SA",
+      "attribution_text": "\"Grandma Z: Clay Pencil Animation, an Official Blender Lab Project \u2014 BCON26\" (video.blender.org), CC_BY_SA",
       "duration_sec": 1372.2,
       "likes": 59,
       "views": 0,
       "editorial_score": 67.56,
-      "viral_hook_angle": "Watch Grandma Z: Clay Pencil Animation, an Official Blender Lab Project — BCON26 (1/3)",
+      "viral_hook_angle": "Watch Grandma Z: Clay Pencil Animation, an Official Blender Lab Project \u2014 BCON26 (1/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -3298,10 +3190,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 135,
+      "day_number": 119,
       "slot_id": "day_135_grandma_z_clay_pencil_animatio_p2",
       "base_slug": "grandma_z_clay_pencil_animatio",
-      "work_title": "Grandma Z: Clay Pencil Animation, an Official Blender Lab Project — BCON26",
+      "work_title": "Grandma Z: Clay Pencil Animation, an Official Blender Lab Project \u2014 BCON26",
       "year": null,
       "part_number": 2,
       "total_parts": 3,
@@ -3312,12 +3204,12 @@
       "source_page_url": "https://video.blender.org/videos/watch/03ef2af0-186c-4180-8434-62e270212817",
       "video_url": "https://video.blender.org/download/streaming-playlists/hls/videos/03ef2af0-186c-4180-8434-62e270212817-1080-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"Grandma Z: Clay Pencil Animation, an Official Blender Lab Project — BCON26\" (video.blender.org), CC_BY_SA",
+      "attribution_text": "\"Grandma Z: Clay Pencil Animation, an Official Blender Lab Project \u2014 BCON26\" (video.blender.org), CC_BY_SA",
       "duration_sec": 1372.2,
       "likes": 59,
       "views": 0,
       "editorial_score": 67.56,
-      "viral_hook_angle": "Watch Grandma Z: Clay Pencil Animation, an Official Blender Lab Project — BCON26 (2/3)",
+      "viral_hook_angle": "Watch Grandma Z: Clay Pencil Animation, an Official Blender Lab Project \u2014 BCON26 (2/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -3325,10 +3217,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 136,
+      "day_number": 120,
       "slot_id": "day_136_grandma_z_clay_pencil_animatio_p3",
       "base_slug": "grandma_z_clay_pencil_animatio",
-      "work_title": "Grandma Z: Clay Pencil Animation, an Official Blender Lab Project — BCON26",
+      "work_title": "Grandma Z: Clay Pencil Animation, an Official Blender Lab Project \u2014 BCON26",
       "year": null,
       "part_number": 3,
       "total_parts": 3,
@@ -3339,12 +3231,12 @@
       "source_page_url": "https://video.blender.org/videos/watch/03ef2af0-186c-4180-8434-62e270212817",
       "video_url": "https://video.blender.org/download/streaming-playlists/hls/videos/03ef2af0-186c-4180-8434-62e270212817-1080-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"Grandma Z: Clay Pencil Animation, an Official Blender Lab Project — BCON26\" (video.blender.org), CC_BY_SA",
+      "attribution_text": "\"Grandma Z: Clay Pencil Animation, an Official Blender Lab Project \u2014 BCON26\" (video.blender.org), CC_BY_SA",
       "duration_sec": 1372.2,
       "likes": 59,
       "views": 0,
       "editorial_score": 67.56,
-      "viral_hook_angle": "Watch Grandma Z: Clay Pencil Animation, an Official Blender Lab Project — BCON26 (3/3)",
+      "viral_hook_angle": "Watch Grandma Z: Clay Pencil Animation, an Official Blender Lab Project \u2014 BCON26 (3/3)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -3352,7 +3244,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 137,
+      "day_number": 121,
       "slot_id": "day_137_big_buck_bunny_1080p_60fps_p1",
       "base_slug": "big_buck_bunny_1080p_60fps",
       "work_title": "Big Buck Bunny 1080p 60fps",
@@ -3379,7 +3271,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 138,
+      "day_number": 122,
       "slot_id": "day_138_big_buck_bunny_1080p_60fps_p2",
       "base_slug": "big_buck_bunny_1080p_60fps",
       "work_title": "Big Buck Bunny 1080p 60fps",
@@ -3406,7 +3298,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 139,
+      "day_number": 123,
       "slot_id": "day_139_out_of_the_inkwell_koko_the_cl_p1",
       "base_slug": "out_of_the_inkwell_koko_the_cl",
       "work_title": "Out of the Inkwell - Koko The Clown - A trip to Mars",
@@ -3433,7 +3325,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 140,
+      "day_number": 124,
       "slot_id": "day_140_why_i_swtich_from_3d_vtuber_to_p1",
       "base_slug": "why_i_swtich_from_3d_vtuber_to",
       "work_title": "why i swtich from 3d vtuber to a PNG",
@@ -3460,7 +3352,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 141,
+      "day_number": 125,
       "slot_id": "day_141_a_filly_s_redemption_draft_2_2_p1",
       "base_slug": "a_filly_s_redemption_draft_2_2",
       "work_title": "A Filly's Redemption - Draft 2 (2015) (Deleted Scene) (Fanfic Reading)",
@@ -3487,10 +3379,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 142,
+      "day_number": 126,
       "slot_id": "day_142_cicar_svh4_captive_helicopter__p1",
       "base_slug": "cicar_svh4_captive_helicopter_",
-      "work_title": "Cicaré SVH4 captive helicopter trainer",
+      "work_title": "Cicar\u00e9 SVH4 captive helicopter trainer",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -3501,12 +3393,12 @@
       "source_page_url": "https://toobnix.org/videos/watch/4fc1510f-2634-47f3-bec9-dcdc7f63f529",
       "video_url": "https://toobnix.org/download/streaming-playlists/hls/videos/4fc1510f-2634-47f3-bec9-dcdc7f63f529-1080-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"Cicaré SVH4 captive helicopter trainer\" (toobnix.org), CC_BY",
+      "attribution_text": "\"Cicar\u00e9 SVH4 captive helicopter trainer\" (toobnix.org), CC_BY",
       "duration_sec": 360.0,
       "likes": 15,
       "views": 0,
       "editorial_score": 64.54,
-      "viral_hook_angle": "Watch Cicaré SVH4 captive helicopter trainer (1/1)",
+      "viral_hook_angle": "Watch Cicar\u00e9 SVH4 captive helicopter trainer (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -3514,7 +3406,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 143,
+      "day_number": 127,
       "slot_id": "day_143_fun_programming_63_time_for_ou_p1",
       "base_slug": "fun_programming_63_time_for_ou",
       "work_title": "Fun programming 63: Time for our first 3D animation",
@@ -3541,7 +3433,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 144,
+      "day_number": 128,
       "slot_id": "day_144_doggone_tired_1949_p1",
       "base_slug": "doggone_tired_1949",
       "work_title": "Doggone Tired (1949)",
@@ -3568,7 +3460,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 145,
+      "day_number": 129,
       "slot_id": "day_145_synbio_scifi_fair_opening_p1",
       "base_slug": "synbio_scifi_fair_opening",
       "work_title": "SynBio SciFi Fair - Opening",
@@ -3595,7 +3487,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 146,
+      "day_number": 130,
       "slot_id": "day_146_synbio_scifi_fair_opening_p2",
       "base_slug": "synbio_scifi_fair_opening",
       "work_title": "SynBio SciFi Fair - Opening",
@@ -3622,10 +3514,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 147,
+      "day_number": 131,
       "slot_id": "day_147_twin_islands_court_m_trage_ani_p1",
       "base_slug": "twin_islands_court_m_trage_ani",
-      "work_title": "Twin Islands | Court-métrage Animation 3D | RUBIKA Animation 2017",
+      "work_title": "Twin Islands | Court-m\u00e9trage Animation 3D | RUBIKA Animation 2017",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -3636,12 +3528,12 @@
       "source_page_url": "https://tube-sciences-technologies.apps.education.fr/videos/watch/dd252c63-4b51-4611-938a-f22eecd540e0",
       "video_url": "https://tube-sciences-technologies.apps.education.fr/download/streaming-playlists/hls/videos/dd252c63-4b51-4611-938a-f22eecd540e0-1080-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"Twin Islands | Court-métrage Animation 3D | RUBIKA Animation 2017\" (tube-sciences-technologies.apps.education.fr), CC_BY",
+      "attribution_text": "\"Twin Islands | Court-m\u00e9trage Animation 3D | RUBIKA Animation 2017\" (tube-sciences-technologies.apps.education.fr), CC_BY",
       "duration_sec": 439.20000000000005,
       "likes": 12,
       "views": 0,
       "editorial_score": 63.75,
-      "viral_hook_angle": "Watch Twin Islands | Court-métrage Animation 3D | RUBIKA Animation 2017 (1/1)",
+      "viral_hook_angle": "Watch Twin Islands | Court-m\u00e9trage Animation 3D | RUBIKA Animation 2017 (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -3649,7 +3541,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 148,
+      "day_number": 132,
       "slot_id": "day_148_reading_my_old_mini_fics_vol_2_p1",
       "base_slug": "reading_my_old_mini_fics_vol_2",
       "work_title": "Reading My Old Mini-Fics - Vol 2",
@@ -3676,7 +3568,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 149,
+      "day_number": 133,
       "slot_id": "day_149_reading_my_old_mini_fics_vol_2_p2",
       "base_slug": "reading_my_old_mini_fics_vol_2",
       "work_title": "Reading My Old Mini-Fics - Vol 2",
@@ -3703,7 +3595,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 150,
+      "day_number": 134,
       "slot_id": "day_150_ep15_colony_finale_fanmade_p1",
       "base_slug": "ep15_colony_finale_fanmade",
       "work_title": "EP15 Colony - Finale FanMade",
@@ -3730,7 +3622,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 151,
+      "day_number": 135,
       "slot_id": "day_151_digital_life_project_3d_scanni_p1",
       "base_slug": "digital_life_project_3d_scanni",
       "work_title": "Digital Life Project 3D Scanning Animation Sharing of Living Animals - Jeremy Bot",
@@ -3757,7 +3649,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 152,
+      "day_number": 136,
       "slot_id": "day_152_digital_life_project_3d_scanni_p2",
       "base_slug": "digital_life_project_3d_scanni",
       "work_title": "Digital Life Project 3D Scanning Animation Sharing of Living Animals - Jeremy Bot",
@@ -3784,7 +3676,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 153,
+      "day_number": 137,
       "slot_id": "day_153_digital_life_project_3d_scanni_p3",
       "base_slug": "digital_life_project_3d_scanni",
       "work_title": "Digital Life Project 3D Scanning Animation Sharing of Living Animals - Jeremy Bot",
@@ -3811,7 +3703,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 154,
+      "day_number": 138,
       "slot_id": "day_154_windows_3_1_presents_yesterday_p1",
       "base_slug": "windows_3_1_presents_yesterday",
       "work_title": "Windows 3.1 Presents: Yesterday Tomorrow, The Cartoon. ",
@@ -3838,7 +3730,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 155,
+      "day_number": 139,
       "slot_id": "day_155_windows_3_1_presents_yesterday_p2",
       "base_slug": "windows_3_1_presents_yesterday",
       "work_title": "Windows 3.1 Presents: Yesterday Tomorrow, The Cartoon. ",
@@ -3865,7 +3757,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 156,
+      "day_number": 140,
       "slot_id": "day_156_windows_3_1_presents_yesterday_p3",
       "base_slug": "windows_3_1_presents_yesterday",
       "work_title": "Windows 3.1 Presents: Yesterday Tomorrow, The Cartoon. ",
@@ -3892,7 +3784,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 157,
+      "day_number": 141,
       "slot_id": "day_157_observers_episode_10_ai_flatsc_p1",
       "base_slug": "observers_episode_10_ai_flatsc",
       "work_title": "Observers Episode 10 - AI - Flatscreen Version",
@@ -3919,7 +3811,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 158,
+      "day_number": 142,
       "slot_id": "day_158_10_real_life_technologies_that_p1",
       "base_slug": "10_real_life_technologies_that",
       "work_title": "10 Real-Life Technologies That Science Fiction Predicted",
@@ -3946,7 +3838,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 159,
+      "day_number": 143,
       "slot_id": "day_159_rejected_by_don_hertzfeldt_p1",
       "base_slug": "rejected_by_don_hertzfeldt",
       "work_title": "REJECTED by DON HERTZFELDT",
@@ -3973,7 +3865,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 160,
+      "day_number": 144,
       "slot_id": "day_160_reading_my_old_mini_fics_vol_1_p1",
       "base_slug": "reading_my_old_mini_fics_vol_1",
       "work_title": "Reading My Old Mini-Fics - Vol 1 (Ft. The Blue Flame)",
@@ -4000,7 +3892,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 161,
+      "day_number": 145,
       "slot_id": "day_161_reading_my_old_mini_fics_vol_1_p2",
       "base_slug": "reading_my_old_mini_fics_vol_1",
       "work_title": "Reading My Old Mini-Fics - Vol 1 (Ft. The Blue Flame)",
@@ -4027,7 +3919,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 162,
+      "day_number": 146,
       "slot_id": "day_162_december_29_paper_run_p1",
       "base_slug": "december_29_paper_run",
       "work_title": "December 29 paper run",
@@ -4054,7 +3946,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 163,
+      "day_number": 147,
       "slot_id": "day_163_new_technologies_old_fears_p1",
       "base_slug": "new_technologies_old_fears",
       "work_title": "New Technologies, Old Fears",
@@ -4081,7 +3973,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 164,
+      "day_number": 148,
       "slot_id": "day_164_new_technologies_old_fears_p2",
       "base_slug": "new_technologies_old_fears",
       "work_title": "New Technologies, Old Fears",
@@ -4108,7 +4000,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 165,
+      "day_number": 149,
       "slot_id": "day_165_moonbird_1959_p1",
       "base_slug": "moonbird_1959",
       "work_title": "Moonbird (1959)",
@@ -4135,7 +4027,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 166,
+      "day_number": 150,
       "slot_id": "day_166_moonbird_1959_p2",
       "base_slug": "moonbird_1959",
       "work_title": "Moonbird (1959)",
@@ -4162,7 +4054,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 167,
+      "day_number": 151,
       "slot_id": "day_167_observers_episode_12_money_fla_p1",
       "base_slug": "observers_episode_12_money_fla",
       "work_title": "Observers Episode 12 - Money - Flatscreen version",
@@ -4189,7 +4081,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 168,
+      "day_number": 152,
       "slot_id": "day_168_everspace_2_zoomin_an_zappin_s_p1",
       "base_slug": "everspace_2_zoomin_an_zappin_s",
       "work_title": "Everspace 2 - Zoomin' an' Zappin' Space Hecks",
@@ -4216,7 +4108,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 169,
+      "day_number": 153,
       "slot_id": "day_169_everspace_2_zoomin_an_zappin_s_p2",
       "base_slug": "everspace_2_zoomin_an_zappin_s",
       "work_title": "Everspace 2 - Zoomin' an' Zappin' Space Hecks",
@@ -4243,7 +4135,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 170,
+      "day_number": 154,
       "slot_id": "day_170_everspace_2_zoomin_an_zappin_s_p3",
       "base_slug": "everspace_2_zoomin_an_zappin_s",
       "work_title": "Everspace 2 - Zoomin' an' Zappin' Space Hecks",
@@ -4270,7 +4162,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 171,
+      "day_number": 155,
       "slot_id": "day_171_everspace_2_i_fly_into_everyth_p1",
       "base_slug": "everspace_2_i_fly_into_everyth",
       "work_title": "Everspace 2 - I fly into everything on accident (and destroy myself)",
@@ -4297,7 +4189,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 172,
+      "day_number": 156,
       "slot_id": "day_172_everspace_2_i_fly_into_everyth_p2",
       "base_slug": "everspace_2_i_fly_into_everyth",
       "work_title": "Everspace 2 - I fly into everything on accident (and destroy myself)",
@@ -4324,10 +4216,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 173,
+      "day_number": 157,
       "slot_id": "day_173_re_paration_de_l_adn_par_excis_p1",
       "base_slug": "re_paration_de_l_adn_par_excis",
-      "work_title": "Réparation de l’ADN par Excision Nucléotide (Animation 3D)",
+      "work_title": "Re\u0301paration de l\u2019ADN par Excision Nucle\u0301otide (Animation 3D)",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -4338,12 +4230,12 @@
       "source_page_url": "https://tube-sciences-technologies.apps.education.fr/videos/watch/a12a6698-77b4-45b2-a729-a0d13c18562a",
       "video_url": "https://tube-sciences-technologies.apps.education.fr/download/streaming-playlists/hls/videos/a12a6698-77b4-45b2-a729-a0d13c18562a-360-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"Réparation de l’ADN par Excision Nucléotide (Animation 3D)\" (tube-sciences-technologies.apps.education.fr), CC_BY",
+      "attribution_text": "\"Re\u0301paration de l\u2019ADN par Excision Nucle\u0301otide (Animation 3D)\" (tube-sciences-technologies.apps.education.fr), CC_BY",
       "duration_sec": 307.8,
       "likes": 24,
       "views": 0,
       "editorial_score": 60.23,
-      "viral_hook_angle": "Watch Réparation de l’ADN par Excision Nucléotide (Animation 3D) (1/1)",
+      "viral_hook_angle": "Watch Re\u0301paration de l\u2019ADN par Excision Nucle\u0301otide (Animation 3D) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -4351,7 +4243,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 174,
+      "day_number": 158,
       "slot_id": "day_174_hugo_cabret_3d_animation_makin_p1",
       "base_slug": "hugo_cabret_3d_animation_makin",
       "work_title": "Hugo Cabret: 3D-Animation Making-of von Pixomondo",
@@ -4378,7 +4270,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 175,
+      "day_number": 159,
       "slot_id": "day_175_everspace_2_high_risk_area_p1",
       "base_slug": "everspace_2_high_risk_area",
       "work_title": "Everspace 2 - High Risk Area",
@@ -4405,7 +4297,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 176,
+      "day_number": 160,
       "slot_id": "day_176_big_buck_bunny_blender_open_mo_p1",
       "base_slug": "big_buck_bunny_blender_open_mo",
       "work_title": "Big Buck Bunny (Blender Open Movie)",
@@ -4432,7 +4324,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 177,
+      "day_number": 161,
       "slot_id": "day_177_big_buck_bunny_blender_open_mo_p2",
       "base_slug": "big_buck_bunny_blender_open_mo",
       "work_title": "Big Buck Bunny (Blender Open Movie)",
@@ -4459,10 +4351,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 178,
+      "day_number": 162,
       "slot_id": "day_178_my_little_pony_s4_e4_daring_do_p1",
       "base_slug": "my_little_pony_s4_e4_daring_do",
-      "work_title": "► My Little Pony- S4 E4 - Daring Don't Musical Track Rescored (2014) (Reupload)",
+      "work_title": "\u25ba My Little Pony- S4 E4 - Daring Don't Musical Track Rescored (2014) (Reupload)",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -4473,12 +4365,12 @@
       "source_page_url": "https://www.pony.tube/videos/watch/1d57350d-8b8c-421f-80dc-c5f60733a997",
       "video_url": "https://pony.tube/download/streaming-playlists/hls/videos/1d57350d-8b8c-421f-80dc-c5f60733a997-720-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"► My Little Pony- S4 E4 - Daring Don't Musical Track Rescored (2014) (Reupload)\" (www.pony.tube), CC_BY",
+      "attribution_text": "\"\u25ba My Little Pony- S4 E4 - Daring Don't Musical Track Rescored (2014) (Reupload)\" (www.pony.tube), CC_BY",
       "duration_sec": 220.8,
       "likes": 8,
       "views": 0,
       "editorial_score": 59.35,
-      "viral_hook_angle": "Watch ► My Little Pony- S4 E4 - Daring Don't Musical Track Rescored (2014) (Reupload) (1/1)",
+      "viral_hook_angle": "Watch \u25ba My Little Pony- S4 E4 - Daring Don't Musical Track Rescored (2014) (Reupload) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -4486,7 +4378,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 179,
+      "day_number": 163,
       "slot_id": "day_179_how_does_sci_fi_influence_the__p1",
       "base_slug": "how_does_sci_fi_influence_the_",
       "work_title": "How does sci-fi influence the real world?",
@@ -4513,10 +4405,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 180,
+      "day_number": 164,
       "slot_id": "day_180_pourquoi_le_climat_se_r_chauff_p1",
       "base_slug": "pourquoi_le_climat_se_r_chauff",
-      "work_title": "Pourquoi le climat se réchauffe ? Tout comprendre en 6 minutes",
+      "work_title": "Pourquoi le climat se r\u00e9chauffe ? Tout comprendre en 6 minutes",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -4527,12 +4419,12 @@
       "source_page_url": "https://tube-sciences-technologies.apps.education.fr/videos/watch/92e8e3e8-b975-4c91-b454-b1c8118e8c98",
       "video_url": "https://tube-sciences-technologies.apps.education.fr/download/streaming-playlists/hls/videos/92e8e3e8-b975-4c91-b454-b1c8118e8c98-720-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"Pourquoi le climat se réchauffe ? Tout comprendre en 6 minutes\" (tube-sciences-technologies.apps.education.fr), CC_BY",
+      "attribution_text": "\"Pourquoi le climat se r\u00e9chauffe ? Tout comprendre en 6 minutes\" (tube-sciences-technologies.apps.education.fr), CC_BY",
       "duration_sec": 393.0,
       "likes": 7,
       "views": 0,
       "editorial_score": 58.9,
-      "viral_hook_angle": "Watch Pourquoi le climat se réchauffe ? Tout comprendre en 6 minutes (1/1)",
+      "viral_hook_angle": "Watch Pourquoi le climat se r\u00e9chauffe ? Tout comprendre en 6 minutes (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -4540,7 +4432,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 181,
+      "day_number": 165,
       "slot_id": "day_181_pony_hunter_2014_reupload_p1",
       "base_slug": "pony_hunter_2014_reupload",
       "work_title": "Pony Hunter (2014) (Reupload)",
@@ -4567,7 +4459,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 182,
+      "day_number": 166,
       "slot_id": "day_182_big_buck_bunny_2160_60fps_p1",
       "base_slug": "big_buck_bunny_2160_60fps",
       "work_title": "Big Buck Bunny 2160 60fps",
@@ -4594,7 +4486,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 183,
+      "day_number": 167,
       "slot_id": "day_183_big_buck_bunny_2160_60fps_p2",
       "base_slug": "big_buck_bunny_2160_60fps",
       "work_title": "Big Buck Bunny 2160 60fps",
@@ -4621,7 +4513,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 184,
+      "day_number": 168,
       "slot_id": "day_184_the_sand_castle_p1",
       "base_slug": "the_sand_castle",
       "work_title": "The Sand Castle",
@@ -4648,7 +4540,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 185,
+      "day_number": 169,
       "slot_id": "day_185_the_sand_castle_p2",
       "base_slug": "the_sand_castle",
       "work_title": "The Sand Castle",
@@ -4675,10 +4567,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 186,
+      "day_number": 170,
       "slot_id": "day_186_distance_between_skew_lines_in_p1",
       "base_slug": "distance_between_skew_lines_in",
-      "work_title": "Distance between skew lines (intuition) ｜ 3D Geometry ｜ Grade 12 ｜ Math ｜ Khan Academy",
+      "work_title": "Distance between skew lines (intuition) \uff5c 3D Geometry \uff5c Grade 12 \uff5c Math \uff5c Khan Academy",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -4689,12 +4581,12 @@
       "source_page_url": "https://diler.tube/videos/watch/022cde3b-3910-4478-a102-5a1f1a7e86a9",
       "video_url": "https://diler.tube/download/web-videos/022cde3b-3910-4478-a102-5a1f1a7e86a9-1080.mp4",
       "srt_url": "",
-      "attribution_text": "\"Distance between skew lines (intuition) ｜ 3D Geometry ｜ Grade 12 ｜ Math ｜ Khan Academy\" (diler.tube), CC_BY",
+      "attribution_text": "\"Distance between skew lines (intuition) \uff5c 3D Geometry \uff5c Grade 12 \uff5c Math \uff5c Khan Academy\" (diler.tube), CC_BY",
       "duration_sec": 491.99999999999994,
       "likes": 0,
       "views": 0,
       "editorial_score": 56.63,
-      "viral_hook_angle": "Watch Distance between skew lines (intuition) ｜ 3D Geometry ｜ Grade 12 ｜ Math ｜ Khan Academy (1/1)",
+      "viral_hook_angle": "Watch Distance between skew lines (intuition) \uff5c 3D Geometry \uff5c Grade 12 \uff5c Math \uff5c Khan Academy (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -4702,10 +4594,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 187,
+      "day_number": 171,
       "slot_id": "day_187_jopenspace_2026_ivo_musil_doba_p1",
       "base_slug": "jopenspace_2026_ivo_musil_doba",
-      "work_title": "jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasická sci-fi",
+      "work_title": "jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasick\u00e1 sci-fi",
       "year": null,
       "part_number": 1,
       "total_parts": 2,
@@ -4716,12 +4608,12 @@
       "source_page_url": "https://vhsky.cz/videos/watch/a6a3ea3f-5169-4bfc-9e9d-3acb266e98fa",
       "video_url": "https://vhsky.cz/download/streaming-playlists/hls/videos/a6a3ea3f-5169-4bfc-9e9d-3acb266e98fa-1080-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasická sci-fi\" (vhsky.cz), CC_BY",
+      "attribution_text": "\"jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasick\u00e1 sci-fi\" (vhsky.cz), CC_BY",
       "duration_sec": 646.8,
       "likes": 0,
       "views": 0,
       "editorial_score": 56.63,
-      "viral_hook_angle": "Watch jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasická sci-fi (1/2)",
+      "viral_hook_angle": "Watch jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasick\u00e1 sci-fi (1/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -4729,10 +4621,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 188,
+      "day_number": 172,
       "slot_id": "day_188_jopenspace_2026_ivo_musil_doba_p2",
       "base_slug": "jopenspace_2026_ivo_musil_doba",
-      "work_title": "jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasická sci-fi",
+      "work_title": "jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasick\u00e1 sci-fi",
       "year": null,
       "part_number": 2,
       "total_parts": 2,
@@ -4743,12 +4635,12 @@
       "source_page_url": "https://vhsky.cz/videos/watch/a6a3ea3f-5169-4bfc-9e9d-3acb266e98fa",
       "video_url": "https://vhsky.cz/download/streaming-playlists/hls/videos/a6a3ea3f-5169-4bfc-9e9d-3acb266e98fa-1080-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasická sci-fi\" (vhsky.cz), CC_BY",
+      "attribution_text": "\"jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasick\u00e1 sci-fi\" (vhsky.cz), CC_BY",
       "duration_sec": 646.8,
       "likes": 0,
       "views": 0,
       "editorial_score": 56.63,
-      "viral_hook_angle": "Watch jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasická sci-fi (2/2)",
+      "viral_hook_angle": "Watch jOpenSpace 2026 - Ivo Musil - Doba AI vs. klasick\u00e1 sci-fi (2/2)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -4756,7 +4648,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 189,
+      "day_number": 173,
       "slot_id": "day_189_jopenspace_2023_martin_talpa_l_p1",
       "base_slug": "jopenspace_2023_martin_talpa_l",
       "work_title": "jOpenSpace 2023 - Martin Talpa - Life 3.0 po 3 letech",
@@ -4783,7 +4675,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 190,
+      "day_number": 174,
       "slot_id": "day_190_jopenspace_2023_martin_talpa_l_p2",
       "base_slug": "jopenspace_2023_martin_talpa_l",
       "work_title": "jOpenSpace 2023 - Martin Talpa - Life 3.0 po 3 letech",
@@ -4810,10 +4702,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 191,
+      "day_number": 175,
       "slot_id": "day_191_four_predictions_for_the_futur_p1",
       "base_slug": "four_predictions_for_the_futur",
-      "work_title": "Four predictions for the future of space ｜ The Royal Society",
+      "work_title": "Four predictions for the future of space \uff5c The Royal Society",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -4824,12 +4716,12 @@
       "source_page_url": "https://diler.tube/videos/watch/fda0b04b-597e-48d9-a0d6-859226de8b69",
       "video_url": "https://diler.tube/download/web-videos/fda0b04b-597e-48d9-a0d6-859226de8b69-1080.mp4",
       "srt_url": "",
-      "attribution_text": "\"Four predictions for the future of space ｜ The Royal Society\" (diler.tube), CC_BY",
+      "attribution_text": "\"Four predictions for the future of space \uff5c The Royal Society\" (diler.tube), CC_BY",
       "duration_sec": 286.8,
       "likes": 0,
       "views": 0,
       "editorial_score": 56.63,
-      "viral_hook_angle": "Watch Four predictions for the future of space ｜ The Royal Society (1/1)",
+      "viral_hook_angle": "Watch Four predictions for the future of space \uff5c The Royal Society (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -4837,7 +4729,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 192,
+      "day_number": 176,
       "slot_id": "day_192_the_airship_destroyer_1909_p1",
       "base_slug": "the_airship_destroyer_1909",
       "work_title": "The Airship Destroyer (1909)",
@@ -4864,7 +4756,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 193,
+      "day_number": 177,
       "slot_id": "day_193_j_pop_3d_animation_film_4_p1",
       "base_slug": "j_pop_3d_animation_film_4",
       "work_title": "J-pop 3D animation film 4",
@@ -4891,7 +4783,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 194,
+      "day_number": 178,
       "slot_id": "day_194_2_wet_crew_3d_dream_p1",
       "base_slug": "2_wet_crew_3d_dream",
       "work_title": "2 Wet Crew: 3D Dream",
@@ -4918,7 +4810,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 195,
+      "day_number": 179,
       "slot_id": "day_195_let_s_play_downwell_part_18_fa_p1",
       "base_slug": "let_s_play_downwell_part_18_fa",
       "work_title": "Let's Play - Downwell (Part 18) Farscape Talk",
@@ -4945,7 +4837,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 196,
+      "day_number": 180,
       "slot_id": "day_196_let_s_play_downwell_part_18_fa_p2",
       "base_slug": "let_s_play_downwell_part_18_fa",
       "work_title": "Let's Play - Downwell (Part 18) Farscape Talk",
@@ -4972,7 +4864,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 197,
+      "day_number": 181,
       "slot_id": "day_197_let_s_play_downwell_part_18_fa_p3",
       "base_slug": "let_s_play_downwell_part_18_fa",
       "work_title": "Let's Play - Downwell (Part 18) Farscape Talk",
@@ -4999,7 +4891,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 198,
+      "day_number": 182,
       "slot_id": "day_198_flat_v1_1_an_experimental_sci__p1",
       "base_slug": "flat_v1_1_an_experimental_sci_",
       "work_title": "FLAT v1.1 (an experimental sci-fi ice skating FPS)",
@@ -5026,7 +4918,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 199,
+      "day_number": 183,
       "slot_id": "day_199_kic_8462852_p1",
       "base_slug": "kic_8462852",
       "work_title": "KIC 8462852",
@@ -5053,7 +4945,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 200,
+      "day_number": 184,
       "slot_id": "day_200_j_pop_3d_animation_video_3_p1",
       "base_slug": "j_pop_3d_animation_video_3",
       "work_title": "J-pop 3D animation video 3",
@@ -5080,7 +4972,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 201,
+      "day_number": 185,
       "slot_id": "day_201_lucky_you_1956_coca_cola_co_sp_p1",
       "base_slug": "lucky_you_1956_coca_cola_co_sp",
       "work_title": "\"LUCKY YOU\"  1956 COCA COLA CO. SPONSORED CHILD & HOME SAFETY FILM 46124",
@@ -5107,7 +4999,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 202,
+      "day_number": 186,
       "slot_id": "day_202_lucky_you_1956_coca_cola_co_sp_p2",
       "base_slug": "lucky_you_1956_coca_cola_co_sp",
       "work_title": "\"LUCKY YOU\"  1956 COCA COLA CO. SPONSORED CHILD & HOME SAFETY FILM 46124",
@@ -5134,7 +5026,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 203,
+      "day_number": 187,
       "slot_id": "day_203_lucky_you_1956_coca_cola_co_sp_p3",
       "base_slug": "lucky_you_1956_coca_cola_co_sp",
       "work_title": "\"LUCKY YOU\"  1956 COCA COLA CO. SPONSORED CHILD & HOME SAFETY FILM 46124",
@@ -5161,7 +5053,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 204,
+      "day_number": 188,
       "slot_id": "day_204_wwii_chuck_jones_cartoon_point_p1",
       "base_slug": "wwii_chuck_jones_cartoon_point",
       "work_title": "WWII CHUCK JONES CARTOON  \"POINT RATIONING OF FOODS\"  77354",
@@ -5188,10 +5080,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 205,
+      "day_number": 189,
       "slot_id": "day_205_heritage_1940s_civics_toleranc_p1",
       "base_slug": "heritage_1940s_civics_toleranc",
-      "work_title": "“HERITAGE” 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094",
+      "work_title": "\u201cHERITAGE\u201d 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -5202,12 +5094,12 @@
       "source_page_url": "https://peertube.dngr.us/videos/watch/6d21f078-2699-4279-8393-b27cbcca535b",
       "video_url": "https://peertube.dngr.us/download/streaming-playlists/hls/videos/6d21f078-2699-4279-8393-b27cbcca535b-480-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"“HERITAGE” 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094\" (peertube.dngr.us), CC0",
+      "attribution_text": "\"\u201cHERITAGE\u201d 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094\" (peertube.dngr.us), CC0",
       "duration_sec": 556.1999999999999,
       "likes": 0,
       "views": 0,
       "editorial_score": 50.63,
-      "viral_hook_angle": "Watch “HERITAGE” 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094 (1/1)",
+      "viral_hook_angle": "Watch \u201cHERITAGE\u201d 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094 (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -5215,7 +5107,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 206,
+      "day_number": 190,
       "slot_id": "day_206_hollywood_canteen_private_snaf_p1",
       "base_slug": "hollywood_canteen_private_snaf",
       "work_title": "\" HOLLYWOOD CANTEEN \"  \" PRIVATE SNAFU IN THE CHOWHOUND \" WWII SHORT FILM & CARTOON 45624",
@@ -5242,7 +5134,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 207,
+      "day_number": 191,
       "slot_id": "day_207_hollywood_canteen_private_snaf_p2",
       "base_slug": "hollywood_canteen_private_snaf",
       "work_title": "\" HOLLYWOOD CANTEEN \"  \" PRIVATE SNAFU IN THE CHOWHOUND \" WWII SHORT FILM & CARTOON 45624",
@@ -5269,7 +5161,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 208,
+      "day_number": 192,
       "slot_id": "day_208_1945_private_snafu_wwii_cartoo_p1",
       "base_slug": "1945_private_snafu_wwii_cartoo",
       "work_title": "1945 PRIVATE SNAFU WWII CARTOON  \" A FEW QUICK FACTS ABOUT FEAR \"  95904a",

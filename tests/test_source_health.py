@@ -53,7 +53,9 @@ def test_prune_broken_series_and_shift_preserves_published() -> None:
 def test_probe_distinguishes_permanent_html_vs_transient_503() -> None:
     class _HtmlResp:
         status = 200
-        headers = {"Content-Type": "text/html; charset=utf-8", "Content-Length": "25725"}
+
+        def __init__(self) -> None:
+            self.headers = {"Content-Type": "text/html; charset=utf-8", "Content-Length": "25725"}
 
         def read(self, n: int = -1) -> bytes:
             return b"<!DOCTYPE html><html><body>PeerTube</body></html>"[:n]

@@ -401,6 +401,8 @@ jobs:
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_viral_package.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_verified_clips.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_cue_relevance.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_restore_report.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_restore_before_after.jpg
             projects/${{ steps.select.outputs.slug }}/part_*_timeline_map.json
           if-no-files-found: error
           retention-days: 14
@@ -413,6 +415,7 @@ jobs:
           path: |
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_final_short.mp4
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/final_short.mp4
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_restore_before_after.jpg
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/*.json
             projects/${{ steps.select.outputs.slug }}/*.json
           if-no-files-found: ignore

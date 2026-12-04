@@ -173,6 +173,16 @@ grade:
   eq: "contrast=1.08:saturation=1.22:brightness=0.02"
   unsharp: "5:5:0.7:5:5:0.0"
 
+restoration:
+  enabled: true
+  mode: "auto"                  # auto | vintage_remaster | mild | off
+  vintage_year_cutoff: 1995
+  sd_max_height: 576
+  default_vintage_overscan_pct: 2.0
+  remaster_crf: 18
+  audio_denoise: true
+  save_before_after: true
+
 captions:
   mode: phrase_chunk
   model: base.en

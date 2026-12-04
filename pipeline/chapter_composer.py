@@ -13,7 +13,7 @@ from typing import Any
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from pipeline import audio_mixer, ffutil, host_animator, video_composer
+from pipeline import audio_mixer, ffutil, host_animator, video_composer, video_restorer
 from pipeline.models import ChapterSlice, RightsRecord
 
 log = logging.getLogger(__name__)
@@ -653,10 +653,19 @@ def _build_movie_stage_filter(
     stage_w: int = 1080,
     stage_h: int = 612,
     subject_center_x: float = 0.5,
+    *,
+    pre_stage_clean: str = "",
+    scale_flags: str = "",
+    stage_grade_chain: str = "",
+    dar_aspect: float | None = None,
 ) -> str:
     """Build crisp graded movie stage filter with smart subject-centered integer crop (<=30% scope / <=28% 16:9)."""
-    aspect = src_w / max(1, src_h)
-    grade = "eq=contrast=1.06:saturation=1.18:brightness=0.02,unsharp=5:5:0.6:5:5:0.0"
+    aspect = float(dar_aspect) if (dar_aspect and dar_aspect > 0.25) else (src_w / max(1, src_h))
+    grade = stage_grade_chain or "eq=contrast=1.06:saturation=1.18:brightness=0.02,unsharp=5:5:0.6:5:5:0.0"
+    clean_pfx = f"{pre_stage_clean}," if pre_stage_clean else ""
+    sf_sfx = f":{scale_flags}" if scale_flags else ""
+    sar_sfx = ",setsar=1" if (scale_flags or dar_aspect) else ""
+
     max_crop = 0.30 if aspect >= 2.1 else 0.28
     max_scaled_w = round(stage_w / (1.0 - max_crop))
     needed_w_for_full_h = round(stage_h * aspect)
@@ -667,11 +676,11 @@ def _build_movie_stage_filter(
     if aspect >= stage_w / max(1, fg_h):
         scaled_w = max(stage_w, int(round(fg_h * aspect)) & ~1)
         crop_x = max(0, min(scaled_w - stage_w, int(round(scaled_w * cx - stage_w / 2.0))))
-        return f"[mov_stage_in]{pre}scale={scaled_w}:{fg_h},crop={stage_w}:{fg_h}:{crop_x}:0,{grade}[mov_crisp]"
+        return f"[mov_stage_in]{pre}{clean_pfx}scale={scaled_w}:{fg_h}{sf_sfx},crop={stage_w}:{fg_h}:{crop_x}:0{sar_sfx},{grade}[mov_crisp]"
 
     scaled_h = max(fg_h, int(round(stage_w / max(0.25, aspect))) & ~1)
     crop_y = max(0, (scaled_h - fg_h) // 2)
-    return f"[mov_stage_in]{pre}scale={stage_w}:{scaled_h},crop={stage_w}:{fg_h}:0:{crop_y},{grade}[mov_crisp]"
+    return f"[mov_stage_in]{pre}{clean_pfx}scale={stage_w}:{scaled_h}{sf_sfx},crop={stage_w}:{fg_h}:0:{crop_y}{sar_sfx},{grade}[mov_crisp]"
 
 
 def build_chapter_composite_filter_complex(
@@ -687,6 +696,11 @@ def build_chapter_composite_filter_complex(
     host_alpha_input_idx: int | None = None,
     ass_flt: str = "",
     subject_center_x: float = 0.5,
+    pre_stage_clean: str = "",
+    scale_flags: str = "",
+    stage_grade_chain: str = "",
+    amb_grade_chain: str = "",
+    dar_aspect: float | None = None,
 ) -> str:
     """Construct the reconciled 63.5/36.5 full-bleed + feathered movie + 3D pop-out FFmpeg filtergraph."""
     movie_world_h = int(layout.get("movie_world_h", 1220))
@@ -704,7 +718,12 @@ def build_chapter_composite_filter_complex(
         stage_w=1080,
         stage_h=movie_h,
         subject_center_x=subject_center_x,
+        pre_stage_clean=pre_stage_clean,
+        scale_flags=scale_flags,
+        stage_grade_chain=stage_grade_chain,
+        dar_aspect=dar_aspect,
     )
+    amb_grade = amb_grade_chain or "eq=brightness=-0.10:saturation=1.25"
 
     if has_host_alpha and host_alpha_input_idx is not None:
         host_chain = (
@@ -724,7 +743,7 @@ def build_chapter_composite_filter_complex(
         f"color=c=0x0b0b10:s=1080x1920:d={dur:.3f}[base];"
         f"[0:v]fps=30,split=2[mov_amb_in][mov_stage_in];"
         f"[mov_amb_in]{pre}scale=1080:{movie_world_h}:force_original_aspect_ratio=increase,"
-        f"crop=1080:{movie_world_h},boxblur=24:6,eq=brightness=-0.10:saturation=1.25[mov_amb];"
+        f"crop=1080:{movie_world_h},boxblur=24:6,{amb_grade}[mov_amb];"
         f"{stage_filter};"
         f"[mov_crisp]format=rgba[mc_rgba];"
         f"[{feather_input_idx}:v]scale=1080:{movie_h},format=gray[mc_mask];"
@@ -778,6 +797,38 @@ def compose_chapter_short(
 
     active_w = crop_box[0] if crop_box else src_w
     active_h = crop_box[1] if crop_box else src_h
+
+    # Auto-analyze source quality & build adaptive HD/Technicolor restoration plan (no-op for crisp modern HD).
+    quality_profile = video_restorer.analyze_video_quality(
+        source_path,
+        work_year=rights.year,
+        config=config,
+        probe_info=info,
+    )
+    restore_plan = video_restorer.build_restoration_plan(
+        quality_profile,
+        config=config,
+        already_cropped=bool(crop_box),
+    )
+    if restore_plan.active:
+        log.info(
+            "Video restoration ACTIVE: tier=%s tone=%s score=%.2f (%s) overscan=%.1f%% crf=%s",
+            restore_plan.tier,
+            restore_plan.tone_regime,
+            quality_profile.degradation_score,
+            ", ".join(quality_profile.reasons) or "forced",
+            restore_plan.overscan_trim_pct,
+            restore_plan.recommended_crf,
+        )
+    else:
+        log.info(
+            "Video restoration pass-through: tier=none score=%.2f (%dx%d year=%s)",
+            quality_profile.degradation_score,
+            quality_profile.width,
+            quality_profile.height,
+            rights.year,
+        )
+
     lay = layout or compute_vertical_layout(active_w, active_h)
     movie_y = int(lay["movie_y"])
     movie_h = int(lay["movie_h"])
@@ -790,10 +841,15 @@ def compose_chapter_short(
     sfx_path = Path(sfx_str) if sfx_str else None
     has_sfx = bool(sfx_path and sfx_path.is_file() and sfx_path.stat().st_size > 100)
 
-    # 1. Mix Audio: -6dB movie audio (surgically auto-bleeped) -> smooth sidechain-ducked + subtle warm sub-thump
+    # 1. Mix Audio: -6dB movie audio (surgically auto-bleeped + vintage optical denoise when remastering)
     master_m4a = work_dir / "chapter_master_audio.m4a"
     seek_args = [] if source_is_assembled else ["-ss", f"{chapter_slice.start_sec:.3f}"]
     bleeped_words: list[dict[str, Any]] = []
+    src_aud_filter = (
+        f"{restore_plan.audio_restore_chain},volume={normal_db}dB"
+        if restore_plan.audio_restore_chain
+        else f"volume={normal_db}dB"
+    )
 
     if not rights.mute_source_audio and has_src_audio:
         src_aud = work_dir / "src_chapter_audio.wav"
@@ -820,7 +876,7 @@ def compose_chapter_short(
             aud_cmd.extend(["-i", str(sfx_path)])
             mix_fc = (
                 f"[0:a]asplit=2[v_sc][v_mix];"
-                f"[1:a]volume={normal_db}dB[bg_lvl];"
+                f"[1:a]{src_aud_filter}[bg_lvl];"
                 f"[bg_lvl][v_sc]sidechaincompress=threshold=0.015:ratio=8:attack=15:release=320:makeup=1[bg_duck];"
                 f"[2:a]volume=0dB[sfx_lvl];"
                 f"[v_mix][bg_duck][sfx_lvl]amix=inputs=3:duration=first:normalize=0,"
@@ -829,7 +885,7 @@ def compose_chapter_short(
         else:
             mix_fc = (
                 f"[0:a]asplit=2[v_sc][v_mix];"
-                f"[1:a]volume={normal_db}dB[bg_lvl];"
+                f"[1:a]{src_aud_filter}[bg_lvl];"
                 f"[bg_lvl][v_sc]sidechaincompress=threshold=0.015:ratio=8:attack=15:release=320:makeup=1[bg_duck];"
                 f"[v_mix][bg_duck]amix=inputs=2:duration=first:normalize=0,"
                 f"loudnorm=I={target_lufs}:TP={true_peak}:LRA=7[out]"
@@ -860,10 +916,13 @@ def compose_chapter_short(
         aud_cmd.extend(["-filter_complex", mix_fc, "-map", "[out]", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "192k", str(master_m4a)])
         ffutil.run(aud_cmd)
 
-    # Persist bleeped_words for run_report.json & QA audit
+    # Persist bleeped_words & restoration report for run_report.json & QA audit
+    restore_report = restore_plan.to_report_dict()
     (work_dir / "bleeped_words.json").write_text(json.dumps(bleeped_words, indent=2) + "\n", encoding="utf-8")
+    (work_dir / "video_restoration.json").write_text(json.dumps(restore_report, indent=2) + "\n", encoding="utf-8")
     if expansion_meta is not None:
         expansion_meta["bleeped_words"] = bleeped_words
+        expansion_meta["video_restoration"] = restore_report
 
     # 2. Render top header (PART pill + uppercase top_headline at y=95..185) & 18px movie feather mask
     headline = top_headline or chapter_slice.top_headline or ""
@@ -881,15 +940,22 @@ def compose_chapter_short(
         1080, movie_h, work_dir / f"part_{chapter_slice.part_number}_movie_feather.png", feather_px=18
     )
 
-    # 3. Single-pass 63.5/36.5 full-bleed composite + 3D pop-out host alphamerge + final ASS caption burn
+    # 3. Single-pass 63.5/36.5 full-bleed composite + adaptive vintage restoration + 3D pop-out + ASS burn
     sample_ts = [2.0] if source_is_assembled else [chapter_slice.start_sec + 2.0]
     deint = video_composer.should_deinterlace(source_path, sample_ts, config, work_year=rights.year)
     pre_parts: list[str] = []
     if deint:
         pre_parts.append("bwdif=mode=0:parity=-1:deint=0")
+    eff_w, eff_h = src_w, src_h
     if crop_box and (crop_box[0] != src_w or crop_box[1] != src_h) and (crop_box[0] + crop_box[2] <= src_w) and (crop_box[1] + crop_box[3] <= src_h):
         cw, ch, cx, cy = crop_box
         pre_parts.append(f"crop={cw}:{ch}:{cx}:{cy}")
+        eff_w, eff_h = cw, ch
+    if restore_plan.overscan_trim_pct > 0.0:
+        ov_flt, ov_w, ov_h = video_restorer.compute_overscan_crop_filter(eff_w, eff_h, restore_plan.overscan_trim_pct)
+        if ov_flt:
+            pre_parts.append(ov_flt)
+            active_w, active_h = ov_w, ov_h
     pre = ",".join(pre_parts) + "," if pre_parts else ""
 
     ass_esc = str(ass_path).replace("\\", "/").replace(":", "\\:")
@@ -924,10 +990,21 @@ def compose_chapter_short(
         host_alpha_input_idx=host_alpha_idx,
         ass_flt=ass_flt,
         subject_center_x=subject_center_x,
+        pre_stage_clean=restore_plan.pre_stage_clean,
+        scale_flags=restore_plan.scale_flags,
+        stage_grade_chain=restore_plan.stage_grade_chain,
+        amb_grade_chain=restore_plan.amb_grade_chain,
+        dar_aspect=restore_plan.dar_aspect,
     )
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
-    enc_flags = video_composer.select_h264_encoder(config, intermediate=False)
+    enc_cfg = config
+    if restore_plan.recommended_crf is not None:
+        base_enc = dict(config.get("encode", {}) or {})
+        cur_crf = int(base_enc.get("crf", 20))
+        base_enc["crf"] = min(cur_crf, int(restore_plan.recommended_crf))
+        enc_cfg = {**config, "encode": base_enc}
+    enc_flags = video_composer.select_h264_encoder(enc_cfg, intermediate=False)
     cmd.extend(
         [
             "-filter_complex", fc,
@@ -939,4 +1016,20 @@ def compose_chapter_short(
         ]
     )
     ffutil.run(cmd)
+
+    # Best-effort side-by-side BEFORE vs AFTER visual proof sheet whenever restoration was active.
+    rest_cfg = config.get("restoration", {}) or {}
+    if restore_plan.active and bool(rest_cfg.get("save_before_after", True)):
+        proof_jpg = work_dir / f"part{chapter_slice.part_number}_restore_before_after.jpg"
+        rendered_proof = video_restorer.render_before_after_sheet(
+            source_path,
+            restore_plan,
+            proof_jpg,
+            deinterlace_applied=deint,
+            crop_box=crop_box,
+            work_dir=work_dir,
+        )
+        if rendered_proof and expansion_meta is not None:
+            expansion_meta["restore_before_after_jpg"] = str(rendered_proof)
+
     return out_mp4

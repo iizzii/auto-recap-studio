@@ -1655,6 +1655,22 @@ def run_chapter_commentary(
     }
     qa_rep["metrics"]["kiko_viral_hook"] = part_plan.kiko_viral_hook.hook_text
     qa_rep["metrics"]["subject_center_x"] = subject_cx
+    vr_rep = expansion_meta.get("video_restoration")
+    if isinstance(vr_rep, dict):
+        qa_rep["metrics"]["video_restoration"] = {
+            "tier": vr_rep.get("tier"),
+            "tone_regime": vr_rep.get("tone_regime"),
+            "degradation_score": (vr_rep.get("profile") or {}).get("degradation_score"),
+            "overscan_trim_pct": vr_rep.get("overscan_trim_pct"),
+            "recommended_crf": vr_rep.get("recommended_crf"),
+            "reasons": (vr_rep.get("profile") or {}).get("reasons", []),
+        }
+        (out_dir / f"part{part_plan.part_number}_restore_report.json").write_text(
+            json.dumps(vr_rep, indent=2) + "\n", encoding="utf-8"
+        )
+    proof_str = str(expansion_meta.get("restore_before_after_jpg") or "").strip()
+    if proof_str and Path(proof_str).is_file():
+        shutil.copy2(Path(proof_str), out_dir / f"part{part_plan.part_number}_restore_before_after.jpg")
 
     # Export per-part artifacts for multi-part series upload
     log.info(

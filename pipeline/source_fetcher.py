@@ -23,6 +23,7 @@ from pipeline.source_health import (
     InvalidSourceMediaError,
     is_non_video_content_type,
     looks_like_html_or_text,
+    pick_best_archive_video_file,
 )
 
 log = logging.getLogger(__name__)
@@ -167,11 +168,9 @@ def _resolve_internet_archive_url(url: str) -> str:
         resp.raise_for_status()
         meta: dict[str, Any] = resp.json()
         files = meta.get("files", [])
-        for ext in (".mp4", ".mkv", ".mov", ".avi", ".webm"):
-            for f in files:
-                name = str(f.get("name", ""))
-                if name.lower().endswith(ext):
-                    return f"https://archive.org/download/{item_id}/{name}"
+        best = pick_best_archive_video_file(files)
+        if best:
+            return f"https://archive.org/download/{item_id}/{best}"
         raise ValueError(f"No playable video file found in Internet Archive item '{item_id}'.")
     return url
 
@@ -258,6 +257,9 @@ def fetch_source(url: str, work_dir: Path, config: dict[str, Any]) -> tuple[Path
             _download_gdrive(url, dest)
         elif "archive.org" in host:
             resolved = _resolve_internet_archive_url(url)
+            resolved_ext = Path(urlparse(resolved).path).suffix
+            if resolved_ext and resolved_ext.lower() != ext.lower():
+                dest = work_dir / f"source{resolved_ext}"
             _download_http(resolved, dest, max_gb)
         else:
             _download_http(url, dest, max_gb)

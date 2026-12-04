@@ -69,6 +69,63 @@ def looks_like_html_or_text(head: bytes) -> bool:
     return any(sample.startswith(pfx) for pfx in _HTML_PREFIXES)
 
 
+_EXT_PREF_ORDER: dict[str, int] = {
+    ".mp4": 5,
+    ".mkv": 4,
+    ".mov": 3,
+    ".avi": 2,
+    ".webm": 1,
+}
+
+
+def pick_best_archive_video_file(files: list[dict[str, Any]]) -> str | None:
+    """Pick the highest-resolution / highest-quality playable video file from IA metadata ``files``.
+
+    Avoids selecting low-bitrate derivative thumbnails such as ``*_512kb.mp4`` (360x240) when a
+    full-resolution original (e.g. 720x480 DivX ``.avi`` or HD ``.mkv``/``.mov``) is present.
+    """
+    candidates: list[tuple[tuple[int, int, int, int], str]] = []
+    for entry in files or []:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name", "")).strip()
+        if not name:
+            continue
+        low = name.lower()
+        matched_ext = next((ext for ext in _VIDEO_EXTS if low.endswith(ext)), None)
+        if not matched_ext:
+            continue
+        # Skip macOS resource forks or tiny preview/sample stubs.
+        if low.startswith("__macosx/") or "/._" in low:
+            continue
+        try:
+            w = int(float(entry.get("width") or 0))
+            h = int(float(entry.get("height") or 0))
+        except (TypeError, ValueError):
+            w, h = 0, 0
+        try:
+            size_b = int(float(entry.get("size") or 0))
+        except (TypeError, ValueError):
+            size_b = 0
+        pixels = w * h
+        is_512k = "_512kb." in low or "512kb" in str(entry.get("format", "")).lower()
+        is_original = str(entry.get("source", "")).strip().lower() == "original"
+        # Bucket pixel area into ~10% tiers so near-identical MP4 beats AVI, while 720x480 (345k px)
+        # decisively beats 360x240 (86k px). Also rank larger size / original higher when dims absent.
+        pixel_bucket = pixels // 25_000 if pixels > 0 else 0
+        rank = (
+            pixel_bucket,
+            0 if is_512k else 1,
+            size_b // (5 * 1024 * 1024),  # 5 MiB buckets favor higher bitrate encodes
+            (10 if is_original else 0) + _EXT_PREF_ORDER.get(matched_ext, 0),
+        )
+        candidates.append((rank, name))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    return candidates[0][1]
+
+
 def resolve_archive_details_url_stdlib(url: str, *, timeout: float = 15.0) -> str:
     """Resolve an `archive.org/details/<id>` URL to a direct video download URL using stdlib."""
     parsed = urlparse(url)
@@ -89,11 +146,9 @@ def resolve_archive_details_url_stdlib(url: str, *, timeout: float = 15.0) -> st
             url=url,
             permanent=True,
         )
-    for ext in _VIDEO_EXTS:
-        for entry in files:
-            name = str(entry.get("name", ""))
-            if name.lower().endswith(ext):
-                return f"https://archive.org/download/{item_id}/{name}"
+    best = pick_best_archive_video_file(files)
+    if best:
+        return f"https://archive.org/download/{item_id}/{best}"
     raise InvalidSourceMediaError(
         f"No playable video file found in Internet Archive item '{item_id}'.",
         url=url,

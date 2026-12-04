@@ -52,13 +52,14 @@ NON-NEGOTIABLE RULES (VIOLATING ANY OF THESE FAILS HARD QA GATES):
 
 5. **MANDATORY 0.0s INSTANT VIRAL HOOK FROM KIKO (EVERY PART!):**
    - Each part MUST include `kiko_viral_hook`:
-     - `hook_text`: **6–12 punchy words** (~1.8–3.0 seconds), scroll-stopping, 100% grounded in THIS part's real plot.
-       * **Part 1:** Curiosity-gap or moral-stakes hook (e.g. `"Three tiny bullies just made a giant fatal mistake."`).
-       * **Part 2+:** Instant <3s recap-tension hook snapping straight into THIS part's escalation — **NEVER SPOIL THE FINAL `resolution_payoff` TWIST OR ENDING IN `hook_text`!** (e.g. say `"They wrecked his meadow—now every single forest trap snaps shut!"`, NEVER `"the villain ends up tied to a kite"` at 0.0s!).
+     - `hook_text`: **6–12 punchy words** (~1.8–2.5 seconds), scroll-stopping, plain conversational language grounded directly in THIS part's funniest visual or stakes — **NEVER a dry news-report summary** (e.g., avoid *"An overeager dog pilot just ruined a test flight"*).
+       * **Part 1:** Immediate absurd-visual or stakes hook (e.g. `"Bro is literally pinning diapers on spinach leaves."` or `"He spent all week building a rocket—his dog wrecked it in three seconds."`).
+       * **Part 2+:** Instant <2.5s open-loop hook snapping straight into THIS part's escalation — **NEVER SPOIL THE FINAL `resolution_payoff` ENDING IN `hook_text`!**
        * **STRICTLY BANNED OPENERS:** NEVER start with `"Hey guys"`, `"Welcome back"`, `"Today we're"`, `"In this movie"`, `"Let's check out"`, `"Let's dive in"`, `"What's up"`, or `"So basically"`.
+       * **HARD BANNED PHRASES:** `"osha"`, `"insurance"`, `"zero insurance"`, `"peace was never an option"`, `"what could go wrong"`, `"terminal velocity"`, `"collective heart attack"`, `"plot twist"`, `"in pure panic mode"`, `"play stupid games"`, `"fafo"`, `"not on my bingo card"`, `"living rent free"`, `"let that sink in"`, `"big mistake"`, `"bad idea"`, `"pure chaos"`, `"instant karma"`.
      - `hook_visual_clip_start` & `hook_visual_clip_end`: A **2.2–2.8 second BRIGHT, HIGH-ACTION flash-forward clip** (`mean_luma >= 45`, `action >= 7`) taken from THIS part's peak moment (NEVER dark burrows, sleeping scenes, or static grass!).
      - `kiko_emotion_state`: ONE active high-energy emotion strictly from `["shocked", "hyped", "smug", "horrified", "laughing", "suspicious"]` (NEVER `"neutral"` or `"idle"`).
-     - `hook_duration_sec`: between `2.0` and `2.8`.
+     - `hook_duration_sec`: between `2.0` and `2.5`.
 
 6. **PACING & FLEXIBLE DURATION BUDGET ({TARGET_CLIPS_MIN}–{TARGET_CLIPS_MAX}s RAW CLIPS PER PART):**
    - Follow the **SUGGESTED BALANCED ACT PARTITION** so every part feels like a complete, satisfying mini-episode with a strong ending cliffhanger (or final payoff on Part `{TOTAL_PARTS}`).
@@ -68,11 +69,11 @@ NON-NEGOTIABLE RULES (VIOLATING ANY OF THESE FAILS HARD QA GATES):
    - All `ordered_clips` MUST be strictly chronological with ZERO overlap within a part and ZERO overlap across parts:
      - `ordered_clips[i].src_end_sec <= ordered_clips[i+1].src_start_sec`
      - `part[k].ordered_clips[-1].src_end_sec <= part[k+1].ordered_clips[0].src_start_sec`
-   - Mark `allow_impact_pause: true` on 1–2 clips per part that have a pure physical-comedy slapstick impact SFX needing a crisp visual beat.
+   - Mark `allow_impact_pause: true` on 2–3 clips per part that have peak physical-comedy slapstick crashes or visual gags (used for mandatory 1.5–2.0s silent reaction windows!).
 
 7. **TRUTHFUL CALLOUT BADGES & SCROLL-STOPPER HEADLINES:**
-   - `top_headline`: 4–6 ALL-CAPS words, truthful, twist-safe, ZERO clichés (`BIG MISTAKE`, `BAD IDEA`, `PURE CHAOS`, `PLOT TWIST`, `EPIC FAIL`, `INSTANT KARMA`).
-   - `verified_callout_badge`: A 3–5 word comment debate prompt grounded ONLY in what actually happens in THIS part (e.g., `"WOULD YOU FORGIVE THEM?"`, `"FAVORITE TRAP SO FAR?"`, `"RATE THIS PAYBACK 1-10"`). NEVER write `"WAIT FOR THE ENDING"` on a non-final part!
+   - `top_headline`: **MAX 4–5 ALL-CAPS words**, ultra-specific to the funniest visual in THIS part, truthful, spoiler-safe. **STRICTLY BAN** vague titles (`THEY MESSED WITH THE WRONG ONE`, `MAYDAY MID AIR DISASTER`, `PAYBACK JUST GOT RUTHLESS`, `BIG MISTAKE`, `BAD IDEA`, `PURE CHAOS`, `PLOT TWIST`, `EPIC FAIL`, `INSTANT KARMA`). Good: `BRO PUT DIAPERS ON SPINACH`, `HE PRESSED THE RED BUTTON`.
+   - `verified_callout_badge`: A 3–6 word comment debate prompt matched directly to the actual climax or debate of **THIS specific part** (e.g., `"WHOSE FAULT? CAT OR DOG?"`, `"RATE THAT LANDING 1-10"`, `"WOULD YOU GUARD A GARDEN LIKE THIS?"`). NEVER write `"RATE THIS TWIST 1-10"` when there is no twist, and NEVER write `"WAIT FOR THE ENDING"` on a non-final part!
    - `callout_trigger_role`: The narrative role AFTER which the comment badge should appear (must exist in that part's `ordered_clips`!).
 
 Return ONLY valid JSON matching the requested schema.

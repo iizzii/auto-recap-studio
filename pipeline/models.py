@@ -361,14 +361,44 @@ class CommentaryCue(BaseModel):
         return self
 
 
+class ScriptBeat(BaseModel):
+    """Structured timed beat representing either Kiko commentary speech or a mandatory silent reaction window."""
+
+    type: Literal["speech", "silence"]
+    text: Optional[str] = None
+    duration: Optional[float] = None
+    clip_start: float = Field(..., ge=0.0)
+    clip_end: float = Field(..., ge=0.0)
+    kiko_pose: str = "neutral"
+    sfx: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _validate_beat(self) -> ScriptBeat:
+        if self.clip_end < self.clip_start:
+            self.clip_end = self.clip_start
+        if self.type == "silence":
+            if self.duration is None or self.duration <= 0.0:
+                self.duration = round(max(1.5, self.clip_end - self.clip_start), 2)
+            self.text = None
+        else:
+            self.text = str(self.text or "").strip()
+        if self.sfx is not None and str(self.sfx).strip().lower() in {"", "none", "null"}:
+            self.sfx = None
+        return self
+
+
 class ChapterCommentaryScript(BaseModel):
+    part_number: int = 1
     genre: MovieGenre
     voice_name: str
     voice_rate: str
     chapter_title: str
     top_headline: str = ""
+    mid_cta: str = ""
+    end_cta: str = ""
     cliffhanger_summary: str = ""
     cues: list[CommentaryCue]
+    beats: list[ScriptBeat] = Field(default_factory=list)
 
 
 ActiveHookEmotion = Literal[

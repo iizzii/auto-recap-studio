@@ -236,8 +236,9 @@ def run(
             try:
                 enhanced_mp4 = out_dir / "final_short_viral.mp4"
                 base_dur = float(qa_metrics.get("video_duration_sec", 0.0) or 0.0)
-                verified_badge = qa_metrics.get("verified_callout_badge")
+                verified_badge = ch_script.mid_cta or qa_metrics.get("verified_callout_badge")
                 verified_badge_t = qa_metrics.get("callout_start_sec")
+                end_cta_txt = ch_script.end_cta or None
                 viral_packager.enhance_reel_for_virality(
                     final_mp4,
                     enhanced_mp4,
@@ -253,6 +254,7 @@ def run(
                     opening_pill_label=None,
                     mid_badge_label=str(verified_badge) if verified_badge else None,
                     mid_badge_start_sec=float(verified_badge_t) if verified_badge_t is not None else None,
+                    end_cta_label=str(end_cta_txt) if end_cta_txt else None,
                 )
                 enhanced_mp4.replace(final_mp4)
                 part_copy = out_dir / f"part{eff_part}_final_short.mp4"
@@ -1686,6 +1688,10 @@ def run_chapter_commentary(
     )
     (out_dir / f"part{part_plan.part_number}_cue_timings.json").write_text(
         json.dumps(timings, indent=2) + "\n", encoding="utf-8"
+    )
+    (out_dir / f"part{part_plan.part_number}_beats.json").write_text(
+        json.dumps(chapter_commentator.export_structured_part_script(script), indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
     )
     return final_mp4, script, qa_rep
 

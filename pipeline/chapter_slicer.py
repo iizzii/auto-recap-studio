@@ -79,6 +79,105 @@ def _detect_scene_cuts(
     return [t for t in cuts if start_sec < t < end_sec]
 
 
+def _split_whisper_segment_by_word_gaps(
+    seg_start: float,
+    seg_end: float,
+    text: str,
+    words_list: list[dict[str, Any]],
+    *,
+    max_word_gap_sec: float = 2.2,
+    max_word_dur_sec: float = 2.0,
+) -> list[dict[str, Any]]:
+    """Split a Whisper segment at long inter-word silences so VAD never creates 60-100s phantom BUSY_DIALOGUE walls.
+
+    On mostly-musical vintage cartoons, ``faster-whisper(..., vad_filter=True)`` occasionally groups two
+    distant vocal blips into one giant segment spanning 60-110s of empty music. Splitting on inter-word
+    gaps > *max_word_gap_sec* and clamping stretched single words preserves true spoken dialogue bounds.
+    """
+    clean_txt = str(text or "").strip()
+    if not clean_txt:
+        return []
+    if words_list:
+        norm_words: list[dict[str, Any]] = []
+        for w in words_list:
+            wt = str(w.get("word", "")).strip()
+            if not wt:
+                continue
+            ws = max(0.0, float(w.get("start", seg_start)))
+            we = float(w.get("end", ws))
+            if we <= ws:
+                we = ws + 0.08
+            elif (we - ws) > max_word_dur_sec:
+                we = ws + 1.2
+            norm_words.append({"word": wt, "start": round(ws, 3), "end": round(we, 3)})
+        if not norm_words:
+            return []
+        norm_words.sort(key=lambda item: item["start"])
+        clusters: list[list[dict[str, Any]]] = [[norm_words[0]]]
+        for w in norm_words[1:]:
+            if (w["start"] - clusters[-1][-1]["end"]) > max_word_gap_sec:
+                clusters.append([w])
+            else:
+                clusters[-1].append(w)
+        out: list[dict[str, Any]] = []
+        for cl in clusters:
+            cl_txt = " ".join(w["word"] for w in cl).strip()
+            if not cl_txt:
+                continue
+            out.append(
+                {
+                    "start": round(float(cl[0]["start"]), 3),
+                    "end": round(max(float(cl[0]["start"]) + 0.08, float(cl[-1]["end"])), 3),
+                    "text": cl_txt,
+                    "words": cl,
+                }
+            )
+        return out
+
+    # Zero word timestamps: reject obviously hallucinated mega-stretched VAD spans (e.g. 5 words over 90s).
+    dur = max(0.0, float(seg_end) - float(seg_start))
+    n_words = max(1, len(clean_txt.split()))
+    if dur > max(14.0, n_words * 1.8):
+        log.warning(
+            "Dropping stretched zero-word Whisper segment [%.1f-%.1fs] (%.1fs for %d word(s)): %r",
+            seg_start,
+            seg_end,
+            dur,
+            n_words,
+            clean_txt[:80],
+        )
+        return []
+    return [
+        {
+            "start": round(float(seg_start), 3),
+            "end": round(float(seg_end), 3),
+            "text": clean_txt,
+            "words": [],
+        }
+    ]
+
+
+def _normalize_cached_dialogue_segments(raw_segments: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Normalize previously cached dialogue.json segments by splitting wide inter-word VAD gaps."""
+    out: list[dict[str, Any]] = []
+    for seg in raw_segments:
+        if not isinstance(seg, dict):
+            continue
+        words = seg.get("words") if isinstance(seg.get("words"), list) else []
+        if words:
+            out.extend(
+                _split_whisper_segment_by_word_gaps(
+                    float(seg.get("start", 0.0)),
+                    float(seg.get("end", 0.0)),
+                    str(seg.get("text", "")),
+                    words,
+                )
+            )
+        else:
+            out.append(seg)
+    return out
+
+
 def extract_film_dialogue(
     source_path: Path,
     work_dir: Path,
@@ -93,7 +192,7 @@ def extract_film_dialogue(
         try:
             cached = json.loads(cache_path.read_text(encoding="utf-8"))
             if isinstance(cached, dict) and isinstance(cached.get("segments"), list):
-                return cached["segments"]
+                return _normalize_cached_dialogue_segments(cached["segments"])
         except Exception:
             pass
 
@@ -159,13 +258,13 @@ def extract_film_dialogue(
                             "end": round(float(w.end), 3),
                         }
                     )
-            segments_out.append(
-                {
-                    "start": round(float(seg.start), 3),
-                    "end": round(float(seg.end), 3),
-                    "text": txt,
-                    "words": words_list,
-                }
+            segments_out.extend(
+                _split_whisper_segment_by_word_gaps(
+                    float(seg.start),
+                    float(seg.end),
+                    txt,
+                    words_list,
+                )
             )
         wav_16k.unlink(missing_ok=True)
 
@@ -1210,21 +1309,33 @@ def remap_dialogue_to_chapter(
         src_s = float(m["src_start_sec"])
         src_e = float(m["src_end_sec"])
         ch_s = float(m["chapter_start_sec"])
-        for d in dialogue_segments:
-            ds, de = float(d["start"]), float(d["end"])
-            if de <= src_s or ds >= src_e:
-                continue
-            ov_s = max(ds, src_s)
-            ov_e = min(de, src_e)
-            if ov_e - ov_s < 0.08:
-                continue
-            mapped.append(
-                {
-                    "start_sec": round(ch_s + (ov_s - src_s), 3),
-                    "end_sec": round(ch_s + (ov_e - src_s), 3),
-                    "text": str(d["text"]).strip(),
-                }
+        for raw_d in dialogue_segments:
+            words_raw = raw_d.get("words") if isinstance(raw_d.get("words"), list) else []
+            sub_items = (
+                _split_whisper_segment_by_word_gaps(
+                    float(raw_d["start"]),
+                    float(raw_d["end"]),
+                    str(raw_d.get("text", "")),
+                    words_raw,
+                )
+                if words_raw
+                else [raw_d]
             )
+            for d in sub_items:
+                ds, de = float(d["start"]), float(d["end"])
+                if de <= src_s or ds >= src_e:
+                    continue
+                ov_s = max(ds, src_s)
+                ov_e = min(de, src_e)
+                if ov_e - ov_s < 0.08:
+                    continue
+                mapped.append(
+                    {
+                        "start_sec": round(ch_s + (ov_s - src_s), 3),
+                        "end_sec": round(ch_s + (ov_e - src_s), 3),
+                        "text": str(d["text"]).strip(),
+                    }
+                )
     mapped.sort(key=lambda x: x["start_sec"])
 
     # Merge busy speech intervals (with 0.12s guard padding) to find clean OPEN_GAPs
@@ -1435,8 +1546,24 @@ def assemble_condensed_chapter(
             tr_segs, tr_words = _transcribe_chapter_words(chapter_raw, work_dir, config)
             if tr_words:
                 chapter_words = tr_words
-            if tr_segs and not mapped_dlg:
+            if tr_segs and not tr_words:
                 mapped_dlg = tr_segs
+            elif not tr_words and not tr_segs:
+                log.info(
+                    "Chapter Whisper VAD found 0 spoken words (clearing %d phantom full-film dialogue span(s)).",
+                    len(mapped_dlg),
+                )
+                mapped_dlg = []
+                open_gaps = [
+                    {
+                        "start_sec": 0.0,
+                        "end_sec": round(assembled_dur, 2),
+                        "duration_sec": round(assembled_dur, 2),
+                    }
+                ]
+                timeline_str = (
+                    f"[000.0s-{assembled_dur:05.1f}s] OPEN_GAP ({assembled_dur:.1f}s — dialogue-free visual comedy chapter)"
+                )
         except Exception as exc:
             log.warning("Fallback chapter word transcription skipped (%s).", exc)
     elif not dialogue_segments:

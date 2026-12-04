@@ -398,6 +398,7 @@ jobs:
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_qa_validator.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_cue_timings.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_script.json
+            /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_beats.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_viral_package.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_verified_clips.json
             /tmp/recap_work/${{ steps.select.outputs.slug }}/output/part*_cue_relevance.json

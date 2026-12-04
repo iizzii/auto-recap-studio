@@ -552,8 +552,9 @@ def _render_outro_cta_card_png(
     out_png: Path,
     *,
     protect_kiko_headroom: bool = True,
+    end_cta_label: str | None = None,
 ) -> Path:
-    """Render a sleek dark-glass 'FOLLOW FOR PART N' animated-feel CTA card over the upper movie world."""
+    """Render a sleek dark-glass payoff-matched CTA card over the upper movie world."""
     w, h = 1080, 1920
     accent = _GENRE_ACCENTS.get(genre, _GENRE_ACCENTS["comedy"])
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -567,12 +568,25 @@ def _render_outro_cta_card_png(
             a = int(round(125 * (1.0 - dy / 60.0)))
             draw.line([(0, dim_end + dy), (w, dim_end + dy)], fill=(8, 10, 18, a))
 
-    if total_parts > 1 and part < total_parts:
+    custom_cta = " ".join(str(end_cta_label or "").strip().upper().split())
+    if custom_cta:
+        if "•" in custom_cta:
+            head_p, tail_p = [seg.strip() for seg in custom_cta.split("•", 1)]
+            main_txt = head_p[:42] or custom_cta[:42]
+            sub_txt = f"@KIKOSREEL   •   {tail_p[:32]}" if tail_p else "@KIKOSREEL   •   NEW FILM DAILY"
+        else:
+            main_txt = custom_cta[:42]
+            sub_txt = (
+                "@KIKOSREEL   •   DROPS TOMORROW"
+                if (total_parts > 1 and part < total_parts)
+                else "FOLLOW @KIKOSREEL  •  NEW FILM DAILY"
+            )
+    elif total_parts > 1 and part < total_parts:
         nxt = part + 1
         main_txt = f"FOLLOW FOR PART {nxt}" + (" (FINALE)" if nxt == total_parts else "")
         sub_txt = "@KIKOSREEL   •   DROPS TOMORROW"
     else:
-        main_txt = "RATE THIS TWIST 1–10"
+        main_txt = "RATE THIS ENDING 1–10"
         sub_txt = "FOLLOW @KIKOSREEL  •  NEW FILM DAILY"
 
     # Centered glowing dark-glass card at y=470..735 (well below top headline & well above Kiko's raised paws!)
@@ -705,6 +719,7 @@ def enhance_reel_for_virality(
     opening_pill_label: str | None = None,
     mid_badge_label: str | None = None,
     mid_badge_start_sec: float | None = None,
+    end_cta_label: str | None = None,
     mock_tts: bool = False,
 ) -> Path:
     """Upgrade a 1080x1920 30fps Reel with truthful beat-synced comment badge & optional Kiko Follow-CTA Outro.
@@ -873,7 +888,12 @@ def enhance_reel_for_virality(
         map_a = "[acat]"
     else:
         cta_card_png = _render_outro_cta_card_png(
-            part, total_parts, genre, work_dir / "end_cta_card.png", protect_kiko_headroom=True
+            part,
+            total_parts,
+            genre,
+            work_dir / "end_cta_card.png",
+            protect_kiko_headroom=True,
+            end_cta_label=end_cta_label,
         )
         cmd_final.extend(["-loop", "1", "-framerate", "30", "-t", f"{main_dur + 1.0:.3f}", "-i", str(cta_card_png)])
         cta_idx = next_idx

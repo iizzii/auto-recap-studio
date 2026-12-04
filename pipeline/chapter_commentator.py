@@ -18,7 +18,7 @@ import numpy as np
 from pydantic import BaseModel
 
 from pipeline import caption_engine, ffutil, meme_sfx
-from pipeline.models import ChapterCommentaryScript, ChapterSlice, CommentaryCue
+from pipeline.models import ChapterCommentaryScript, ChapterSlice, CommentaryCue, ScriptBeat
 
 log = logging.getLogger(__name__)
 
@@ -55,6 +55,24 @@ _EXHAUSTED_KEY_MODELS: set[tuple[str, str]] = set()
 
 PLACEHOLDER_REGEX = re.compile(r"watch\s+what\s+happens\s+right\s+here\s+in\s+scene\s+\d+", re.IGNORECASE)
 
+# Exact @KIKOSREEL anti-AI cliché blocklist (enforced case-insensitively in Python & prompt).
+VIRALITY_BANNED_PHRASES: tuple[str, ...] = (
+    "osha",
+    "insurance",
+    "zero insurance",
+    "peace was never an option",
+    "what could go wrong",
+    "terminal velocity",
+    "collective heart attack",
+    "plot twist",
+    "in pure panic mode",
+    "play stupid games",
+    "fafo",
+    "not on my bingo card",
+    "living rent free",
+    "let that sink in",
+)
+
 BANNED_COMMENTARY_CLICHES: tuple[str, ...] = (
     "big mistake",
     "bad idea",
@@ -77,7 +95,234 @@ BANNED_COMMENTARY_CLICHES: tuple[str, ...] = (
     "absolute cinema",
     "let's dive in",
     "without further ado",
+    "osha",
+    "insurance",
+    "zero insurance",
+    "peace was never an option",
+    "what could go wrong",
+    "terminal velocity",
+    "collective heart attack",
+    "in pure panic mode",
+    "play stupid games",
+    "fafo",
+    "not on my bingo card",
+    "living rent free",
+    "let that sink in",
 )
+
+_WORD_BOUNDARY_BANNED_TOKENS: frozenset[str] = frozenset({"osha", "fafo"})
+
+BANNED_GENERIC_HEADLINES: frozenset[str] = frozenset(
+    {
+        "they messed with the wrong one",
+        "they messed with the wrong hero",
+        "mayday mid air disaster",
+        "mayday mid-air disaster",
+        "payback just got ruthless",
+        "things got out of hand",
+        "it went horribly wrong",
+        "chaos ensues",
+        "epic fail",
+        "movie recap",
+    }
+)
+
+_SCREEN_NARRATION_RE = re.compile(
+    r"(?i)\b(?:"
+    r"total\s+\w+\s+panic\s+as|"
+    r"look\s+at\s+(?:those|that|him|her|them)\s+\w+ing|"
+    r"as\s+altitude\s+drops|"
+    r"meanwhile\s+(?:back\s+)?(?:at|in)\s+the|"
+    r"you\s+can\s+see\s+(?:him|her|them)\s+\w+ing|"
+    r"here\s+we\s+see\s+"
+    r")"
+)
+
+_BRIDGE_TRANSITION_RE = re.compile(
+    r"(?i)(?:\b(?:"
+    r"wait|hold on|and right when|right when|so naturally|then he|then she|then they|"
+    r"now watch|watch what|except|but then|gets worse|even worse|somehow|"
+    r"next thing|meanwhile|plot hole|until|seconds later|right after|because of that|"
+    r"instead|that's when|so of course|of course|suddenly|turns out|not only"
+    r")\b)"
+)
+
+KIKO_POSE_TO_EMOTION: dict[str, str] = {
+    "pointing": "smug",
+    "neutral": "neutral",
+    "laughing": "laughing",
+    "shocked": "shocked",
+    "horrified": "horrified",
+    "smug": "smug",
+    "hyped": "hyped",
+    "sad": "sad",
+    "facepalm": "facepalm",
+    "disgusted": "disgusted",
+    "suspicious": "suspicious",
+}
+
+
+def find_banned_phrase(text: str, extra_phrases: tuple[str, ...] = ()) -> str | None:
+    """Return the first matched banned cliché/phrase in *text* (case-insensitive), or ``None``.
+
+    Short acronym tokens (``osha``, ``fafo``) use word boundaries so unrelated words never false-trigger.
+    """
+    raw = str(text or "")
+    low = raw.lower()
+    if not low.strip():
+        return None
+    for phrase in (*BANNED_COMMENTARY_CLICHES, *extra_phrases):
+        p = phrase.lower().strip()
+        if not p:
+            continue
+        if p in _WORD_BOUNDARY_BANNED_TOKENS:
+            if re.search(rf"\b{re.escape(p)}\b", low):
+                return phrase
+        elif p in low:
+            return phrase
+    return None
+
+
+def normalize_kiko_pose_to_emotion(pose: str | None) -> str:
+    """Map a structured beat ``kiko_pose`` (including ``'pointing'``) to a valid Kiko 3.0 sprite emotion."""
+    cleaned = str(pose or "").strip().lower()
+    return KIKO_POSE_TO_EMOTION.get(cleaned, "shocked")
+
+
+def build_structured_beats(
+    cues: list[CommentaryCue],
+    silent_beats_raw: list[dict[str, Any]] | None,
+    chapter_duration: float,
+    *,
+    min_silent_beats: int = 2,
+    max_silent_beats: int = 3,
+) -> list[ScriptBeat]:
+    """Assemble sorted interleaved ``speech`` and ``silence`` :class:`ScriptBeat` items matching the JSON schema."""
+    ordered_cues = sorted(cues, key=lambda c: float(c.start_sec))
+    speech_beats: list[ScriptBeat] = []
+    for c in ordered_cues:
+        cs = round(max(0.0, float(c.start_sec)), 2)
+        est_d = max(1.0, min(float(c.max_duration_sec), len(c.text.split()) / 3.45))
+        ce = round(min(max(cs + 0.4, chapter_duration), cs + est_d), 2) if chapter_duration > 0 else round(cs + est_d, 2)
+        sfx_clean = None if str(c.sfx or "none").strip().lower() in {"", "none", "null"} else str(c.sfx).strip().lower()
+        speech_beats.append(
+            ScriptBeat(
+                type="speech",
+                text=c.text.strip(),
+                duration=None,
+                clip_start=cs,
+                clip_end=ce,
+                kiko_pose=str(c.emotion),
+                sfx=sfx_clean,
+            )
+        )
+
+    silence_beats: list[ScriptBeat] = []
+    for sb in (silent_beats_raw or [])[:max_silent_beats]:
+        if not isinstance(sb, dict):
+            continue
+        try:
+            s_start = round(max(0.0, float(sb.get("clip_start", 0.0))), 2)
+            raw_dur = float(sb.get("duration") or (float(sb.get("clip_end", s_start)) - s_start) or 1.8)
+        except (TypeError, ValueError):
+            continue
+        s_dur = round(max(1.5, min(2.0, raw_dur)), 2)
+        s_end = round(s_start + s_dur, 2)
+        if chapter_duration > 0 and s_end > chapter_duration:
+            s_end = round(chapter_duration, 2)
+            s_start = round(max(0.0, s_end - s_dur), 2)
+            s_dur = round(max(0.5, s_end - s_start), 2)
+        pose = str(sb.get("kiko_pose", "shocked") or "shocked").strip().lower()
+        if pose not in KIKO_POSE_TO_EMOTION:
+            pose = "shocked"
+        sfx_raw = sb.get("sfx")
+        sfx_val = None if (sfx_raw is None or str(sfx_raw).strip().lower() in {"", "none", "null"}) else str(sfx_raw).strip().lower()
+        silence_beats.append(
+            ScriptBeat(
+                type="silence",
+                text=None,
+                duration=s_dur,
+                clip_start=s_start,
+                clip_end=s_end,
+                kiko_pose=pose,
+                sfx=sfx_val,
+            )
+        )
+
+    # If the chapter is full-length and fewer than min_silent_beats were supplied, derive them from the
+    # widest natural gaps between spoken cues so the Talk -> Reaction -> Silence rhythm stays explicit.
+    if chapter_duration >= 20.0 and len(silence_beats) < min_silent_beats and len(speech_beats) >= 2:
+        gap_cands: list[tuple[float, float, float, str]] = []
+        for idx in range(len(speech_beats) - 1):
+            g_lo = speech_beats[idx].clip_end
+            g_hi = speech_beats[idx + 1].clip_start
+            span = g_hi - g_lo
+            if span >= 1.4:
+                pose = str(ordered_cues[idx].pause_emotion or "shocked")
+                gap_cands.append((span, g_lo, g_hi, pose))
+        gap_cands.sort(key=lambda x: x[0], reverse=True)
+        for span, g_lo, g_hi, pose in gap_cands:
+            if len(silence_beats) >= min_silent_beats:
+                break
+            dur_w = round(max(1.5, min(2.0, span)), 2)
+            st = round(g_lo + max(0.0, (span - dur_w) * 0.5), 2)
+            en = round(min(g_hi, st + dur_w), 2)
+            if any(not (en <= ex.clip_start or st >= ex.clip_end) for ex in silence_beats):
+                continue
+            silence_beats.append(
+                ScriptBeat(
+                    type="silence",
+                    text=None,
+                    duration=round(max(1.5, min(2.0, en - st)), 2),
+                    clip_start=st,
+                    clip_end=round(st + max(1.5, min(2.0, en - st)), 2),
+                    kiko_pose=pose if pose in KIKO_POSE_TO_EMOTION else "shocked",
+                    sfx="pop" if not silence_beats else None,
+                )
+            )
+
+    combined = sorted(
+        [*speech_beats, *silence_beats],
+        key=lambda b: (b.clip_start, 0 if b.type == "speech" else 1),
+    )
+    return combined
+
+
+def export_structured_part_script(script: ChapterCommentaryScript) -> dict[str, Any]:
+    """Return the compact @KIKOSREEL structured beat payload (`part_number`, `top_headline`, `mid_cta`, `end_cta`, `beats`)."""
+    beats = script.beats or build_structured_beats(script.cues, None, 0.0, min_silent_beats=0)
+    beat_dicts: list[dict[str, Any]] = []
+    for b in beats:
+        if b.type == "silence":
+            beat_dicts.append(
+                {
+                    "type": "silence",
+                    "duration": b.duration,
+                    "clip_start": b.clip_start,
+                    "clip_end": b.clip_end,
+                    "kiko_pose": b.kiko_pose,
+                    "sfx": b.sfx,
+                }
+            )
+        else:
+            beat_dicts.append(
+                {
+                    "type": "speech",
+                    "text": b.text or "",
+                    "clip_start": b.clip_start,
+                    "clip_end": b.clip_end,
+                    "kiko_pose": b.kiko_pose,
+                    "sfx": b.sfx,
+                }
+            )
+    return {
+        "part_number": int(script.part_number),
+        "top_headline": script.top_headline,
+        "mid_cta": script.mid_cta,
+        "end_cta": script.end_cta,
+        "beats": beat_dicts,
+    }
+
 
 _STOPWORDS: frozenset[str] = frozenset(
     {
@@ -125,7 +370,22 @@ class _GeminiCommentaryCue(BaseModel):
     freeze_frame: bool
     freeze_duration_sec: float
     sfx: Literal[
-        "none", "vine_boom", "bonk", "record_scratch", "boing",
+        "none", "pop", "vine_boom", "bonk", "record_scratch", "boing",
+        "whoosh", "bruh_horn", "dun_dun", "ding", "gasp_sting",
+    ]
+
+
+class _GeminiSilentBeat(BaseModel):
+    clip_start: float
+    clip_end: float
+    duration: float
+    kiko_pose: Literal[
+        "pointing", "shocked", "laughing", "horrified",
+        "smug", "hyped", "facepalm", "disgusted",
+        "suspicious", "sad", "neutral",
+    ]
+    sfx: Literal[
+        "none", "pop", "vine_boom", "bonk", "record_scratch", "boing",
         "whoosh", "bruh_horn", "dun_dun", "ding", "gasp_sting",
     ]
 
@@ -136,8 +396,11 @@ class _GeminiChapterCommentaryScript(BaseModel):
     voice_rate: str
     chapter_title: str
     top_headline: str
+    mid_cta: str
+    end_cta: str
     cliffhanger_summary: str
     cues: list[_GeminiCommentaryCue]
+    silent_beats: list[_GeminiSilentBeat]
 
 
 class _GeminiTimingCueVerdict(BaseModel):
@@ -1010,8 +1273,11 @@ def validate_chapter_commentary(
     chapter_duration_sec: float | None = None,
     min_emotions: int = 6,
     require_freeze_frames: bool = False,
-    max_commentary_share: float = 0.88,
+    max_commentary_share: float = 0.72,
     max_silent_gap_sec: float = 18.0,
+    strict_virality: bool = False,
+    require_silent_beats: bool = False,
+    has_twist: bool = True,
 ) -> list[str]:
     """Validate a ChapterCommentaryScript against placeholder, repetition, cliche, reviewer-voice, pacing, and diversity rules."""
     errors: list[str] = []
@@ -1020,13 +1286,38 @@ def validate_chapter_commentary(
         return ["Script contains zero commentary cues."]
 
     if script.top_headline:
-        low_head = script.top_headline.lower()
-        for cliche in BANNED_COMMENTARY_CLICHES:
-            if cliche in low_head:
-                errors.append(f"top_headline uses banned cliche '{cliche}': {script.top_headline!r}")
+        hit = find_banned_phrase(script.top_headline)
+        if hit:
+            errors.append(f"top_headline uses banned cliche '{hit}': {script.top_headline!r}")
+        norm_head = " ".join(re.sub(r"[^\w\s'-]", " ", script.top_headline.lower()).split())
+        if norm_head in BANNED_GENERIC_HEADLINES:
+            errors.append(
+                f"top_headline is a banned vague title ({script.top_headline!r}); write an ultra-specific 4-5 word ALL CAPS headline about the funniest visual in this part!"
+            )
+        if strict_virality:
+            # Count alphabetic/numeric words (ignore trailing emoji tokens)
+            head_words = [w for w in script.top_headline.split() if re.search(r"[A-Za-z0-9]", w)]
+            if len(head_words) > 5:
+                errors.append(
+                    f"top_headline has {len(head_words)} words ({script.top_headline!r}); keep it <= 5 punchy ALL CAPS words!"
+                )
+
+    for cta_field in ("mid_cta", "end_cta"):
+        cta_val = str(getattr(script, cta_field, "") or "").strip()
+        if not cta_val:
+            continue
+        hit_cta = find_banned_phrase(cta_val)
+        if hit_cta:
+            errors.append(f"{cta_field} uses banned cliche '{hit_cta}': {cta_val!r}")
+        if not has_twist and re.search(r"(?i)\b(?:rate\s+this\s+twist|wait\s+for\s+the\s+twist)\b", cta_val):
+            errors.append(
+                f"{cta_field} promises a 'twist' ({cta_val!r}) when this part has no twist; match it to the real climax or debate!"
+            )
 
     tokenized: list[tuple[int, set[str]]] = []
     participle_openers: list[int] = []
+    screen_narration_ids: list[int] = []
+    bridge_hits = 0
     for cue in cues:
         txt = cue.text.strip()
         if not txt:
@@ -1034,19 +1325,41 @@ def validate_chapter_commentary(
             continue
         if PLACEHOLDER_REGEX.search(txt):
             errors.append(f"Cue {cue.cue_id} contains forbidden placeholder text: {txt!r}")
-        low = txt.lower()
-        for cliche in BANNED_COMMENTARY_CLICHES:
-            if cliche in low:
-                errors.append(f"Cue {cue.cue_id} uses banned cliche '{cliche}': {txt!r}")
+        hit = find_banned_phrase(txt)
+        if hit:
+            errors.append(f"Cue {cue.cue_id} uses banned cliche '{hit}': {txt!r}")
+        if _SCREEN_NARRATION_RE.search(txt):
+            screen_narration_ids.append(cue.cue_id)
         if _PLAY_BY_PLAY_OPENER_RE.match(txt):
             participle_openers.append(cue.cue_id)
+        if _BRIDGE_TRANSITION_RE.search(txt):
+            bridge_hits += 1
         tokenized.append((cue.cue_id, _tokenize_words(txt)))
+
+    # Also validate any structured speech beats against the banned-phrase blocklist.
+    for b_idx, beat in enumerate(getattr(script, "beats", []) or [], start=1):
+        if beat.type == "speech" and beat.text:
+            b_hit = find_banned_phrase(beat.text)
+            if b_hit and not any(b_hit in e for e in errors):
+                errors.append(f"Beat {b_idx} uses banned cliche '{b_hit}': {beat.text!r}")
+
+    if screen_narration_ids:
+        errors.append(
+            f"Cues {screen_narration_ids[:5]} read like screen narration ('Total panic as...', 'Look at those... flapping'); "
+            "rewrite as a joke, judgment, exaggeration, or setup — never state what viewers can already see!"
+        )
 
     # Reject robotic play-by-play narration spam (viewers have eyes — be a funny movie reviewer!)
     if len(participle_openers) >= 4:
         errors.append(
             f"Too many robotic play-by-play narration openers on cues {participle_openers[:6]} "
             "(e.g. 'Testing...', 'Snapping...', 'Walking...', 'Peeking...'); rewrite them as funny movie-reviewer reactions, roasts, or inner monologue!"
+        )
+
+    if strict_virality and len(cues) >= 7 and bridge_hits < 2:
+        errors.append(
+            f"Only {bridge_hits} connected transition bridge(s) across {len(cues)} cues; "
+            "add at least 2 conversational bridges/open loops (e.g. 'Wait—it gets worse...', 'And right when you think he's safe...', 'Watch what happens next')!"
         )
 
     # Pairwise >70% token overlap rejection across whole script, plus >55% adjacent-cue echo rejection
@@ -1085,18 +1398,30 @@ def validate_chapter_commentary(
     if first_cue.start_sec > 0.25:
         errors.append(f"Cue 1 starts at {first_cue.start_sec:.2f}s; must start at 0.0s for instant viral hook.")
 
-    # Freeze-frame, pacing gap & estimated presence checks on full-length chapters
+    # Freeze-frame, silent-beat, pacing gap & estimated presence checks on full-length chapters
     if chapter_duration_sec is not None and chapter_duration_sec >= 35.0:
         freeze_cues = [c for c in cues if c.freeze_frame]
         if require_freeze_frames and len(freeze_cues) < 2:
             errors.append(
                 f"Expected 2-3 freeze_frame=true roast cues, got {len(freeze_cues)}."
             )
-        min_cues = max(7, min(12, int(chapter_duration_sec // 5.5)))
+        if require_silent_beats:
+            s_beats = [b for b in (getattr(script, "beats", []) or []) if b.type == "silence"]
+            if len(s_beats) < 2:
+                errors.append(
+                    f"Expected 2-3 explicit silent reaction beats (1.5-2.0s each) in silent_beats, got {len(s_beats)}."
+                )
+            else:
+                bad_durs = [b.duration for b in s_beats if not (1.45 <= float(b.duration or 0.0) <= 2.15)]
+                if bad_durs:
+                    errors.append(
+                        f"Silent reaction beat durations {bad_durs} outside 1.5-2.0s target window."
+                    )
+        min_cues = max(7, min(11, int(chapter_duration_sec // 6.2)))
         if len(cues) < min_cues:
             errors.append(
                 f"Too few cues ({len(cues)}) for a {chapter_duration_sec:.0f}s chapter (need >= {min_cues}); "
-                f"add punchy 6-12 word movie-reviewer reaction cues so silent gaps stay <= {max_silent_gap_sec:.1f}s!"
+                f"add punchy 6-11 word movie-reviewer reaction cues so silent gaps stay <= {max_silent_gap_sec:.1f}s!"
             )
 
         max_gap, gap_at = _estimate_max_silent_gap(cues, chapter_duration_sec)
@@ -1113,16 +1438,16 @@ def validate_chapter_commentary(
         est_total = max(1.0, chapter_duration_sec + est_freeze)
         est_share = est_talk / est_total
         if est_share < 0.30:
-            needed_words = round(0.48 * est_total * 3.65)
+            needed_words = round(0.54 * est_total * 3.65)
             deficit = max(15, needed_words - total_words)
             errors.append(
                 f"Estimated commentary share {est_share:.0%} ({total_words} words) is too low (<30%); "
-                f"ADD ~{deficit} MORE WORDS across crisp 6-12 word reviewer reaction cues."
+                f"ADD ~{deficit} MORE WORDS across crisp 6-11 word reviewer reaction cues."
             )
         elif est_share > max_commentary_share:
             errors.append(
                 f"Estimated commentary share {est_share:.0%} ({total_words} words) is too high (>{max_commentary_share:.0%}); "
-                "tighten cue lengths slightly so impact beats breathe."
+                "cut talk time by ~25% to hit the 60-70% Talk->Reaction->Silence rhythm!"
             )
 
     return errors
@@ -1186,18 +1511,28 @@ def _mock_commentary_script(
         )
     genre = genre_hint if genre_hint in _GENRE_VOICES else "comedy"
     v_name, v_rate = _GENRE_VOICES[genre]
+    default_end_cta = (
+        f"FOLLOW FOR PART {chapter_slice.part_number + 1} • DROPS TOMORROW"
+        if chapter_slice.part_number < chapter_slice.total_parts
+        else "RATE THAT ENDING 1-10"
+    )
+    mock_beats = build_structured_beats(cues, None, dur, min_silent_beats=0)
     return ChapterCommentaryScript(
+        part_number=chapter_slice.part_number,
         genre=genre,  # type: ignore[arg-type]
         voice_name=v_name,
         voice_rate=v_rate,
         chapter_title=f"{work_title} (Part {chapter_slice.part_number}/{chapter_slice.total_parts})",
-        top_headline=top_headline or chapter_slice.top_headline or "THE FOREST JUST WOKE UP",
+        top_headline=top_headline or chapter_slice.top_headline or "CRICKET BAT IN HAUNTED WOODS",
+        mid_cta="WOULD YOU CAMP IN THESE WOODS?",
+        end_cta=default_end_cta,
         cliffhanger_summary=(
             "The forest creatures turn menacing right as night falls."
             if chapter_slice.part_number < chapter_slice.total_parts
             else ""
         ),
         cues=cues,
+        beats=mock_beats,
     )
 
 
@@ -1328,11 +1663,12 @@ def generate_chapter_commentary(
     )
     headline_str = top_headline or chapter_slice.top_headline or ""
     is_tight_short = story_blueprint is not None or dur <= 82.0
-    target_words = max(120, round(0.54 * dur * 3.45)) if is_tight_short else max(135, round(0.46 * (dur + 9.0) * 3.65))
-    min_cue_tgt = max(10, round(dur / 5.2))
-    max_cue_tgt = max(min_cue_tgt + 4, round(dur / 3.6))
+    # Cut talk time ~25% so speech lands cleanly inside the 60%-70% Talk -> Reaction -> Silence target band.
+    target_words = max(105, round(0.46 * dur * 3.45)) if is_tight_short else max(120, round(0.42 * (dur + 8.0) * 3.55))
+    min_cue_tgt = max(8, round(dur / 6.0))
+    max_cue_tgt = max(min_cue_tgt + 4, round(dur / 4.2))
     max_gap_note = (
-        f"max silent gap <= {max_gap_cfg:.1f}s (up to {max_imp_cfg:.1f}s before big physical impacts so the hit lands FIRST!)"
+        f"max silent gap <= {max_gap_cfg:.1f}s (up to {max_imp_cfg:.1f}s on impact build-ups), PLUS 2-3 explicit 1.5-2.0s silent_beats on peak physical gags!"
         if is_tight_short
         else "max silent gap <= 12.0s!"
     )
@@ -1340,19 +1676,24 @@ def generate_chapter_commentary(
     cta_rule = (
         f"MANDATORY ENDING CTA TIMESTAMP: {cta_anchor:.2f}s (freeze_frame=true, freeze_duration_sec=2.2, sfx='none') — strictly AFTER final movie action! Say 'tomorrow' ONLY (NEVER mention any clock time)."
         if chapter_slice.part_number < chapter_slice.total_parts
-        else "FINAL PART: react to the RESOLUTION_PAYOFF punchline right before credits, then ask viewers to rate it 1-10 & follow for tomorrow's film (NEVER mention any clock time)."
+        else "FINAL PART: react to the RESOLUTION_PAYOFF punchline right before credits, then match `end_cta` & ask viewers to follow for tomorrow's film (NEVER mention any clock time)."
     )
+    has_twist_in_story = bool(
+        isinstance(story_blueprint, dict) and bool(story_blueprint.get("main_twists"))
+    ) or (chapter_slice.part_number == chapter_slice.total_parts and not isinstance(story_blueprint, dict))
     meta = (
         f"WORK_TITLE: {work_title}\n"
         f"GENRE_HINT: {genre_hint or 'auto-detect'}\n"
         f"PART_NUMBER: {chapter_slice.part_number}/{chapter_slice.total_parts}\n"
-        f"TOP_HEADLINE: {headline_str}\n"
+        f"TOP_HEADLINE_HINT (replace if >5 words or vague!): {headline_str}\n"
         f"CHAPTER_DURATION_SEC: {dur:.2f}s\n"
+        f"HAS_GENUINE_TWIST: {'yes' if has_twist_in_story else 'no (NEVER write RATE THIS TWIST!)'}\n"
         f"{cta_rule}\n"
-        f"TARGET_TOTAL_SPOKEN_WORDS: ~{target_words} words across {min_cue_tgt}-{max_cue_tgt} punchy 6-12 word MOVIE-REVIEWER reaction cues ({max_gap_note})\n"
-        f"MEME_SFX_BUDGET: pick tasteful `sfx` from {list(meme_sfx.MEME_SFX_NAMES)} on 4-7 peak moments only (use 'none' on all other cues!)\n"
+        f"TARGET_SPEECH_DENSITY: 60%-70% of runtime (~{target_words} words across {min_cue_tgt}-{max_cue_tgt} punchy 6-11 word jokes/reactions; {max_gap_note})\n"
+        f"MANDATORY_SILENT_BEATS: output 2 to 3 entries in `silent_beats` (each 1.5-2.0s right on peak physical comedy/crashes, zero overlapping spoken cues)\n"
+        f"MEME_SFX_BUDGET: pick tasteful `sfx` from {['none', 'pop', *meme_sfx.MEME_SFX_NAMES[1:]]} on 4-7 peak moments only (use 'none' elsewhere!)\n"
         f"PREVIOUS_CLIFFHANGER: {previous_cliffhanger or 'None (Part 1 opening)'}\n"
-        f"NEXT_CLIFFHANGER_GOAL: {next_cliffhanger_goal or 'Deliver the true final twist/payoff'}\n\n"
+        f"NEXT_CLIFFHANGER_GOAL: {next_cliffhanger_goal or 'Deliver the true final payoff'}\n\n"
         f"{blueprint_block}"
         f"OPEN_GAPS (best windows for freeze_frame=false cues):\n{gaps_str or '  (see timeline below)'}\n\n"
         f"DIALOGUE_TIMELINE:\n{timeline_block[:7000]}"
@@ -1384,6 +1725,7 @@ def generate_chapter_commentary(
         )
         prev_json = json.dumps(data, indent=2)
 
+        raw_silent_beats = list(data.pop("silent_beats", []) or [])
         raw_cues = sorted(data.get("cues", []), key=lambda x: float(x.get("start_sec", 0.0)))
         norm_cues: list[dict[str, Any]] = []
         for idx, c in enumerate(raw_cues, start=1):
@@ -1404,7 +1746,7 @@ def generate_chapter_commentary(
             txt = strip_release_clock_time(str(c.get("text", "")).strip())
             emo = str(c.get("emotion", "neutral")).strip().lower()
             sfx_val = meme_sfx.normalize_sfx_name(c.get("sfx"))
-            # Enforce locked 0.0s Kiko viral hook on Cue 1 when part_plan is provided
+            # Enforce locked 0.0s Kiko viral hook timing/energy on Cue 1 when part_plan is provided
             if idx == 1 and part_plan is not None:
                 hk = part_plan.kiko_viral_hook
                 if emo in ("neutral", "idle", "sad", "facepalm"):
@@ -1414,7 +1756,7 @@ def generate_chapter_commentary(
                     for b in ("hey guys", "welcome back", "today we", "in this movie", "let's check")
                 ):
                     txt = str(hk.hook_text)
-                max_d = min(3.0, max(1.8, float(hk.hook_duration_sec)))
+                max_d = min(2.8, max(1.8, float(hk.hook_duration_sec)))
                 is_frz = False
                 fdur = 0.0
                 ev_s = 0.0
@@ -1436,18 +1778,44 @@ def generate_chapter_commentary(
                 }
             )
 
+        data["part_number"] = int(chapter_slice.part_number)
         data["cues"] = norm_cues
-        if headline_str and not any(cl in headline_str.lower() for cl in BANNED_COMMENTARY_CLICHES):
-            data["top_headline"] = headline_str
-        elif data.get("top_headline"):
-            cand_head = str(data["top_headline"]).strip().upper()
-            if any(cl in cand_head.lower() for cl in BANNED_COMMENTARY_CLICHES):
-                cand_head = (
-                    "THEY MESSED WITH THE WRONG ONE"
-                    if chapter_slice.part_number == 1
-                    else "PAYBACK JUST GOT RUTHLESS"
-                )
+
+        # Prefer Gemini's ultra-specific <=5 word ALL CAPS headline over generic/banned blueprint hints.
+        cand_head = " ".join(str(data.get("top_headline") or "").strip().upper().split())
+        hint_head = " ".join(str(headline_str or "").strip().upper().split())
+
+        def _is_good_headline(h: str) -> bool:
+            if not h:
+                return False
+            if find_banned_phrase(h):
+                return False
+            norm_h = " ".join(re.sub(r"[^\w\s'-]", " ", h.lower()).split())
+            if norm_h in BANNED_GENERIC_HEADLINES:
+                return False
+            words_h = [w for w in h.split() if re.search(r"[A-Za-z0-9]", w)]
+            return 2 <= len(words_h) <= 5
+
+        if _is_good_headline(cand_head):
             data["top_headline"] = cand_head
+        elif _is_good_headline(hint_head):
+            data["top_headline"] = hint_head
+        elif cand_head:
+            data["top_headline"] = cand_head
+        else:
+            data["top_headline"] = hint_head or f"{work_title.upper()[:28]} PART {chapter_slice.part_number}"
+
+        # Normalize mid_cta and end_cta (strip clock times, enforce ALL CAPS, truthful defaults).
+        mid_cta_raw = strip_release_clock_time(" ".join(str(data.get("mid_cta") or "").strip().upper().split()))
+        end_cta_raw = strip_release_clock_time(" ".join(str(data.get("end_cta") or "").strip().upper().split()))
+        if not end_cta_raw:
+            end_cta_raw = (
+                f"FOLLOW FOR PART {chapter_slice.part_number + 1} • DROPS TOMORROW"
+                if chapter_slice.part_number < chapter_slice.total_parts
+                else "RATE THAT ENDING 1-10"
+            )
+        data["mid_cta"] = mid_cta_raw[:54]
+        data["end_cta"] = end_cta_raw[:54]
 
         script = ChapterCommentaryScript(**data)
         if genre_hint in _GENRE_VOICES:
@@ -1483,9 +1851,19 @@ def generate_chapter_commentary(
         dropped_ts = [f"{t:.1f}s" for t, snip in pre_drop_cues if snip not in kept_texts]
 
         cc_cfg_v = config.get("chapter_commentary", {})
-        eff_max_share = float(cc_cfg_v.get("max_commentary_share", 0.88))
+        eff_max_share = float(cc_cfg_v.get("max_commentary_share", 0.72))
+        min_sb = int(cc_cfg_v.get("min_silent_reaction_beats", 2))
+        max_sb = int(cc_cfg_v.get("max_silent_reaction_beats", 3))
+        script.beats = build_structured_beats(
+            script.cues,
+            raw_silent_beats,
+            dur,
+            min_silent_beats=min_sb if dur >= 35.0 else 0,
+            max_silent_beats=max_sb,
+        )
+
         eff_max_gap = (
-            float(cc_cfg_v.get("max_silent_gap_sec", 3.8))
+            float(cc_cfg_v.get("max_silent_gap_sec", 4.5))
             if (story_blueprint is not None or part_plan is not None)
             else float(cc_cfg_v.get("max_silent_gap_sec", 18.0))
         )
@@ -1496,6 +1874,9 @@ def generate_chapter_commentary(
             require_freeze_frames=(dur >= 35.0),
             max_commentary_share=eff_max_share,
             max_silent_gap_sec=eff_max_gap,
+            strict_virality=True,
+            require_silent_beats=(dur >= 35.0),
+            has_twist=has_twist_in_story,
         )
         if not errs:
             return script
@@ -3150,6 +3531,45 @@ def synthesize_timed_commentary(
             ]
         )
 
+    # Apply explicit silent reaction windows ("Talk -> Reaction -> Silence"): switch Kiko's pause pose
+    # right over the silent physical-comedy gag and queue optional micro-SFX (e.g. "pop", "bonk", "boing").
+    silent_beat_records: list[dict[str, Any]] = []
+    raw_silent_beats_list = [b for b in (getattr(script, "beats", []) or []) if b.type == "silence"]
+    ordered_for_sb = sorted(placed_timings, key=lambda x: float(x.get("start_sec", 0.0)))
+    for sb in raw_silent_beats_list:
+        raw_sb_s = float(sb.clip_start)
+        raw_sb_dur = float(sb.duration or max(1.5, float(sb.clip_end) - raw_sb_s))
+        frz_shift = sum(
+            float(fe.get("freeze_dur_sec", 0.0))
+            for fe in freeze_events
+            if float(fe.get("raw_time_sec", 0.0)) <= raw_sb_s + 1e-4
+        )
+        exp_sb_s = round(max(0.0, min(expanded_duration, raw_sb_s + frz_shift)), 3)
+        exp_sb_e = round(min(expanded_duration, exp_sb_s + raw_sb_dur), 3)
+        mapped_emo = normalize_kiko_pose_to_emotion(sb.kiko_pose)
+        # Update the immediately preceding placed cue's pause_emotion so Kiko visibly reacts during the silence.
+        prev_cue = None
+        for pt in ordered_for_sb:
+            if float(pt.get("end_sec", 0.0)) <= exp_sb_s + 0.65:
+                prev_cue = pt
+            else:
+                break
+        if prev_cue is not None:
+            prev_cue["pause_emotion"] = mapped_emo
+        sb_sfx_norm = meme_sfx.normalize_sfx_name(sb.sfx) if sb.sfx else "none"
+        silent_beat_records.append(
+            {
+                "type": "silence",
+                "raw_clip_start": round(raw_sb_s, 2),
+                "expanded_start_sec": exp_sb_s,
+                "expanded_end_sec": exp_sb_e,
+                "duration": round(raw_sb_dur, 2),
+                "kiko_pose": str(sb.kiko_pose),
+                "kiko_emotion": mapped_emo,
+                "sfx": None if sb_sfx_norm == "none" else sb_sfx_norm,
+            }
+        )
+
     sfx_enabled = bool(cc_cfg.get("meme_sfx_enabled", True))
     sfx_max = int(cc_cfg.get("meme_sfx_max_per_part", 7))
     sfx_min_spacing = float(cc_cfg.get("meme_sfx_min_spacing_sec", 4.5))
@@ -3161,6 +3581,24 @@ def synthesize_timed_commentary(
         min_spacing_sec=sfx_min_spacing,
         enabled=sfx_enabled,
     )
+    if sfx_enabled and silent_beat_records:
+        for sbr in silent_beat_records:
+            sname = sbr.get("sfx")
+            if not sname or len(sfx_events) >= sfx_max:
+                continue
+            ts_ev = float(sbr["expanded_start_sec"])
+            if any(abs(ts_ev - float(ev.get("expanded_sec", -99.0))) < 2.2 for ev in sfx_events):
+                continue
+            sfx_events.append(
+                {
+                    "cue_id": 0,
+                    "expanded_sec": round(ts_ev, 3),
+                    "sfx": str(sname),
+                    "source": "silent_beat",
+                    "gain_db": 0.0,
+                }
+            )
+        sfx_events.sort(key=lambda ev: float(ev.get("expanded_sec", 0.0)))
     sfx_wav_path = ""
     if freeze_events or sfx_events:
         sfx_wav = meme_sfx.render_master_sfx_track(
@@ -3216,6 +3654,8 @@ def synthesize_timed_commentary(
         "freeze_timestamps": freeze_ts_list,
         "freeze_sfx_timestamps": freeze_ts_list,
         "freeze_count": len(freeze_events),
+        "silent_beats": silent_beat_records,
+        "silent_beat_count": len(silent_beat_records),
         "sfx_events": sfx_events,
         "meme_sfx_count": len(sfx_events),
         "active_commentary_sec": round(active_commentary_sec, 3),

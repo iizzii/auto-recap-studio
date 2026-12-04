@@ -194,6 +194,87 @@
     },
     {
       "day_number": 8,
+      "slot_id": "day_008_popeye_gopher_spinach_p1",
+      "base_slug": "popeye_gopher_spinach",
+      "work_title": "Popeye: Gopher Spinach",
+      "year": 1954,
+      "part_number": 1,
+      "total_parts": 3,
+      "source_provider": "archive_org",
+      "runner_target": "github_actions",
+      "license": "public_domain",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source_page_url": "https://archive.org/details/Popeye_Gopher_Spinach_1954_871",
+      "video_url": "https://archive.org/download/Popeye_Gopher_Spinach_1954_871/Popeye_Gopher_Spinach.avi",
+      "srt_url": "",
+      "attribution_text": "Popeye: Gopher Spinach (1954) by Famous Studios / Paramount Pictures. U.S. Public Domain (copyright unrenewed in 1982). Source: Internet Archive (Popeye_Gopher_Spinach_1954_871).",
+      "duration_sec": 387.22,
+      "likes": 0,
+      "views": 0,
+      "editorial_score": 88.5,
+      "viral_hook_angle": "Popeye: Gopher Spinach (1954) Part 1/3 \u2014 Restored HD",
+      "exclude_head_sec": 0.0,
+      "pd_verified_by_human": true,
+      "artifact_run_id": 47283888905,
+      "artifact_name": "series-popeye_gopher_spinach-reels",
+      "status": "scheduled"
+    },
+    {
+      "day_number": 9,
+      "slot_id": "day_009_popeye_gopher_spinach_p2",
+      "base_slug": "popeye_gopher_spinach",
+      "work_title": "Popeye: Gopher Spinach",
+      "year": 1954,
+      "part_number": 2,
+      "total_parts": 3,
+      "source_provider": "archive_org",
+      "runner_target": "github_actions",
+      "license": "public_domain",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source_page_url": "https://archive.org/details/Popeye_Gopher_Spinach_1954_871",
+      "video_url": "https://archive.org/download/Popeye_Gopher_Spinach_1954_871/Popeye_Gopher_Spinach.avi",
+      "srt_url": "",
+      "attribution_text": "Popeye: Gopher Spinach (1954) by Famous Studios / Paramount Pictures. U.S. Public Domain (copyright unrenewed in 1982). Source: Internet Archive (Popeye_Gopher_Spinach_1954_871).",
+      "duration_sec": 387.22,
+      "likes": 0,
+      "views": 0,
+      "editorial_score": 88.5,
+      "viral_hook_angle": "Popeye: Gopher Spinach (1954) Part 2/3 \u2014 Restored HD",
+      "exclude_head_sec": 0.0,
+      "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
+      "status": "scheduled"
+    },
+    {
+      "day_number": 10,
+      "slot_id": "day_010_popeye_gopher_spinach_p3",
+      "base_slug": "popeye_gopher_spinach",
+      "work_title": "Popeye: Gopher Spinach",
+      "year": 1954,
+      "part_number": 3,
+      "total_parts": 3,
+      "source_provider": "archive_org",
+      "runner_target": "github_actions",
+      "license": "public_domain",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source_page_url": "https://archive.org/details/Popeye_Gopher_Spinach_1954_871",
+      "video_url": "https://archive.org/download/Popeye_Gopher_Spinach_1954_871/Popeye_Gopher_Spinach.avi",
+      "srt_url": "",
+      "attribution_text": "Popeye: Gopher Spinach (1954) by Famous Studios / Paramount Pictures. U.S. Public Domain (copyright unrenewed in 1982). Source: Internet Archive (Popeye_Gopher_Spinach_1954_871).",
+      "duration_sec": 387.22,
+      "likes": 0,
+      "views": 0,
+      "editorial_score": 88.5,
+      "viral_hook_angle": "Popeye: Gopher Spinach (1954) Part 3/3 \u2014 Restored HD",
+      "exclude_head_sec": 0.0,
+      "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
+      "status": "scheduled"
+    },
+    {
+      "day_number": 11,
       "slot_id": "day_103_charge_blender_open_movie_p1",
       "base_slug": "charge_blender_open_movie",
       "work_title": "Charge - Blender Open Movie",
@@ -220,7 +301,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 9,
+      "day_number": 12,
       "slot_id": "day_109_spring_blender_open_movie_p1",
       "base_slug": "spring_blender_open_movie",
       "work_title": "Spring - Blender Open Movie",
@@ -247,7 +328,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 10,
+      "day_number": 13,
       "slot_id": "day_120_cosmos_laundromat_first_cycle__p1",
       "base_slug": "cosmos_laundromat_first_cycle_",
       "work_title": "Cosmos Laundromat - First Cycle. Official Blender Foundation release.",
@@ -274,7 +355,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 11,
+      "day_number": 14,
       "slot_id": "day_121_cosmos_laundromat_first_cycle__p2",
       "base_slug": "cosmos_laundromat_first_cycle_",
       "work_title": "Cosmos Laundromat - First Cycle. Official Blender Foundation release.",
@@ -301,7 +382,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 12,
+      "day_number": 15,
       "slot_id": "day_117_sintel_third_open_movie_by_ble_p1",
       "base_slug": "sintel_third_open_movie_by_ble",
       "work_title": "Sintel - Third Open Movie by Blender Foundation",
@@ -328,7 +409,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 13,
+      "day_number": 16,
       "slot_id": "day_118_sintel_third_open_movie_by_ble_p2",
       "base_slug": "sintel_third_open_movie_by_ble",
       "work_title": "Sintel - Third Open Movie by Blender Foundation",
@@ -355,7 +436,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 14,
+      "day_number": 17,
       "slot_id": "day_119_coffee_run_blender_open_movie_p1",
       "base_slug": "coffee_run_blender_open_movie",
       "work_title": "Coffee Run - Blender Open Movie",
@@ -382,7 +463,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 15,
+      "day_number": 18,
       "slot_id": "day_112_glass_half_blender_animated_ca_p1",
       "base_slug": "glass_half_blender_animated_ca",
       "work_title": "Glass Half - Blender animated cartoon",
@@ -409,7 +490,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 16,
+      "day_number": 19,
       "slot_id": "day_113_tears_of_steel_blender_vfx_ope_p1",
       "base_slug": "tears_of_steel_blender_vfx_ope",
       "work_title": "Tears of Steel - Blender VFX Open Movie",
@@ -436,7 +517,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 17,
+      "day_number": 20,
       "slot_id": "day_114_tears_of_steel_blender_vfx_ope_p2",
       "base_slug": "tears_of_steel_blender_vfx_ope",
       "work_title": "Tears of Steel - Blender VFX Open Movie",
@@ -463,7 +544,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 18,
+      "day_number": 21,
       "slot_id": "day_129_hero_blender_grease_pencil_sho_p1",
       "base_slug": "hero_blender_grease_pencil_sho",
       "work_title": "HERO \u2013 Blender Grease Pencil Showcase",
@@ -490,7 +571,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 19,
+      "day_number": 22,
       "slot_id": "day_084_caminandes_3_llamigos_blender__p1",
       "base_slug": "caminandes_3_llamigos_blender_",
       "work_title": "Caminandes 3 - Llamigos - Blender Animated Short",
@@ -517,7 +598,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 20,
+      "day_number": 23,
       "slot_id": "day_123_elephants_dream_p1",
       "base_slug": "elephants_dream",
       "work_title": "Elephants Dream",
@@ -544,7 +625,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 21,
+      "day_number": 24,
       "slot_id": "day_124_elephants_dream_p2",
       "base_slug": "elephants_dream",
       "work_title": "Elephants Dream",
@@ -571,7 +652,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 22,
+      "day_number": 25,
       "slot_id": "day_029_sita_sings_the_blues_p1",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -598,7 +679,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 23,
+      "day_number": 26,
       "slot_id": "day_030_sita_sings_the_blues_p2",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -625,7 +706,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 24,
+      "day_number": 27,
       "slot_id": "day_031_sita_sings_the_blues_p3",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -652,7 +733,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 25,
+      "day_number": 28,
       "slot_id": "day_032_sita_sings_the_blues_p4",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -679,7 +760,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 26,
+      "day_number": 29,
       "slot_id": "day_033_sita_sings_the_blues_p5",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -706,7 +787,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 27,
+      "day_number": 30,
       "slot_id": "day_034_sita_sings_the_blues_p6",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -733,7 +814,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 28,
+      "day_number": 31,
       "slot_id": "day_035_sita_sings_the_blues_p7",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -760,7 +841,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 29,
+      "day_number": 32,
       "slot_id": "day_036_sita_sings_the_blues_p8",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -787,7 +868,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 30,
+      "day_number": 33,
       "slot_id": "day_037_sita_sings_the_blues_p9",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -814,7 +895,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 31,
+      "day_number": 34,
       "slot_id": "day_038_sita_sings_the_blues_p10",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -841,7 +922,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 32,
+      "day_number": 35,
       "slot_id": "day_039_sita_sings_the_blues_p11",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -868,7 +949,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 33,
+      "day_number": 36,
       "slot_id": "day_040_sita_sings_the_blues_p12",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -895,7 +976,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 34,
+      "day_number": 37,
       "slot_id": "day_081_new_how_i_met_my_baby_polar_be_p1",
       "base_slug": "new_how_i_met_my_baby_polar_be",
       "work_title": "(NEW) How I Met My Baby Polar Bear- - SEALOOK - EP.109",
@@ -922,7 +1003,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 35,
+      "day_number": 38,
       "slot_id": "day_082_new_how_i_met_my_baby_polar_be_p2",
       "base_slug": "new_how_i_met_my_baby_polar_be",
       "work_title": "(NEW) How I Met My Baby Polar Bear- - SEALOOK - EP.109",
@@ -949,7 +1030,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 36,
+      "day_number": 39,
       "slot_id": "day_083_arsenty_tcukanov_antonio_roset_p1",
       "base_slug": "arsenty_tcukanov_antonio_roset",
       "work_title": "Arsenty Tcukanov - Antonio Rosettco (2024)",
@@ -976,7 +1057,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 37,
+      "day_number": 40,
       "slot_id": "day_085_joshua_why_requiem_2023_p1",
       "base_slug": "joshua_why_requiem_2023",
       "work_title": "Joshua Why - Requiem (2023)",
@@ -1003,7 +1084,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 38,
+      "day_number": 41,
       "slot_id": "day_086_joy_heron_animated_cgi_spot_by_p1",
       "base_slug": "joy_heron_animated_cgi_spot_by",
       "work_title": "Joy & Heron - Animated CGI Spot by Passion Pictures",
@@ -1030,7 +1111,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 39,
+      "day_number": 42,
       "slot_id": "day_087_nikolay_prodanov_my_moon_p1",
       "base_slug": "nikolay_prodanov_my_moon",
       "work_title": "Nikolay Prodanov - My Moon",
@@ -1057,7 +1138,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 40,
+      "day_number": 43,
       "slot_id": "day_089_samuel_mergenthaler_sound_asle_p1",
       "base_slug": "samuel_mergenthaler_sound_asle",
       "work_title": "Samuel Mergenthaler - Sound Asleep (2021)",
@@ -1084,7 +1165,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 41,
+      "day_number": 44,
       "slot_id": "day_090_taylor_reynolds_aki_2017_p1",
       "base_slug": "taylor_reynolds_aki_2017",
       "work_title": "Taylor Reynolds - Aki (2017)",
@@ -1111,7 +1192,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 42,
+      "day_number": 45,
       "slot_id": "day_091_oo_animation_short_film_2017_p1",
       "base_slug": "oo_animation_short_film_2017",
       "work_title": "(OO) - Animation Short Film (2017)",
@@ -1138,7 +1219,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 43,
+      "day_number": 46,
       "slot_id": "day_092_afternoon_class_animation_shor_p1",
       "base_slug": "afternoon_class_animation_shor",
       "work_title": "Afternoon Class - Animation Short Film (2014)",
@@ -1165,7 +1246,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 44,
+      "day_number": 47,
       "slot_id": "day_093_alicja_janik_kino_i_film_2023_p1",
       "base_slug": "alicja_janik_kino_i_film_2023",
       "work_title": "Alicja Janik - Kino i film (2023)",
@@ -1192,7 +1273,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 45,
+      "day_number": 48,
       "slot_id": "day_094_award_winning_animated_short_f_p1",
       "base_slug": "award_winning_animated_short_f",
       "work_title": "Award Winning Animated Short Film - Koji",
@@ -1219,7 +1300,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 46,
+      "day_number": 49,
       "slot_id": "day_095_emma_rose_marshall_notre_jeu_c_p1",
       "base_slug": "emma_rose_marshall_notre_jeu_c",
       "work_title": "Emma Rose Marshall - Notre Jeu - Cave Flower, The (2024)",
@@ -1246,7 +1327,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 47,
+      "day_number": 50,
       "slot_id": "day_096_eni_tali_acab_2019_p1",
       "base_slug": "eni_tali_acab_2019",
       "work_title": "Eni Tali\u0107 - ACAB (2019)",
@@ -1273,7 +1354,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 48,
+      "day_number": 51,
       "slot_id": "day_099_hoang_nguyen_and_giang_hoang_d_p1",
       "base_slug": "hoang_nguyen_and_giang_hoang_d",
       "work_title": "Hoang Nguyen and Giang Hoang - Dream (2021)",
@@ -1300,7 +1381,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 49,
+      "day_number": 52,
       "slot_id": "day_100_victoria_kociman_blight_2018_p1",
       "base_slug": "victoria_kociman_blight_2018",
       "work_title": "Victoria Kociman - Blight (2018)",
@@ -1327,7 +1408,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 50,
+      "day_number": 53,
       "slot_id": "day_104_isabel_waller_poached_2018_p1",
       "base_slug": "isabel_waller_poached_2018",
       "work_title": "Isabel Waller - Poached (2018)",
@@ -1354,7 +1435,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 51,
+      "day_number": 54,
       "slot_id": "day_105_jona_melvin_grobe_no_need_to_r_p1",
       "base_slug": "jona_melvin_grobe_no_need_to_r",
       "work_title": "Jona Melvin Grobe - No Need to Rush Life (2022)",
@@ -1381,7 +1462,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 52,
+      "day_number": 55,
       "slot_id": "day_106_destiny_zukevich_et_al_jeremy__p1",
       "base_slug": "destiny_zukevich_et_al_jeremy_",
       "work_title": "Destiny Zukevich et al. - Jeremy (2024)",
@@ -1408,7 +1489,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 53,
+      "day_number": 56,
       "slot_id": "day_127_the_mechanical_monsters_1941_s_p1",
       "base_slug": "the_mechanical_monsters_1941_s",
       "work_title": "The Mechanical Monsters (1941) (short cartoon by the Fleischer Brothers)",
@@ -1435,7 +1516,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 54,
+      "day_number": 57,
       "slot_id": "day_128_the_mechanical_monsters_1941_s_p2",
       "base_slug": "the_mechanical_monsters_1941_s",
       "work_title": "The Mechanical Monsters (1941) (short cartoon by the Fleischer Brothers)",
@@ -1462,7 +1543,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 55,
+      "day_number": 58,
       "slot_id": "day_130_la_r_volution_des_crabes_court_p1",
       "base_slug": "la_r_volution_des_crabes_court",
       "work_title": "La R\u00e9volution des Crabes - Court m\u00e9trage d'animation - de Arthur de Pins",
@@ -1489,7 +1570,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 56,
+      "day_number": 59,
       "slot_id": "day_132_krazy_kat_bugologist_1916_p1",
       "base_slug": "krazy_kat_bugologist_1916",
       "work_title": "Krazy Kat: Bugologist (1916)",
@@ -1516,7 +1597,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 57,
+      "day_number": 60,
       "slot_id": "day_133_ep14_colony_finale_fanmade_p1",
       "base_slug": "ep14_colony_finale_fanmade",
       "work_title": "EP14 Colony - Finale FanMade",
@@ -1543,7 +1624,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 58,
+      "day_number": 61,
       "slot_id": "day_139_out_of_the_inkwell_koko_the_cl_p1",
       "base_slug": "out_of_the_inkwell_koko_the_cl",
       "work_title": "Out of the Inkwell - Koko The Clown - A trip to Mars",
@@ -1570,7 +1651,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 59,
+      "day_number": 62,
       "slot_id": "day_144_doggone_tired_1949_p1",
       "base_slug": "doggone_tired_1949",
       "work_title": "Doggone Tired (1949)",
@@ -1597,7 +1678,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 60,
+      "day_number": 63,
       "slot_id": "day_147_twin_islands_court_m_trage_ani_p1",
       "base_slug": "twin_islands_court_m_trage_ani",
       "work_title": "Twin Islands | Court-m\u00e9trage Animation 3D | RUBIKA Animation 2017",
@@ -1624,7 +1705,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 61,
+      "day_number": 64,
       "slot_id": "day_150_ep15_colony_finale_fanmade_p1",
       "base_slug": "ep15_colony_finale_fanmade",
       "work_title": "EP15 Colony - Finale FanMade",
@@ -1651,7 +1732,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 62,
+      "day_number": 65,
       "slot_id": "day_157_observers_episode_10_ai_flatsc_p1",
       "base_slug": "observers_episode_10_ai_flatsc",
       "work_title": "Observers Episode 10 - AI - Flatscreen Version",
@@ -1678,7 +1759,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 63,
+      "day_number": 66,
       "slot_id": "day_165_moonbird_1959_p1",
       "base_slug": "moonbird_1959",
       "work_title": "Moonbird (1959)",
@@ -1705,7 +1786,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 64,
+      "day_number": 67,
       "slot_id": "day_166_moonbird_1959_p2",
       "base_slug": "moonbird_1959",
       "work_title": "Moonbird (1959)",
@@ -1732,7 +1813,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 65,
+      "day_number": 68,
       "slot_id": "day_167_observers_episode_12_money_fla_p1",
       "base_slug": "observers_episode_12_money_fla",
       "work_title": "Observers Episode 12 - Money - Flatscreen version",
@@ -1759,7 +1840,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 66,
+      "day_number": 69,
       "slot_id": "day_173_re_paration_de_l_adn_par_excis_p1",
       "base_slug": "re_paration_de_l_adn_par_excis",
       "work_title": "Re\u0301paration de l\u2019ADN par Excision Nucle\u0301otide (Animation 3D)",
@@ -1786,7 +1867,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 67,
+      "day_number": 70,
       "slot_id": "day_184_the_sand_castle_p1",
       "base_slug": "the_sand_castle",
       "work_title": "The Sand Castle",
@@ -1813,7 +1894,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 68,
+      "day_number": 71,
       "slot_id": "day_185_the_sand_castle_p2",
       "base_slug": "the_sand_castle",
       "work_title": "The Sand Castle",
@@ -1840,7 +1921,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 69,
+      "day_number": 72,
       "slot_id": "day_192_the_airship_destroyer_1909_p1",
       "base_slug": "the_airship_destroyer_1909",
       "work_title": "The Airship Destroyer (1909)",
@@ -1867,7 +1948,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 70,
+      "day_number": 73,
       "slot_id": "day_193_j_pop_3d_animation_film_4_p1",
       "base_slug": "j_pop_3d_animation_film_4",
       "work_title": "J-pop 3D animation film 4",
@@ -1894,7 +1975,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 71,
+      "day_number": 74,
       "slot_id": "day_194_2_wet_crew_3d_dream_p1",
       "base_slug": "2_wet_crew_3d_dream",
       "work_title": "2 Wet Crew: 3D Dream",
@@ -1921,7 +2002,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 72,
+      "day_number": 75,
       "slot_id": "day_200_j_pop_3d_animation_video_3_p1",
       "base_slug": "j_pop_3d_animation_video_3",
       "work_title": "J-pop 3D animation video 3",
@@ -1948,7 +2029,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 73,
+      "day_number": 76,
       "slot_id": "day_201_lucky_you_1956_coca_cola_co_sp_p1",
       "base_slug": "lucky_you_1956_coca_cola_co_sp",
       "work_title": "\"LUCKY YOU\"  1956 COCA COLA CO. SPONSORED CHILD & HOME SAFETY FILM 46124",
@@ -1975,7 +2056,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 74,
+      "day_number": 77,
       "slot_id": "day_202_lucky_you_1956_coca_cola_co_sp_p2",
       "base_slug": "lucky_you_1956_coca_cola_co_sp",
       "work_title": "\"LUCKY YOU\"  1956 COCA COLA CO. SPONSORED CHILD & HOME SAFETY FILM 46124",
@@ -2002,7 +2083,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 75,
+      "day_number": 78,
       "slot_id": "day_203_lucky_you_1956_coca_cola_co_sp_p3",
       "base_slug": "lucky_you_1956_coca_cola_co_sp",
       "work_title": "\"LUCKY YOU\"  1956 COCA COLA CO. SPONSORED CHILD & HOME SAFETY FILM 46124",
@@ -2029,7 +2110,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 76,
+      "day_number": 79,
       "slot_id": "day_204_wwii_chuck_jones_cartoon_point_p1",
       "base_slug": "wwii_chuck_jones_cartoon_point",
       "work_title": "WWII CHUCK JONES CARTOON  \"POINT RATIONING OF FOODS\"  77354",
@@ -2056,7 +2137,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 77,
+      "day_number": 80,
       "slot_id": "day_205_heritage_1940s_civics_toleranc_p1",
       "base_slug": "heritage_1940s_civics_toleranc",
       "work_title": "\u201cHERITAGE\u201d 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094",
@@ -2083,7 +2164,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 78,
+      "day_number": 81,
       "slot_id": "day_206_hollywood_canteen_private_snaf_p1",
       "base_slug": "hollywood_canteen_private_snaf",
       "work_title": "\" HOLLYWOOD CANTEEN \"  \" PRIVATE SNAFU IN THE CHOWHOUND \" WWII SHORT FILM & CARTOON 45624",
@@ -2110,7 +2191,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 79,
+      "day_number": 82,
       "slot_id": "day_207_hollywood_canteen_private_snaf_p2",
       "base_slug": "hollywood_canteen_private_snaf",
       "work_title": "\" HOLLYWOOD CANTEEN \"  \" PRIVATE SNAFU IN THE CHOWHOUND \" WWII SHORT FILM & CARTOON 45624",
@@ -2137,7 +2218,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 80,
+      "day_number": 83,
       "slot_id": "day_208_1945_private_snafu_wwii_cartoo_p1",
       "base_slug": "1945_private_snafu_wwii_cartoo",
       "work_title": "1945 PRIVATE SNAFU WWII CARTOON  \" A FEW QUICK FACTS ABOUT FEAR \"  95904a",
@@ -2164,7 +2245,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 81,
+      "day_number": 84,
       "slot_id": "day_041_gulliver_s_travels_p1",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2191,7 +2272,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 82,
+      "day_number": 85,
       "slot_id": "day_042_gulliver_s_travels_p2",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2218,7 +2299,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 83,
+      "day_number": 86,
       "slot_id": "day_043_gulliver_s_travels_p3",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2245,7 +2326,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 84,
+      "day_number": 87,
       "slot_id": "day_044_gulliver_s_travels_p4",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2272,7 +2353,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 85,
+      "day_number": 88,
       "slot_id": "day_045_gulliver_s_travels_p5",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2299,7 +2380,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 86,
+      "day_number": 89,
       "slot_id": "day_046_gulliver_s_travels_p6",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2326,7 +2407,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 87,
+      "day_number": 90,
       "slot_id": "day_047_gulliver_s_travels_p7",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2353,7 +2434,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 88,
+      "day_number": 91,
       "slot_id": "day_048_gulliver_s_travels_p8",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2380,7 +2461,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 89,
+      "day_number": 92,
       "slot_id": "day_049_gulliver_s_travels_p9",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2407,7 +2488,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 90,
+      "day_number": 93,
       "slot_id": "day_050_gulliver_s_travels_p10",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2434,7 +2515,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 91,
+      "day_number": 94,
       "slot_id": "day_051_gulliver_s_travels_p11",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2461,7 +2542,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 92,
+      "day_number": 95,
       "slot_id": "day_052_gulliver_s_travels_p12",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2488,7 +2569,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 93,
+      "day_number": 96,
       "slot_id": "day_110_accordion_joe_1930_p1",
       "base_slug": "accordion_joe_1930",
       "work_title": "Accordion Joe (1930)",
@@ -2515,7 +2596,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 94,
+      "day_number": 97,
       "slot_id": "day_115_the_bandmaster_1931_p1",
       "base_slug": "the_bandmaster_1931",
       "work_title": "The Bandmaster (1931)",
@@ -2542,7 +2623,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 95,
+      "day_number": 98,
       "slot_id": "day_116_cinderella_laugh_o_gram_1922_p1",
       "base_slug": "cinderella_laugh_o_gram_1922",
       "work_title": "Cinderella Laugh-O-Gram (1922)",
@@ -2569,7 +2650,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 96,
+      "day_number": 99,
       "slot_id": "day_122_barnacle_bill_1930_p1",
       "base_slug": "barnacle_bill_1930",
       "work_title": "Barnacle Bill (1930)",
@@ -2591,87 +2672,6 @@
       "viral_hook_angle": "Watch Barnacle Bill (1930) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": false,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 97,
-      "slot_id": "day_097_popeye_gopher_spinach_p1",
-      "base_slug": "popeye_gopher_spinach",
-      "work_title": "Popeye: Gopher Spinach",
-      "year": 1954,
-      "part_number": 1,
-      "total_parts": 3,
-      "source_provider": "archive_org",
-      "runner_target": "github_actions",
-      "license": "public_domain",
-      "license_url": "http://creativecommons.org/licenses/publicdomain/",
-      "source_page_url": "https://archive.org/details/Popeye_Gopher_Spinach_1954_871",
-      "video_url": "https://archive.org/download/Popeye_Gopher_Spinach_1954_871/Popeye_Gopher_Spinach.avi",
-      "srt_url": "",
-      "attribution_text": "Popeye: Gopher Spinach (1954) by Famous Studios / Paramount Pictures. U.S. Public Domain (copyright unrenewed in 1982). Source: Internet Archive (Popeye_Gopher_Spinach_1954_871).",
-      "duration_sec": 387.22,
-      "likes": 0,
-      "views": 0,
-      "editorial_score": 88.5,
-      "viral_hook_angle": "Popeye: Gopher Spinach (1954) Part 1/3 \u2014 Restored HD",
-      "exclude_head_sec": 0.0,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 98,
-      "slot_id": "day_098_popeye_gopher_spinach_p2",
-      "base_slug": "popeye_gopher_spinach",
-      "work_title": "Popeye: Gopher Spinach",
-      "year": 1954,
-      "part_number": 2,
-      "total_parts": 3,
-      "source_provider": "archive_org",
-      "runner_target": "github_actions",
-      "license": "public_domain",
-      "license_url": "http://creativecommons.org/licenses/publicdomain/",
-      "source_page_url": "https://archive.org/details/Popeye_Gopher_Spinach_1954_871",
-      "video_url": "https://archive.org/download/Popeye_Gopher_Spinach_1954_871/Popeye_Gopher_Spinach.avi",
-      "srt_url": "",
-      "attribution_text": "Popeye: Gopher Spinach (1954) by Famous Studios / Paramount Pictures. U.S. Public Domain (copyright unrenewed in 1982). Source: Internet Archive (Popeye_Gopher_Spinach_1954_871).",
-      "duration_sec": 387.22,
-      "likes": 0,
-      "views": 0,
-      "editorial_score": 88.5,
-      "viral_hook_angle": "Popeye: Gopher Spinach (1954) Part 2/3 \u2014 Restored HD",
-      "exclude_head_sec": 0.0,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 99,
-      "slot_id": "day_099_popeye_gopher_spinach_p3",
-      "base_slug": "popeye_gopher_spinach",
-      "work_title": "Popeye: Gopher Spinach",
-      "year": 1954,
-      "part_number": 3,
-      "total_parts": 3,
-      "source_provider": "archive_org",
-      "runner_target": "github_actions",
-      "license": "public_domain",
-      "license_url": "http://creativecommons.org/licenses/publicdomain/",
-      "source_page_url": "https://archive.org/details/Popeye_Gopher_Spinach_1954_871",
-      "video_url": "https://archive.org/download/Popeye_Gopher_Spinach_1954_871/Popeye_Gopher_Spinach.avi",
-      "srt_url": "",
-      "attribution_text": "Popeye: Gopher Spinach (1954) by Famous Studios / Paramount Pictures. U.S. Public Domain (copyright unrenewed in 1982). Source: Internet Archive (Popeye_Gopher_Spinach_1954_871).",
-      "duration_sec": 387.22,
-      "likes": 0,
-      "views": 0,
-      "editorial_score": 88.5,
-      "viral_hook_angle": "Popeye: Gopher Spinach (1954) Part 3/3 \u2014 Restored HD",
-      "exclude_head_sec": 0.0,
-      "pd_verified_by_human": true,
       "artifact_run_id": null,
       "artifact_name": null,
       "status": "scheduled"

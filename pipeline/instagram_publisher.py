@@ -122,6 +122,74 @@ def _meta_error_detail(resp: requests.Response, secrets: list[str]) -> str:
     return _redact_secrets(f"HTTP {resp.status_code}: {resp.text[:300]}", secrets)
 
 
+_LICENSE_URL_PAREN_RE = re.compile(
+    r"\s*\(\s*https?://(?:www\.)?creativecommons\.org/[^\s)]*\s*\)",
+    re.IGNORECASE,
+)
+_LICENSE_LINE_RE = re.compile(
+    r"(?im)^\s*(?:licen[cs]e\s*(?:page|url|link)?\s*[:\-]\s*https?://\S+|https?://(?:www\.)?creativecommons\.org/\S+)\s*$"
+)
+_BARE_LICENSE_URL_RE = re.compile(
+    r"(?i)\s*(?:licen[cs]e\s*(?:page|url|link)?\s*[:\-]\s*)?https?://(?:www\.)?creativecommons\.org/[^\s)\]]+"
+)
+_ORIGINAL_LINK_RE = re.compile(
+    r"(?i)\s*(?:original(?:\s+video(?:\s+file)?)?|source(?:\s+(?:video|file|page|url|link))?|watch\s+original|download)\s*[:\-]\s*https?://[^\s)\]]+\.?"
+)
+_RAW_VIDEO_URL_RE = re.compile(
+    r"(?i)\s*\(?\s*https?://(?:"
+    r"[^\s)\]]+\.(?:mp4|webm|mov|mkv|avi|m4v|m3u8)(?:\?[^\s)\]]*)?|"
+    r"(?:www\.)?(?:video\.blender\.org|archive\.org|upload\.wikimedia\.org|commons\.wikimedia\.org|durian\.blender\.org|peertube\.[^\s/)]+|tube\.[^\s/)]+)/[^\s)\]]*"
+    r")\s*\)?"
+)
+_SOURCE_HOST_PAREN_RE = re.compile(
+    r"\s*\(\s*(?:video\.blender\.org|peertube\.[a-z0-9.-]+|tube\.[a-z0-9.-]+|archive\.org|commons\.wikimedia\.org)\s*\)",
+    re.IGNORECASE,
+)
+_ANY_URL_RE = re.compile(r"(?i)\s*\(?\s*https?://[^\s)\]]+\s*\)?")
+_COMMENT_META_LINE_RE = re.compile(
+    r"(?im)^\s*(?:(?:(?:🎬\s*)?film|credits?|source|original(?:\s+video)?|licen[cs]e(?:\s+page)?)\s*[:\-].*|(?:🎙️?\s*)?narration\s+generated\b.*)$"
+)
+
+
+def strip_license_and_source_links(text: str) -> str:
+    """Remove license page URLs and original video file links while keeping clean text credits."""
+    raw = str(text or "")
+    if not raw.strip():
+        return ""
+    cleaned = _LICENSE_LINE_RE.sub("", raw)
+    cleaned = _LICENSE_URL_PAREN_RE.sub("", cleaned)
+    cleaned = _BARE_LICENSE_URL_RE.sub("", cleaned)
+    cleaned = _ORIGINAL_LINK_RE.sub("", cleaned)
+    cleaned = _RAW_VIDEO_URL_RE.sub("", cleaned)
+    cleaned = _SOURCE_HOST_PAREN_RE.sub("", cleaned)
+    out_lines: list[str] = []
+    for line in cleaned.splitlines():
+        line = re.sub(r"[ \t]{2,}", " ", line).strip()
+        line = re.sub(r"\s+([.,;:])", r"\1", line)
+        line = re.sub(r"\(\s*\)", "", line).strip()
+        line = re.sub(r"^(?:🎬\s*Film|Source|Original|Licen[cs]e(?:\s+page)?)\s*[:\-]\s*[.,;]*$", "", line, flags=re.IGNORECASE).strip()
+        out_lines.append(line)
+    joined = "\n".join(out_lines)
+    joined = re.sub(r"\n{3,}", "\n\n", joined)
+    return joined.strip()
+
+
+def sanitize_first_comment(text: str, max_len: int = 280) -> str:
+    """Keep auto first-comments crisp and funny: strip all URLs, license lines, and attribution boilerplate."""
+    cleaned = strip_license_and_source_links(text)
+    if not cleaned:
+        return ""
+    cleaned = _COMMENT_META_LINE_RE.sub("", cleaned)
+    cleaned = _ANY_URL_RE.sub("", cleaned)
+    cleaned = re.sub(r"(?i)\s*(?:licen[cs]e|licence)\s*[:\-]\s*cc[\w\s.\-/]*\.?", "", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    cleaned = re.sub(r"\s+([.,;!?])", r"\1", cleaned)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+    if len(cleaned) > max_len:
+        cleaned = cleaned[:max_len].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return cleaned
+
+
 def build_instagram_caption(
     meta: dict[str, Any],
     config: dict[str, Any] | None = None,
@@ -129,9 +197,9 @@ def build_instagram_caption(
     """Build a crisp, 2,200-char-safe Instagram Reels caption with 3-5 focused niche hashtags."""
     ig_cfg = (config or {}).get("publishing", {}).get("instagram", {})
     max_tags = int(ig_cfg.get("max_hashtags", 5))
-    custom_ig_caption = str(meta.get("instagram_caption") or "").strip()
+    custom_ig_caption = strip_license_and_source_links(str(meta.get("instagram_caption") or ""))
     title = str(meta.get("title") or "").strip()
-    desc = str(meta.get("description") or "").strip()
+    desc = strip_license_and_source_links(str(meta.get("description") or ""))
     raw_tags = meta.get("instagram_hashtags") or meta.get("hashtags") or []
 
     spam_tags = {"#fyp", "#viral", "#foryou", "#foryoupage", "#explorepage"}
@@ -145,7 +213,7 @@ def build_instagram_caption(
         if len(clean_tags) >= max_tags:
             break
 
-    default_tags = ["#MovieRecap", "#AnimatedShort", "#PlotTwist", "#KikosReel", "#ShortFilm"]
+    default_tags = ["#MovieRecap", "#AnimatedShort", "#KikosReel", "#CartoonRoast", "#ShortFilm"]
     for dt_tag in default_tags:
         if len(clean_tags) >= max_tags:
             break
@@ -401,7 +469,18 @@ def inspect_and_refresh_token(
         data_exp = int(dbg.get("data_access_expires_at") or 0)
         tok_type = str(dbg.get("type") or "USER").upper()
         status["meta_type"] = tok_type
-        status["scopes"] = dbg.get("scopes", [])
+        scopes_list = list(dbg.get("scopes", []) or [])
+        status["scopes"] = scopes_list
+        if scopes_list:
+            has_comment_scope = bool(
+                {"instagram_manage_comments", "instagram_business_manage_comments"} & set(scopes_list)
+            )
+            status["comment_scope_ok"] = has_comment_scope
+            if not has_comment_scope:
+                log.warning(
+                    "Instagram token lacks comment-posting scope (`instagram_manage_comments`); "
+                    "Reels will publish fine, but auto first-comments will be skipped until re-authorized."
+                )
 
         # System User never-expiring token (expires_at == 0)
         if expires_at == 0:
@@ -842,7 +921,7 @@ def publish_instagram_reel(
 
     first_comment_status = "skipped"
     first_comment_id = ""
-    pinned_comment = str(meta.get("pinned_comment") or "").strip()
+    pinned_comment = sanitize_first_comment(str(meta.get("pinned_comment") or ""))
     if pinned_comment and media_id and _CONTAINER_ID_RE.match(media_id):
         try:
             comm_url = _validate_meta_url(f"https://{api_host}/{api_version}/{media_id}/comments")
@@ -858,9 +937,21 @@ def publish_instagram_reel(
                 log.info("Posted viral debate-starter first comment on IG Reel %s.", media_id)
             else:
                 first_comment_status = "unavailable"
+                err_detail = _meta_error_detail(r_comm, secrets)
+                need_scope = (
+                    "instagram_business_manage_comments"
+                    if api_host == "graph.instagram.com"
+                    else "instagram_manage_comments"
+                )
+                hint = (
+                    f" — re-mint IG_ACCESS_TOKEN with `{need_scope}` permission"
+                    if ("code=10" in err_detail or "permission" in err_detail.lower())
+                    else ""
+                )
                 log.warning(
-                    "IG first comment skipped (%s); Reel itself published cleanly.",
-                    _meta_error_detail(r_comm, secrets),
+                    "IG first comment skipped (%s%s); Reel itself published cleanly.",
+                    err_detail,
+                    hint,
                 )
         except Exception as exc:
             first_comment_status = "unavailable"

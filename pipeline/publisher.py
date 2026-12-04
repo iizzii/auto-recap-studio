@@ -271,7 +271,8 @@ def _publish_telegram(
 
     max_mb = float(config.get("publishing", {}).get("telegram", {}).get("max_video_mb", 50))
     base = f"https://api.telegram.org/bot{token}"
-    caption = f"{meta['title']}\n\n{meta['description'][:700]}"
+    clean_tg_desc = instagram_publisher.strip_license_and_source_links(str(meta.get("description") or ""))
+    caption = f"{meta['title']}\n\n{clean_tg_desc[:700]}"
     if r2_url:
         caption += f"\n\nDownload: {r2_url}"
 
@@ -461,8 +462,9 @@ def retire_youtube_video(video_id: str) -> dict[str, Any]:
 
 
 def _post_youtube_first_comment(yt: Any, video_id: str, pinned_comment: str) -> str:
-    """Post the viral debate-starter first comment on a public YouTube video."""
-    if not video_id or not pinned_comment:
+    """Post the crisp, funny first comment on a public YouTube video (no URLs/license text)."""
+    clean_comment = instagram_publisher.sanitize_first_comment(pinned_comment)
+    if not video_id or not clean_comment:
         return "skipped"
     client = yt or _build_youtube_client()
     if client is None:
@@ -474,7 +476,7 @@ def _post_youtube_first_comment(yt: Any, video_id: str, pinned_comment: str) -> 
                 "snippet": {
                     "videoId": video_id,
                     "topLevelComment": {
-                        "snippet": {"textOriginal": pinned_comment[:10000]},
+                        "snippet": {"textOriginal": clean_comment[:10000]},
                     },
                 }
             },
@@ -482,7 +484,13 @@ def _post_youtube_first_comment(yt: Any, video_id: str, pinned_comment: str) -> 
         log.info("Posted viral debate-starter first comment on YouTube video %s.", video_id)
         return "posted"
     except Exception as exc:
-        log.warning("YouTube first comment skipped (%s); video uploaded cleanly.", str(exc)[:180])
+        err_str = str(exc)[:180]
+        hint = (
+            " — re-mint YT_REFRESH_TOKEN with scope `https://www.googleapis.com/auth/youtube.force-ssl`"
+            if ("403" in err_str or "insufficient" in err_str.lower() or "scope" in err_str.lower())
+            else ""
+        )
+        log.warning("YouTube first comment skipped (%s%s); video uploaded cleanly.", err_str, hint)
         return "unavailable"
 
 
@@ -529,10 +537,11 @@ def _publish_youtube(
     if use_publish_at:
         status_payload["publishAt"] = str(publish_at_utc)
 
+    clean_desc = instagram_publisher.strip_license_and_source_links(str(meta.get("description") or ""))
     body = {
         "snippet": {
             "title": meta["title"][:100],
-            "description": meta["description"][:5000],
+            "description": clean_desc[:5000],
             "tags": clean_tags,
             "categoryId": str(yt_cfg.get("category_id", "1")),
             "defaultLanguage": default_lang,

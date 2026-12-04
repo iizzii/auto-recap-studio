@@ -2058,6 +2058,11 @@ def _publish_rendered_part_files(
             ):
                 if isinstance(raw_pkg.get(field), str):
                     raw_pkg[field] = chapter_commentator.strip_release_clock_time(raw_pkg[field])
+            for desc_field in ("youtube_description", "instagram_caption"):
+                if isinstance(raw_pkg.get(desc_field), str):
+                    raw_pkg[desc_field] = instagram_publisher.strip_license_and_source_links(raw_pkg[desc_field])
+            if isinstance(raw_pkg.get("pinned_comment"), str):
+                raw_pkg["pinned_comment"] = instagram_publisher.sanitize_first_comment(raw_pkg["pinned_comment"])
             viral_pkg = viral_packager.ViralPackage(**raw_pkg)
             work_title = str(getattr(rights_rec, "work_title", "") or slug.replace("_", " ").title())
             attribution = str(getattr(rights_rec, "attribution_text", "") or "").strip()

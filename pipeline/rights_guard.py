@@ -309,14 +309,9 @@ def build_attribution_block(
     if isinstance(record, dict):
         record = RightsRecord(**record)
     license_label = record.license.replace("_", " ").upper()
-    license_ref = f" ({record.license_url})" if record.license_url else ""
 
     lines: list[str] = [
-        (
-            f'Source: "{record.work_title}" by {record.creator} '
-            f"({record.year}), {license_label}{license_ref}. "
-            f"Original: {record.source_page_url}."
-        ),
+        f'Source: "{record.work_title}" by {record.creator} ({record.year}), {license_label}.',
         (
             "Narration, selection, editing, and commentary created for "
             "this channel. Narration generated with text-to-speech."

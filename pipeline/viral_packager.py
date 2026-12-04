@@ -111,33 +111,32 @@ def _build_fallback_viral_package(
     yt_title = f"{title_case_head[:58]} 😱{part_badge} #shorts"[:98]
 
     ig_hook = (
-        f"{title_case_head}… wait till the final 5 seconds 💀🎬"
-        if len(title_case_head) <= 55
-        else f"{title_case_head[:68]}… 💀🎬"
+        f"{title_case_head}… zero survival instincts 💀"
+        if len(title_case_head) <= 52
+        else f"{title_case_head[:64]}… 💀"
     )
     debate_q = (
-        "Be honest — would you run straight back or try to fight them? 👀👇"
+        "Be real — are you sprinting away or throwing hands here? 😂👇"
         if genre in ("horror_comedy", "action_scifi")
-        else "Be honest — what would YOU have done in that exact moment? 👀👇"
+        else "Who's actually the villain here — be honest 😂👇"
     )
     follow_line = (
-        f"🔔 Follow @kikosreel — Part {part + 1}/{total_parts} drops TOMORROW!"
+        f"Part {part + 1}/{total_parts} drops tomorrow — follow @kikosreel 🐱"
         if total_parts > 1 and part < total_parts
-        else "🔔 Follow @kikosreel — a brand-new animated film commentary drops EVERY DAY!"
+        else "New animated roast drops tomorrow — follow @kikosreel 🐱"
     )
     sub_line = (
-        f"🔔 Subscribe to @kikosreel — Part {part + 1}/{total_parts} drops TOMORROW!"
+        f"Part {part + 1}/{total_parts} drops tomorrow — subscribe to @kikosreel 🐱"
         if total_parts > 1 and part < total_parts
-        else "🔔 Subscribe to @kikosreel — new animated short film commentary EVERY DAY!"
+        else "New animated roast drops tomorrow — subscribe to @kikosreel 🐱"
     )
-    save_line = "💾 Save this so you don't lose the series & send it to a friend who loves wild plot twists!"
 
     slug_tag = "#" + _clean_tag_word(work_title.title())
     ig_tags = [
         slug_tag if len(slug_tag) > 2 else "#ShortFilm",
         "#MovieRecap",
         "#AnimatedShort",
-        "#PlotTwist",
+        "#CartoonRoast",
         "#KikosReel",
     ]
     yt_tags = [
@@ -146,7 +145,7 @@ def _build_fallback_viral_package(
         "movie recap",
         "animated short film",
         "3d animation",
-        "plot twist",
+        "cartoon roast",
         "movie commentary",
         "short film explained",
         "kikos reel",
@@ -155,44 +154,37 @@ def _build_fallback_viral_package(
         genre.replace("_", " "),
     ]
 
-    yt_desc_blocks = [
-        ig_hook,
-        debate_q,
-        sub_line,
-    ]
-    if cliffhanger.strip():
-        yt_desc_blocks.append(cliffhanger.strip())
-    if attribution_text.strip():
-        yt_desc_blocks.append(attribution_text.strip())
-    yt_desc_blocks.append("Narration generated with text-to-speech.")
+    from pipeline.instagram_publisher import sanitize_first_comment, strip_license_and_source_links
 
-    ig_cap_blocks = [
-        ig_hook,
-        debate_q,
-        f"{follow_line}\n{save_line}",
-    ]
-    if attribution_text.strip():
-        ig_cap_blocks.append(f"🎬 Film: {attribution_text.strip()}")
+    clean_attr = strip_license_and_source_links(attribution_text)
 
-    pinned = (
+    yt_desc_blocks = [ig_hook, debate_q, sub_line]
+    if clean_attr:
+        yt_desc_blocks.append(f"🎬 {clean_attr}")
+
+    ig_cap_blocks = [ig_hook, debate_q, follow_line]
+    if clean_attr:
+        ig_cap_blocks.append(f"🎬 {clean_attr}")
+
+    pinned = sanitize_first_comment(
         f"{debate_q} "
         + (
-            f"Part {part + 1}/{total_parts} drops tomorrow — hit follow/subscribe so it hits your feed! 🐱🔥"
+            f"Part {part + 1}/{total_parts} drops tomorrow 👀🐱"
             if total_parts > 1 and part < total_parts
-            else "Drop your rating 1–10 below & follow for tomorrow's new film! 🐱🔥"
+            else "Drop your verdict below — new cartoon roast tomorrow 👀🐱"
         )
     )
     mid_prompt = (
         "💬 WOULD YOU SURVIVE THIS?"
         if genre in ("horror_comedy", "action_scifi")
-        else "💬 WOULD YOU DO THE SAME?"
+        else "💬 WHO'S ACTUALLY WRONG HERE?"
     )
     return ViralPackage(
         youtube_title=yt_title,
-        youtube_description="\n\n".join(yt_desc_blocks),
+        youtube_description=strip_license_and_source_links("\n\n".join(yt_desc_blocks)),
         youtube_tags=yt_tags,
         instagram_hook_line=ig_hook,
-        instagram_caption="\n\n".join(ig_cap_blocks),
+        instagram_caption=strip_license_and_source_links("\n\n".join(ig_cap_blocks)),
         instagram_hashtags=ig_tags,
         pinned_comment=pinned,
         mid_video_prompt=mid_prompt,
@@ -213,7 +205,7 @@ def generate_viral_package(
     config: dict[str, Any],
     mock_llm: bool = False,
 ) -> ViralPackage:
-    """Generate high-CTR, high-engagement YouTube Shorts & Instagram Reels viral copy via Gemini."""
+    """Generate crisp, funny, high-CTR YouTube Shorts & Instagram Reels viral copy via Gemini."""
     fallback = _build_fallback_viral_package(
         work_title, part, total_parts, headline, cliffhanger, attribution_text, genre
     )
@@ -224,11 +216,11 @@ def generate_viral_package(
     next_note = (
         f"Part {part + 1}/{total_parts} drops tomorrow. NEVER mention any specific clock time or timezone (NO '7 PM', 'at 7', or 'IST')."
         if total_parts > 1 and part < total_parts
-        else "This is the finale; a brand-new film drops tomorrow. NEVER mention any specific clock time or timezone."
+        else "This is the finale; a brand-new cartoon drops tomorrow. NEVER mention any specific clock time or timezone."
     )
-    prompt = f"""You are an elite viral growth strategist for YouTube Shorts and Instagram Reels (@kikosreel — a charismatic 3D orange cat host named Kiko reacting to indie 3D & classic animated short films).
+    prompt = f"""You are Kiko (@kikosreel) — a razor-sharp, hilarious 3D orange cat roasting animated short films on YouTube Shorts and Instagram Reels.
 
-Write MAXIMUM-ENGAGEMENT, HIGH-CTR viral packaging for this video:
+Write CRISP, SUPER FUNNY viral copy for this reel (NO walls of text, NO corporate/AI clichés, NO URLs or links anywhere!):
 - Film: {work_title} ({genre})
 - Episode: {part_desc}
 - Next Episode Rule: {next_note}
@@ -237,22 +229,26 @@ Write MAXIMUM-ENGAGEMENT, HIGH-CTR viral packaging for this video:
 - Kiko's Commentary Lines:
 {cues_text[:1800]}
 
-STRICT VIRALITY RULES:
-1. youtube_title: 45-68 chars, intense CURIOSITY GAP (make viewers NEED to click/watch), 1-2 expressive emojis, include "(Part {part}/{total_parts})" if multi-part + "#shorts". NEVER start with a boring title like "{work_title} Part 1".
-2. instagram_hook_line: <= 88 chars! Must sit ABOVE Instagram's "...more" fold and trigger immediate intrigue/shock about the EXACT plot twist in this episode.
-3. debate_question: ONE razor-sharp, specific binary debate question tied directly to a character's dumb decision or wild moment in this episode so viewers flood the comments arguing! (Example: "Be honest — are you running back to the bus or fighting the mushroom grandpa? 👀🍄")
-4. seo_summary: 1-2 natural-language searchable sentences describing the animated short film & Kiko's commentary (helps Instagram Search & YouTube Search index the video).
-5. pinned_comment: Friendly, provocative 1-2 sentence first comment from Kiko asking the debate question + teasing tomorrow's drop (STRICTLY NO specific clock time or timezone — only say "tomorrow")!
-6. mid_video_prompt: Ultra-short 3 to 5 ALL-CAPS words starting with "💬 " for a subtle on-screen comment badge (e.g. "💬 WOULD YOU RUN OR FIGHT?").
-7. outro_spoken_cta: 12 to 18 punchy words for Kiko to SPEAK aloud at the very end!
-   - If Part {part} < {total_parts}: MUST explicitly tell viewers to "hit follow for Part {part + 1}" and tease the cliffhanger + "dropping tomorrow" (NEVER mention any specific clock time or timezone like "7 PM", "at 7", or "IST")!
-   - If final part: MUST ask viewers to rate the twist 1-10 in the comments AND hit follow for tomorrow's film (NEVER mention any clock time or timezone)!
-8. youtube_tags: 10-14 high-volume search tags (no # symbols).
-9. instagram_hashtags: EXACTLY 5 tight niche hashtags (NO generic spam like #fyp #viral #explorepage). Always include #KikosReel and #MovieRecap.
+STRICT RULES:
+- BANNED AI CLICHÉS (never use): "OSHA", "insurance", "plot twist", "what could go wrong", "peace was never an option", "terminal velocity", "collective heart attack", "living rent free", "let that sink in", "not on my bingo card", "FAFO".
+- ZERO URLs, ZERO license pages, ZERO original video links, ZERO clock times/timezones.
+1. youtube_title: 40-66 chars, punchy curiosity gap or funny visual hook, 1-2 emojis, include "(Part {part}/{total_parts})" if multi-part + "#shorts". NEVER write a dry title like "{work_title} Part 1".
+2. instagram_hook_line: <= 78 chars! One snappy, laugh-out-loud opener visible above Instagram's "...more" fold.
+3. debate_question: ONE super short, funny comment-bait question (8-16 words) mocking the dumbest choice or asking viewers to pick a side (NO generic "Be honest, what would you do?").
+4. seo_summary: ONE crisp, funny searchable sentence (<= 18 words) naming the short film — NO dry essay!
+5. pinned_comment: **SUPER FUNNY, CRISP 1-sentence first comment from Kiko (10-22 words max!)** that reads like the #1 most-liked comment on a viral Reel — tease the funniest moment, spark funny replies, and lightly tease tomorrow's drop if multi-part. STRICTLY ZERO links, ZERO license/credit text, ZERO robotic promos, ZERO clock times!
+6. mid_video_prompt: Ultra-short 3 to 5 ALL-CAPS words starting with "💬 " tied to THIS exact gag.
+7. outro_spoken_cta: 10 to 16 punchy words for Kiko to SPEAK aloud at the end!
+   - If Part {part} < {total_parts}: tell viewers to follow for Part {part + 1} dropping tomorrow (NO clock time!).
+   - If final part: funny verdict CTA matched to the real ending + follow for tomorrow's film (NO clock time!).
+8. youtube_tags: 10-14 tight search tags (no # symbols).
+9. instagram_hashtags: EXACTLY 5 tight niche hashtags (NO #fyp #viral #explorepage #PlotTwist unless there is a real twist). Always include #KikosReel and #MovieRecap.
 
 Return ONLY valid JSON matching the schema."""
 
     try:
+        from pipeline.instagram_publisher import sanitize_first_comment, strip_license_and_source_links
+
         raw = chapter_commentator.call_gemini_structured(
             prompt=prompt,
             images=[],
@@ -267,34 +263,32 @@ Return ONLY valid JSON matching the schema."""
             yt_title = f"{yt_title} #shorts"
         yt_title = yt_title[:98]
 
-        hook = chapter_commentator.strip_release_clock_time(wire.instagram_hook_line.strip())[:120]
-        debate = chapter_commentator.strip_release_clock_time(wire.debate_question.strip())
-        seo = chapter_commentator.strip_release_clock_time(wire.seo_summary.strip())
+        hook = strip_license_and_source_links(chapter_commentator.strip_release_clock_time(wire.instagram_hook_line.strip()))[:110]
+        debate = strip_license_and_source_links(chapter_commentator.strip_release_clock_time(wire.debate_question.strip()))
+        seo = strip_license_and_source_links(chapter_commentator.strip_release_clock_time(wire.seo_summary.strip()))
+        clean_attr = strip_license_and_source_links(attribution_text)
 
         follow_line = (
-            f"🔔 Follow @kikosreel — Part {part + 1}/{total_parts} drops TOMORROW!"
+            f"Part {part + 1}/{total_parts} drops tomorrow — follow @kikosreel 🐱"
             if total_parts > 1 and part < total_parts
-            else "🔔 Follow @kikosreel — a new animated film drops EVERY DAY!"
+            else "New cartoon roast tomorrow — follow @kikosreel 🐱"
         )
         sub_line = (
-            f"🔔 Subscribe to @kikosreel — Part {part + 1}/{total_parts} drops TOMORROW!"
+            f"Part {part + 1}/{total_parts} drops tomorrow — subscribe to @kikosreel 🐱"
             if total_parts > 1 and part < total_parts
-            else "🔔 Subscribe to @kikosreel — new animated short film commentary EVERY DAY!"
+            else "New cartoon roast tomorrow — subscribe to @kikosreel 🐱"
         )
-        save_line = "💾 Save this so you don't lose the series & send it to a friend who loves crazy twists!"
 
         yt_desc_blocks = [hook, debate, sub_line]
         if seo:
             yt_desc_blocks.append(seo)
-        if attribution_text.strip():
-            yt_desc_blocks.append(attribution_text.strip())
-        yt_desc_blocks.append("Narration generated with text-to-speech.")
+        if clean_attr:
+            yt_desc_blocks.append(f"🎬 {clean_attr}")
 
-        ig_cap_blocks = [hook, debate, f"{follow_line}\n{save_line}"]
-        if seo:
-            ig_cap_blocks.append(seo)
-        if attribution_text.strip():
-            ig_cap_blocks.append(f"🎬 Film: {attribution_text.strip()}")
+        # Keep Instagram caption ultra-crisp (hook + funny debate + 1-line follow + plain text credit, no URLs)
+        ig_cap_blocks = [hook, debate, follow_line]
+        if clean_attr:
+            ig_cap_blocks.append(f"🎬 {clean_attr}")
 
         ig_tags: list[str] = []
         seen: set[str] = set()
@@ -326,13 +320,15 @@ Return ONLY valid JSON matching the schema."""
         if not mid_prompt:
             mid_prompt = fallback.mid_video_prompt
 
-        pinned_clean = chapter_commentator.strip_release_clock_time(wire.pinned_comment.strip()) or fallback.pinned_comment
+        pinned_clean = sanitize_first_comment(
+            chapter_commentator.strip_release_clock_time(wire.pinned_comment.strip())
+        ) or fallback.pinned_comment
         return ViralPackage(
             youtube_title=yt_title,
-            youtube_description="\n\n".join(yt_desc_blocks),
+            youtube_description=strip_license_and_source_links("\n\n".join(yt_desc_blocks)),
             youtube_tags=yt_tags,
             instagram_hook_line=hook,
-            instagram_caption="\n\n".join(ig_cap_blocks),
+            instagram_caption=strip_license_and_source_links("\n\n".join(ig_cap_blocks)),
             instagram_hashtags=ig_tags,
             pinned_comment=pinned_clean,
             mid_video_prompt=mid_prompt,

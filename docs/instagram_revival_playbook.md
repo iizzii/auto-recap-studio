@@ -33,9 +33,11 @@ Meta offers **two** official token architectures. **Use Path A (Meta System User
      - Scopes / Permissions:
        - `instagram_basic`
        - `instagram_content_publish`
+       - `instagram_manage_comments` *(required for auto first-comment on Reels; use `instagram_business_manage_comments` for Instagram-Login `IG...` tokens)*
        - `pages_show_list`
        - `pages_read_engagement`
    - Copy the generated token (`EAA...`) — this is your **`IG_ACCESS_TOKEN`**.
+   - *(For **YouTube auto first-comments**, mint `YT_REFRESH_TOKEN` with BOTH `https://www.googleapis.com/auth/youtube.upload` AND `https://www.googleapis.com/auth/youtube.force-ssl`.)*
 
 ### Step 3: Get Your Numeric `IG_USER_ID` (30 seconds)
 In [Meta Graph API Explorer](https://developers.facebook.com/tools/explorer/) (paste your token) or via curl with header auth:

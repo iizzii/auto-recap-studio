@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at": "2026-11-29T09:15:00+00:00",
-  "total_slots": 99,
+  "total_slots": 85,
   "slots": [
     {
       "day_number": 1,
@@ -23,7 +23,7 @@
       "likes": 85000,
       "views": 500000,
       "editorial_score": 96.0,
-      "viral_hook_angle": "Sprite Fright Part 1/3 \u2014 Kiko's Reel",
+      "viral_hook_angle": "Sprite Fright Part 1/3 — Kiko's Reel",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 46192836393,
@@ -50,7 +50,7 @@
       "likes": 85000,
       "views": 500000,
       "editorial_score": 96.0,
-      "viral_hook_angle": "Sprite Fright Part 2/3 \u2014 Kiko's Reel",
+      "viral_hook_angle": "Sprite Fright Part 2/3 — Kiko's Reel",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 46192836393,
@@ -77,7 +77,7 @@
       "likes": 85000,
       "views": 500000,
       "editorial_score": 96.0,
-      "viral_hook_angle": "Sprite Fright Part 3/3 \u2014 Kiko's Reel",
+      "viral_hook_angle": "Sprite Fright Part 3/3 — Kiko's Reel",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 46362374074,
@@ -104,7 +104,7 @@
       "likes": 70000,
       "views": 400000,
       "editorial_score": 93.0,
-      "viral_hook_angle": "Big Buck Bunny Part 1/2 \u2014 Kiko's Reel",
+      "viral_hook_angle": "Big Buck Bunny Part 1/2 — Kiko's Reel",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 46680354032,
@@ -131,7 +131,7 @@
       "likes": 70000,
       "views": 400000,
       "editorial_score": 93.0,
-      "viral_hook_angle": "Big Buck Bunny Part 2/2 \u2014 Kiko's Reel",
+      "viral_hook_angle": "Big Buck Bunny Part 2/2 — Kiko's Reel",
       "exclude_head_sec": 12.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 46635939436,
@@ -212,7 +212,7 @@
       "likes": 0,
       "views": 0,
       "editorial_score": 88.5,
-      "viral_hook_angle": "Popeye: Gopher Spinach (1954) Part 1/3 \u2014 Restored HD",
+      "viral_hook_angle": "Popeye: Gopher Spinach (1954) Part 1/3 — Restored HD",
       "exclude_head_sec": 0.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 47283888905,
@@ -239,7 +239,7 @@
       "likes": 0,
       "views": 0,
       "editorial_score": 88.5,
-      "viral_hook_angle": "Popeye: Gopher Spinach (1954) Part 2/3 \u2014 Restored HD",
+      "viral_hook_angle": "Popeye: Gopher Spinach (1954) Part 2/3 — Restored HD",
       "exclude_head_sec": 0.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 47331898644,
@@ -266,7 +266,7 @@
       "likes": 0,
       "views": 0,
       "editorial_score": 88.5,
-      "viral_hook_angle": "Popeye: Gopher Spinach (1954) Part 3/3 \u2014 Restored HD",
+      "viral_hook_angle": "Popeye: Gopher Spinach (1954) Part 3/3 — Restored HD",
       "exclude_head_sec": 0.0,
       "pd_verified_by_human": true,
       "artifact_run_id": 47302946920,
@@ -547,7 +547,7 @@
       "day_number": 21,
       "slot_id": "day_129_hero_blender_grease_pencil_sho_p1",
       "base_slug": "hero_blender_grease_pencil_sho",
-      "work_title": "HERO \u2013 Blender Grease Pencil Showcase",
+      "work_title": "HERO – Blender Grease Pencil Showcase",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -558,12 +558,12 @@
       "source_page_url": "https://video.blender.org/w/3eb93cab-79a2-4fd5-a636-d42e5c59ddea",
       "video_url": "https://video.blender.org/download/web-videos/3eb93cab-79a2-4fd5-a636-d42e5c59ddea-536.mp4",
       "srt_url": "",
-      "attribution_text": "\"HERO \u2013 Blender Grease Pencil Showcase\" by Blender Studio (video.blender.org), CC BY 4.0",
+      "attribution_text": "\"HERO – Blender Grease Pencil Showcase\" by Blender Studio (video.blender.org), CC BY 4.0",
       "duration_sec": 237.0,
       "likes": 373,
       "views": 0,
       "editorial_score": 70.51,
-      "viral_hook_angle": "Watch HERO \u2013 Blender Grease Pencil Showcase (1/1)",
+      "viral_hook_angle": "Watch HERO – Blender Grease Pencil Showcase (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -599,384 +599,6 @@
     },
     {
       "day_number": 23,
-      "slot_id": "day_123_elephants_dream_p1",
-      "base_slug": "elephants_dream",
-      "work_title": "Elephants Dream",
-      "year": null,
-      "part_number": 1,
-      "total_parts": 2,
-      "source_provider": "blender_peertube",
-      "runner_target": "github_actions",
-      "license": "cc_by",
-      "license_url": "https://creativecommons.org/licenses/by/3.0/us/",
-      "source_page_url": "https://video.blender.org/w/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5",
-      "video_url": "https://video.blender.org/download/web-videos/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5-720.mp4",
-      "srt_url": "",
-      "attribution_text": "\"Elephants Dream\" by Blender Studio (video.blender.org), CC BY 4.0",
-      "duration_sec": 654.0,
-      "likes": 859,
-      "views": 0,
-      "editorial_score": 76.68,
-      "viral_hook_angle": "Watch Elephants Dream (1/2)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 24,
-      "slot_id": "day_124_elephants_dream_p2",
-      "base_slug": "elephants_dream",
-      "work_title": "Elephants Dream",
-      "year": null,
-      "part_number": 2,
-      "total_parts": 2,
-      "source_provider": "blender_peertube",
-      "runner_target": "github_actions",
-      "license": "cc_by",
-      "license_url": "https://creativecommons.org/licenses/by/3.0/us/",
-      "source_page_url": "https://video.blender.org/w/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5",
-      "video_url": "https://video.blender.org/download/web-videos/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5-720.mp4",
-      "srt_url": "",
-      "attribution_text": "\"Elephants Dream\" by Blender Studio (video.blender.org), CC BY 4.0",
-      "duration_sec": 654.0,
-      "likes": 859,
-      "views": 0,
-      "editorial_score": 76.68,
-      "viral_hook_angle": "Watch Elephants Dream (2/2)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 25,
-      "slot_id": "day_029_sita_sings_the_blues_p1",
-      "base_slug": "sita_sings_the_blues",
-      "work_title": "Sita Sings the Blues",
-      "year": null,
-      "part_number": 1,
-      "total_parts": 12,
-      "source_provider": "archive_pd",
-      "runner_target": "github_actions",
-      "license": "cc0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "video_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "srt_url": null,
-      "attribution_text": "\"Sita Sings the Blues\" (CC0)",
-      "duration_sec": 5040.0,
-      "likes": 2000,
-      "views": 50000,
-      "editorial_score": 79.89,
-      "viral_hook_angle": "Watch Sita Sings the Blues (1/12)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 26,
-      "slot_id": "day_030_sita_sings_the_blues_p2",
-      "base_slug": "sita_sings_the_blues",
-      "work_title": "Sita Sings the Blues",
-      "year": null,
-      "part_number": 2,
-      "total_parts": 12,
-      "source_provider": "archive_pd",
-      "runner_target": "github_actions",
-      "license": "cc0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "video_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "srt_url": null,
-      "attribution_text": "\"Sita Sings the Blues\" (CC0)",
-      "duration_sec": 5040.0,
-      "likes": 2000,
-      "views": 50000,
-      "editorial_score": 79.89,
-      "viral_hook_angle": "Watch Sita Sings the Blues (2/12)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 27,
-      "slot_id": "day_031_sita_sings_the_blues_p3",
-      "base_slug": "sita_sings_the_blues",
-      "work_title": "Sita Sings the Blues",
-      "year": null,
-      "part_number": 3,
-      "total_parts": 12,
-      "source_provider": "archive_pd",
-      "runner_target": "github_actions",
-      "license": "cc0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "video_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "srt_url": null,
-      "attribution_text": "\"Sita Sings the Blues\" (CC0)",
-      "duration_sec": 5040.0,
-      "likes": 2000,
-      "views": 50000,
-      "editorial_score": 79.89,
-      "viral_hook_angle": "Watch Sita Sings the Blues (3/12)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 28,
-      "slot_id": "day_032_sita_sings_the_blues_p4",
-      "base_slug": "sita_sings_the_blues",
-      "work_title": "Sita Sings the Blues",
-      "year": null,
-      "part_number": 4,
-      "total_parts": 12,
-      "source_provider": "archive_pd",
-      "runner_target": "github_actions",
-      "license": "cc0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "video_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "srt_url": null,
-      "attribution_text": "\"Sita Sings the Blues\" (CC0)",
-      "duration_sec": 5040.0,
-      "likes": 2000,
-      "views": 50000,
-      "editorial_score": 79.89,
-      "viral_hook_angle": "Watch Sita Sings the Blues (4/12)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 29,
-      "slot_id": "day_033_sita_sings_the_blues_p5",
-      "base_slug": "sita_sings_the_blues",
-      "work_title": "Sita Sings the Blues",
-      "year": null,
-      "part_number": 5,
-      "total_parts": 12,
-      "source_provider": "archive_pd",
-      "runner_target": "github_actions",
-      "license": "cc0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "video_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "srt_url": null,
-      "attribution_text": "\"Sita Sings the Blues\" (CC0)",
-      "duration_sec": 5040.0,
-      "likes": 2000,
-      "views": 50000,
-      "editorial_score": 79.89,
-      "viral_hook_angle": "Watch Sita Sings the Blues (5/12)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 30,
-      "slot_id": "day_034_sita_sings_the_blues_p6",
-      "base_slug": "sita_sings_the_blues",
-      "work_title": "Sita Sings the Blues",
-      "year": null,
-      "part_number": 6,
-      "total_parts": 12,
-      "source_provider": "archive_pd",
-      "runner_target": "github_actions",
-      "license": "cc0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "video_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "srt_url": null,
-      "attribution_text": "\"Sita Sings the Blues\" (CC0)",
-      "duration_sec": 5040.0,
-      "likes": 2000,
-      "views": 50000,
-      "editorial_score": 79.89,
-      "viral_hook_angle": "Watch Sita Sings the Blues (6/12)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 31,
-      "slot_id": "day_035_sita_sings_the_blues_p7",
-      "base_slug": "sita_sings_the_blues",
-      "work_title": "Sita Sings the Blues",
-      "year": null,
-      "part_number": 7,
-      "total_parts": 12,
-      "source_provider": "archive_pd",
-      "runner_target": "github_actions",
-      "license": "cc0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "video_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "srt_url": null,
-      "attribution_text": "\"Sita Sings the Blues\" (CC0)",
-      "duration_sec": 5040.0,
-      "likes": 2000,
-      "views": 50000,
-      "editorial_score": 79.89,
-      "viral_hook_angle": "Watch Sita Sings the Blues (7/12)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 32,
-      "slot_id": "day_036_sita_sings_the_blues_p8",
-      "base_slug": "sita_sings_the_blues",
-      "work_title": "Sita Sings the Blues",
-      "year": null,
-      "part_number": 8,
-      "total_parts": 12,
-      "source_provider": "archive_pd",
-      "runner_target": "github_actions",
-      "license": "cc0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "video_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "srt_url": null,
-      "attribution_text": "\"Sita Sings the Blues\" (CC0)",
-      "duration_sec": 5040.0,
-      "likes": 2000,
-      "views": 50000,
-      "editorial_score": 79.89,
-      "viral_hook_angle": "Watch Sita Sings the Blues (8/12)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 33,
-      "slot_id": "day_037_sita_sings_the_blues_p9",
-      "base_slug": "sita_sings_the_blues",
-      "work_title": "Sita Sings the Blues",
-      "year": null,
-      "part_number": 9,
-      "total_parts": 12,
-      "source_provider": "archive_pd",
-      "runner_target": "github_actions",
-      "license": "cc0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "video_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "srt_url": null,
-      "attribution_text": "\"Sita Sings the Blues\" (CC0)",
-      "duration_sec": 5040.0,
-      "likes": 2000,
-      "views": 50000,
-      "editorial_score": 79.89,
-      "viral_hook_angle": "Watch Sita Sings the Blues (9/12)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 34,
-      "slot_id": "day_038_sita_sings_the_blues_p10",
-      "base_slug": "sita_sings_the_blues",
-      "work_title": "Sita Sings the Blues",
-      "year": null,
-      "part_number": 10,
-      "total_parts": 12,
-      "source_provider": "archive_pd",
-      "runner_target": "github_actions",
-      "license": "cc0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "video_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "srt_url": null,
-      "attribution_text": "\"Sita Sings the Blues\" (CC0)",
-      "duration_sec": 5040.0,
-      "likes": 2000,
-      "views": 50000,
-      "editorial_score": 79.89,
-      "viral_hook_angle": "Watch Sita Sings the Blues (10/12)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 35,
-      "slot_id": "day_039_sita_sings_the_blues_p11",
-      "base_slug": "sita_sings_the_blues",
-      "work_title": "Sita Sings the Blues",
-      "year": null,
-      "part_number": 11,
-      "total_parts": 12,
-      "source_provider": "archive_pd",
-      "runner_target": "github_actions",
-      "license": "cc0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "video_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "srt_url": null,
-      "attribution_text": "\"Sita Sings the Blues\" (CC0)",
-      "duration_sec": 5040.0,
-      "likes": 2000,
-      "views": 50000,
-      "editorial_score": 79.89,
-      "viral_hook_angle": "Watch Sita Sings the Blues (11/12)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 36,
-      "slot_id": "day_040_sita_sings_the_blues_p12",
-      "base_slug": "sita_sings_the_blues",
-      "work_title": "Sita Sings the Blues",
-      "year": null,
-      "part_number": 12,
-      "total_parts": 12,
-      "source_provider": "archive_pd",
-      "runner_target": "github_actions",
-      "license": "cc0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "video_url": "https://archive.org/details/Sita_Sings_the_Blues",
-      "srt_url": null,
-      "attribution_text": "\"Sita Sings the Blues\" (CC0)",
-      "duration_sec": 5040.0,
-      "likes": 2000,
-      "views": 50000,
-      "editorial_score": 79.89,
-      "viral_hook_angle": "Watch Sita Sings the Blues (12/12)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 37,
       "slot_id": "day_081_new_how_i_met_my_baby_polar_be_p1",
       "base_slug": "new_how_i_met_my_baby_polar_be",
       "work_title": "(NEW) How I Met My Baby Polar Bear- - SEALOOK - EP.109",
@@ -1003,7 +625,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 38,
+      "day_number": 24,
       "slot_id": "day_082_new_how_i_met_my_baby_polar_be_p2",
       "base_slug": "new_how_i_met_my_baby_polar_be",
       "work_title": "(NEW) How I Met My Baby Polar Bear- - SEALOOK - EP.109",
@@ -1030,7 +652,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 39,
+      "day_number": 25,
       "slot_id": "day_083_arsenty_tcukanov_antonio_roset_p1",
       "base_slug": "arsenty_tcukanov_antonio_roset",
       "work_title": "Arsenty Tcukanov - Antonio Rosettco (2024)",
@@ -1057,7 +679,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 40,
+      "day_number": 26,
       "slot_id": "day_085_joshua_why_requiem_2023_p1",
       "base_slug": "joshua_why_requiem_2023",
       "work_title": "Joshua Why - Requiem (2023)",
@@ -1084,7 +706,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 41,
+      "day_number": 27,
       "slot_id": "day_086_joy_heron_animated_cgi_spot_by_p1",
       "base_slug": "joy_heron_animated_cgi_spot_by",
       "work_title": "Joy & Heron - Animated CGI Spot by Passion Pictures",
@@ -1111,7 +733,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 42,
+      "day_number": 28,
       "slot_id": "day_087_nikolay_prodanov_my_moon_p1",
       "base_slug": "nikolay_prodanov_my_moon",
       "work_title": "Nikolay Prodanov - My Moon",
@@ -1138,7 +760,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 43,
+      "day_number": 29,
       "slot_id": "day_089_samuel_mergenthaler_sound_asle_p1",
       "base_slug": "samuel_mergenthaler_sound_asle",
       "work_title": "Samuel Mergenthaler - Sound Asleep (2021)",
@@ -1165,7 +787,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 44,
+      "day_number": 30,
       "slot_id": "day_090_taylor_reynolds_aki_2017_p1",
       "base_slug": "taylor_reynolds_aki_2017",
       "work_title": "Taylor Reynolds - Aki (2017)",
@@ -1192,7 +814,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 45,
+      "day_number": 31,
       "slot_id": "day_091_oo_animation_short_film_2017_p1",
       "base_slug": "oo_animation_short_film_2017",
       "work_title": "(OO) - Animation Short Film (2017)",
@@ -1219,7 +841,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 46,
+      "day_number": 32,
       "slot_id": "day_092_afternoon_class_animation_shor_p1",
       "base_slug": "afternoon_class_animation_shor",
       "work_title": "Afternoon Class - Animation Short Film (2014)",
@@ -1246,7 +868,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 47,
+      "day_number": 33,
       "slot_id": "day_093_alicja_janik_kino_i_film_2023_p1",
       "base_slug": "alicja_janik_kino_i_film_2023",
       "work_title": "Alicja Janik - Kino i film (2023)",
@@ -1273,7 +895,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 48,
+      "day_number": 34,
       "slot_id": "day_094_award_winning_animated_short_f_p1",
       "base_slug": "award_winning_animated_short_f",
       "work_title": "Award Winning Animated Short Film - Koji",
@@ -1300,7 +922,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 49,
+      "day_number": 35,
       "slot_id": "day_095_emma_rose_marshall_notre_jeu_c_p1",
       "base_slug": "emma_rose_marshall_notre_jeu_c",
       "work_title": "Emma Rose Marshall - Notre Jeu - Cave Flower, The (2024)",
@@ -1327,10 +949,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 50,
+      "day_number": 36,
       "slot_id": "day_096_eni_tali_acab_2019_p1",
       "base_slug": "eni_tali_acab_2019",
-      "work_title": "Eni Tali\u0107 - ACAB (2019)",
+      "work_title": "Eni Talić - ACAB (2019)",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -1341,12 +963,12 @@
       "source_page_url": "https://commons.wikimedia.org/wiki/File:Eni_Tali%C4%87_-_ACAB_(2019).webm",
       "video_url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Eni_Tali%C4%87_-_ACAB_%282019%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
       "srt_url": "",
-      "attribution_text": "\"Eni Tali\u0107 - ACAB (2019)\" by Eni Tali\u0107 (YT: 1, 2), CC BY 3.0",
+      "attribution_text": "\"Eni Talić - ACAB (2019)\" by Eni Talić (YT: 1, 2), CC BY 3.0",
       "duration_sec": 251.40000000000003,
       "likes": 10000,
       "views": 0,
       "editorial_score": 89.0,
-      "viral_hook_angle": "Watch Eni Tali\u0107 - ACAB (2019) (1/1)",
+      "viral_hook_angle": "Watch Eni Talić - ACAB (2019) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -1354,7 +976,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 51,
+      "day_number": 37,
       "slot_id": "day_099_hoang_nguyen_and_giang_hoang_d_p1",
       "base_slug": "hoang_nguyen_and_giang_hoang_d",
       "work_title": "Hoang Nguyen and Giang Hoang - Dream (2021)",
@@ -1381,7 +1003,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 52,
+      "day_number": 38,
       "slot_id": "day_100_victoria_kociman_blight_2018_p1",
       "base_slug": "victoria_kociman_blight_2018",
       "work_title": "Victoria Kociman - Blight (2018)",
@@ -1408,7 +1030,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 53,
+      "day_number": 39,
       "slot_id": "day_104_isabel_waller_poached_2018_p1",
       "base_slug": "isabel_waller_poached_2018",
       "work_title": "Isabel Waller - Poached (2018)",
@@ -1435,7 +1057,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 54,
+      "day_number": 40,
       "slot_id": "day_105_jona_melvin_grobe_no_need_to_r_p1",
       "base_slug": "jona_melvin_grobe_no_need_to_r",
       "work_title": "Jona Melvin Grobe - No Need to Rush Life (2022)",
@@ -1462,7 +1084,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 55,
+      "day_number": 41,
       "slot_id": "day_106_destiny_zukevich_et_al_jeremy__p1",
       "base_slug": "destiny_zukevich_et_al_jeremy_",
       "work_title": "Destiny Zukevich et al. - Jeremy (2024)",
@@ -1489,7 +1111,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 56,
+      "day_number": 42,
       "slot_id": "day_127_the_mechanical_monsters_1941_s_p1",
       "base_slug": "the_mechanical_monsters_1941_s",
       "work_title": "The Mechanical Monsters (1941) (short cartoon by the Fleischer Brothers)",
@@ -1516,7 +1138,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 57,
+      "day_number": 43,
       "slot_id": "day_128_the_mechanical_monsters_1941_s_p2",
       "base_slug": "the_mechanical_monsters_1941_s",
       "work_title": "The Mechanical Monsters (1941) (short cartoon by the Fleischer Brothers)",
@@ -1543,10 +1165,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 58,
+      "day_number": 44,
       "slot_id": "day_130_la_r_volution_des_crabes_court_p1",
       "base_slug": "la_r_volution_des_crabes_court",
-      "work_title": "La R\u00e9volution des Crabes - Court m\u00e9trage d'animation - de Arthur de Pins",
+      "work_title": "La Révolution des Crabes - Court métrage d'animation - de Arthur de Pins",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -1557,12 +1179,12 @@
       "source_page_url": "https://tube-arts-lettres-sciences-humaines.apps.education.fr/videos/watch/a4b526e7-18c9-49f6-b414-f4019b5de701",
       "video_url": "https://tube-arts-lettres-sciences-humaines.apps.education.fr/download/streaming-playlists/hls/videos/a4b526e7-18c9-49f6-b414-f4019b5de701-720-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"La R\u00e9volution des Crabes - Court m\u00e9trage d'animation - de Arthur de Pins\" (tube-arts-lettres-sciences-humaines.apps.education.fr), CC_BY",
+      "attribution_text": "\"La Révolution des Crabes - Court métrage d'animation - de Arthur de Pins\" (tube-arts-lettres-sciences-humaines.apps.education.fr), CC_BY",
       "duration_sec": 292.2,
       "likes": 159,
       "views": 0,
       "editorial_score": 70.29,
-      "viral_hook_angle": "Watch La R\u00e9volution des Crabes - Court m\u00e9trage d'animation - de Arthur de Pins (1/1)",
+      "viral_hook_angle": "Watch La Révolution des Crabes - Court métrage d'animation - de Arthur de Pins (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -1570,7 +1192,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 59,
+      "day_number": 45,
       "slot_id": "day_132_krazy_kat_bugologist_1916_p1",
       "base_slug": "krazy_kat_bugologist_1916",
       "work_title": "Krazy Kat: Bugologist (1916)",
@@ -1597,7 +1219,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 60,
+      "day_number": 46,
       "slot_id": "day_133_ep14_colony_finale_fanmade_p1",
       "base_slug": "ep14_colony_finale_fanmade",
       "work_title": "EP14 Colony - Finale FanMade",
@@ -1624,7 +1246,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 61,
+      "day_number": 47,
       "slot_id": "day_139_out_of_the_inkwell_koko_the_cl_p1",
       "base_slug": "out_of_the_inkwell_koko_the_cl",
       "work_title": "Out of the Inkwell - Koko The Clown - A trip to Mars",
@@ -1651,7 +1273,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 62,
+      "day_number": 48,
       "slot_id": "day_144_doggone_tired_1949_p1",
       "base_slug": "doggone_tired_1949",
       "work_title": "Doggone Tired (1949)",
@@ -1678,10 +1300,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 63,
+      "day_number": 49,
       "slot_id": "day_147_twin_islands_court_m_trage_ani_p1",
       "base_slug": "twin_islands_court_m_trage_ani",
-      "work_title": "Twin Islands | Court-m\u00e9trage Animation 3D | RUBIKA Animation 2017",
+      "work_title": "Twin Islands | Court-métrage Animation 3D | RUBIKA Animation 2017",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -1692,12 +1314,12 @@
       "source_page_url": "https://tube-sciences-technologies.apps.education.fr/videos/watch/dd252c63-4b51-4611-938a-f22eecd540e0",
       "video_url": "https://tube-sciences-technologies.apps.education.fr/download/streaming-playlists/hls/videos/dd252c63-4b51-4611-938a-f22eecd540e0-1080-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"Twin Islands | Court-m\u00e9trage Animation 3D | RUBIKA Animation 2017\" (tube-sciences-technologies.apps.education.fr), CC_BY",
+      "attribution_text": "\"Twin Islands | Court-métrage Animation 3D | RUBIKA Animation 2017\" (tube-sciences-technologies.apps.education.fr), CC_BY",
       "duration_sec": 439.20000000000005,
       "likes": 12,
       "views": 0,
       "editorial_score": 63.75,
-      "viral_hook_angle": "Watch Twin Islands | Court-m\u00e9trage Animation 3D | RUBIKA Animation 2017 (1/1)",
+      "viral_hook_angle": "Watch Twin Islands | Court-métrage Animation 3D | RUBIKA Animation 2017 (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -1705,7 +1327,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 64,
+      "day_number": 50,
       "slot_id": "day_150_ep15_colony_finale_fanmade_p1",
       "base_slug": "ep15_colony_finale_fanmade",
       "work_title": "EP15 Colony - Finale FanMade",
@@ -1732,7 +1354,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 65,
+      "day_number": 51,
       "slot_id": "day_157_observers_episode_10_ai_flatsc_p1",
       "base_slug": "observers_episode_10_ai_flatsc",
       "work_title": "Observers Episode 10 - AI - Flatscreen Version",
@@ -1759,7 +1381,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 66,
+      "day_number": 52,
       "slot_id": "day_165_moonbird_1959_p1",
       "base_slug": "moonbird_1959",
       "work_title": "Moonbird (1959)",
@@ -1786,7 +1408,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 67,
+      "day_number": 53,
       "slot_id": "day_166_moonbird_1959_p2",
       "base_slug": "moonbird_1959",
       "work_title": "Moonbird (1959)",
@@ -1813,7 +1435,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 68,
+      "day_number": 54,
       "slot_id": "day_167_observers_episode_12_money_fla_p1",
       "base_slug": "observers_episode_12_money_fla",
       "work_title": "Observers Episode 12 - Money - Flatscreen version",
@@ -1840,10 +1462,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 69,
+      "day_number": 55,
       "slot_id": "day_173_re_paration_de_l_adn_par_excis_p1",
       "base_slug": "re_paration_de_l_adn_par_excis",
-      "work_title": "Re\u0301paration de l\u2019ADN par Excision Nucle\u0301otide (Animation 3D)",
+      "work_title": "Réparation de l’ADN par Excision Nucléotide (Animation 3D)",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -1854,12 +1476,12 @@
       "source_page_url": "https://tube-sciences-technologies.apps.education.fr/videos/watch/a12a6698-77b4-45b2-a729-a0d13c18562a",
       "video_url": "https://tube-sciences-technologies.apps.education.fr/download/streaming-playlists/hls/videos/a12a6698-77b4-45b2-a729-a0d13c18562a-360-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"Re\u0301paration de l\u2019ADN par Excision Nucle\u0301otide (Animation 3D)\" (tube-sciences-technologies.apps.education.fr), CC_BY",
+      "attribution_text": "\"Réparation de l’ADN par Excision Nucléotide (Animation 3D)\" (tube-sciences-technologies.apps.education.fr), CC_BY",
       "duration_sec": 307.8,
       "likes": 24,
       "views": 0,
       "editorial_score": 60.23,
-      "viral_hook_angle": "Watch Re\u0301paration de l\u2019ADN par Excision Nucle\u0301otide (Animation 3D) (1/1)",
+      "viral_hook_angle": "Watch Réparation de l’ADN par Excision Nucléotide (Animation 3D) (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -1867,7 +1489,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 70,
+      "day_number": 56,
       "slot_id": "day_184_the_sand_castle_p1",
       "base_slug": "the_sand_castle",
       "work_title": "The Sand Castle",
@@ -1894,7 +1516,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 71,
+      "day_number": 57,
       "slot_id": "day_185_the_sand_castle_p2",
       "base_slug": "the_sand_castle",
       "work_title": "The Sand Castle",
@@ -1921,7 +1543,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 72,
+      "day_number": 58,
       "slot_id": "day_192_the_airship_destroyer_1909_p1",
       "base_slug": "the_airship_destroyer_1909",
       "work_title": "The Airship Destroyer (1909)",
@@ -1948,7 +1570,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 73,
+      "day_number": 59,
       "slot_id": "day_193_j_pop_3d_animation_film_4_p1",
       "base_slug": "j_pop_3d_animation_film_4",
       "work_title": "J-pop 3D animation film 4",
@@ -1975,7 +1597,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 74,
+      "day_number": 60,
       "slot_id": "day_194_2_wet_crew_3d_dream_p1",
       "base_slug": "2_wet_crew_3d_dream",
       "work_title": "2 Wet Crew: 3D Dream",
@@ -2002,7 +1624,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 75,
+      "day_number": 61,
       "slot_id": "day_200_j_pop_3d_animation_video_3_p1",
       "base_slug": "j_pop_3d_animation_video_3",
       "work_title": "J-pop 3D animation video 3",
@@ -2029,7 +1651,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 76,
+      "day_number": 62,
       "slot_id": "day_201_lucky_you_1956_coca_cola_co_sp_p1",
       "base_slug": "lucky_you_1956_coca_cola_co_sp",
       "work_title": "\"LUCKY YOU\"  1956 COCA COLA CO. SPONSORED CHILD & HOME SAFETY FILM 46124",
@@ -2056,7 +1678,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 77,
+      "day_number": 63,
       "slot_id": "day_202_lucky_you_1956_coca_cola_co_sp_p2",
       "base_slug": "lucky_you_1956_coca_cola_co_sp",
       "work_title": "\"LUCKY YOU\"  1956 COCA COLA CO. SPONSORED CHILD & HOME SAFETY FILM 46124",
@@ -2083,7 +1705,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 78,
+      "day_number": 64,
       "slot_id": "day_203_lucky_you_1956_coca_cola_co_sp_p3",
       "base_slug": "lucky_you_1956_coca_cola_co_sp",
       "work_title": "\"LUCKY YOU\"  1956 COCA COLA CO. SPONSORED CHILD & HOME SAFETY FILM 46124",
@@ -2110,7 +1732,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 79,
+      "day_number": 65,
       "slot_id": "day_204_wwii_chuck_jones_cartoon_point_p1",
       "base_slug": "wwii_chuck_jones_cartoon_point",
       "work_title": "WWII CHUCK JONES CARTOON  \"POINT RATIONING OF FOODS\"  77354",
@@ -2137,10 +1759,10 @@
       "status": "scheduled"
     },
     {
-      "day_number": 80,
+      "day_number": 66,
       "slot_id": "day_205_heritage_1940s_civics_toleranc_p1",
       "base_slug": "heritage_1940s_civics_toleranc",
-      "work_title": "\u201cHERITAGE\u201d 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094",
+      "work_title": "“HERITAGE” 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094",
       "year": null,
       "part_number": 1,
       "total_parts": 1,
@@ -2151,12 +1773,12 @@
       "source_page_url": "https://peertube.dngr.us/videos/watch/6d21f078-2699-4279-8393-b27cbcca535b",
       "video_url": "https://peertube.dngr.us/download/streaming-playlists/hls/videos/6d21f078-2699-4279-8393-b27cbcca535b-480-fragmented.mp4",
       "srt_url": "",
-      "attribution_text": "\"\u201cHERITAGE\u201d 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094\" (peertube.dngr.us), CC0",
+      "attribution_text": "\"“HERITAGE” 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094\" (peertube.dngr.us), CC0",
       "duration_sec": 556.1999999999999,
       "likes": 0,
       "views": 0,
       "editorial_score": 50.63,
-      "viral_hook_angle": "Watch \u201cHERITAGE\u201d 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094 (1/1)",
+      "viral_hook_angle": "Watch “HERITAGE” 1940S CIVICS, TOLERANCE, AND ANTI-TOTALITARIANISM CARTOON    SOCIAL GUIDANCE FILM 70094 (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,
@@ -2164,7 +1786,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 81,
+      "day_number": 67,
       "slot_id": "day_206_hollywood_canteen_private_snaf_p1",
       "base_slug": "hollywood_canteen_private_snaf",
       "work_title": "\" HOLLYWOOD CANTEEN \"  \" PRIVATE SNAFU IN THE CHOWHOUND \" WWII SHORT FILM & CARTOON 45624",
@@ -2191,7 +1813,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 82,
+      "day_number": 68,
       "slot_id": "day_207_hollywood_canteen_private_snaf_p2",
       "base_slug": "hollywood_canteen_private_snaf",
       "work_title": "\" HOLLYWOOD CANTEEN \"  \" PRIVATE SNAFU IN THE CHOWHOUND \" WWII SHORT FILM & CARTOON 45624",
@@ -2218,7 +1840,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 83,
+      "day_number": 69,
       "slot_id": "day_208_1945_private_snafu_wwii_cartoo_p1",
       "base_slug": "1945_private_snafu_wwii_cartoo",
       "work_title": "1945 PRIVATE SNAFU WWII CARTOON  \" A FEW QUICK FACTS ABOUT FEAR \"  95904a",
@@ -2245,7 +1867,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 84,
+      "day_number": 70,
       "slot_id": "day_041_gulliver_s_travels_p1",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2272,7 +1894,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 85,
+      "day_number": 71,
       "slot_id": "day_042_gulliver_s_travels_p2",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2299,7 +1921,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 86,
+      "day_number": 72,
       "slot_id": "day_043_gulliver_s_travels_p3",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2326,7 +1948,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 87,
+      "day_number": 73,
       "slot_id": "day_044_gulliver_s_travels_p4",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2353,7 +1975,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 88,
+      "day_number": 74,
       "slot_id": "day_045_gulliver_s_travels_p5",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2380,7 +2002,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 89,
+      "day_number": 75,
       "slot_id": "day_046_gulliver_s_travels_p6",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2407,7 +2029,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 90,
+      "day_number": 76,
       "slot_id": "day_047_gulliver_s_travels_p7",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2434,7 +2056,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 91,
+      "day_number": 77,
       "slot_id": "day_048_gulliver_s_travels_p8",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2461,7 +2083,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 92,
+      "day_number": 78,
       "slot_id": "day_049_gulliver_s_travels_p9",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2488,7 +2110,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 93,
+      "day_number": 79,
       "slot_id": "day_050_gulliver_s_travels_p10",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2515,7 +2137,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 94,
+      "day_number": 80,
       "slot_id": "day_051_gulliver_s_travels_p11",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2542,7 +2164,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 95,
+      "day_number": 81,
       "slot_id": "day_052_gulliver_s_travels_p12",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -2569,7 +2191,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 96,
+      "day_number": 82,
       "slot_id": "day_110_accordion_joe_1930_p1",
       "base_slug": "accordion_joe_1930",
       "work_title": "Accordion Joe (1930)",
@@ -2596,7 +2218,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 97,
+      "day_number": 83,
       "slot_id": "day_115_the_bandmaster_1931_p1",
       "base_slug": "the_bandmaster_1931",
       "work_title": "The Bandmaster (1931)",
@@ -2623,7 +2245,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 98,
+      "day_number": 84,
       "slot_id": "day_116_cinderella_laugh_o_gram_1922_p1",
       "base_slug": "cinderella_laugh_o_gram_1922",
       "work_title": "Cinderella Laugh-O-Gram (1922)",
@@ -2650,7 +2272,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 99,
+      "day_number": 85,
       "slot_id": "day_122_barnacle_bill_1930_p1",
       "base_slug": "barnacle_bill_1930",
       "work_title": "Barnacle Bill (1930)",

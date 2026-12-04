@@ -1140,8 +1140,8 @@ def run_chapter_commentary(
         )
 
     cc_cfg = cfg.get("chapter_commentary", {})
-    min_share_req = float(cc_cfg.get("min_commentary_share", 0.42))
-    max_share_req = float(cc_cfg.get("max_commentary_share", 0.88))
+    min_share_req = float(cc_cfg.get("min_commentary_share", 0.18))
+    max_share_req = float(cc_cfg.get("max_commentary_share", 0.38))
     chapter_scene_cuts = list(timeline_map.get("scene_cuts", []))
     max_synth_passes = 1 if mock_llm else 3
     pre_render_feedback = ""
@@ -1253,14 +1253,15 @@ def run_chapter_commentary(
         )
 
         # 5c. Surgical dead-air gap-fill (up to 2 fast rounds) grounded on REAL extracted JPEG frames
-        max_gap_cfg = float(cc_cfg.get("max_silent_gap_sec", 3.8))
-        max_imp_cfg = float(cc_cfg.get("max_impact_gap_sec", 4.8))
+        max_gap_cfg = float(cc_cfg.get("max_silent_gap_sec", 10.5))
+        max_imp_cfg = float(cc_cfg.get("max_impact_gap_sec", 13.0))
+        reaction_lag_cfg = float(cc_cfg.get("reaction_lag_sec", 0.65))
         for gf_round in range(1, 3):
             if mock_llm:
                 break
             bad_gaps = list((qv_res.checks.get("pacing_and_dead_air") or {}).get("bad_gaps", []))
             cur_share = float(expansion_meta.get("commentary_share", 0.0))
-            if not bad_gaps or cur_share >= max_share_req - 0.03:
+            if not bad_gaps or cur_share >= max_share_req - 0.04:
                 break
             patched_script, added_cnt = chapter_commentator.fill_dead_air_gaps_surgically(
                 script=script,
@@ -1342,8 +1343,8 @@ def run_chapter_commentary(
         if mock_llm:
             break
 
-        # 5d. Scene-consistency repair: check every cue against the REAL frames on screen when it is spoken,
-        # rewrite lines unrelated to the visible scene, then re-synthesize with identical timing.
+        # 5d. Scene-consistency & early-timing repair: check every cue against real BEFORE/START/AFTER frames;
+        # shift TOO_EARLY cues forward to when the action actually appears, rewrite captions/mismatches, or drop unfixables.
         script, relevance_report = chapter_commentator.audit_and_repair_cue_relevance(
             chapter_raw,
             script,
@@ -1354,19 +1355,28 @@ def run_chapter_commentary(
             cfg,
             part_work,
             mock_llm=mock_llm,
+            reaction_lag_sec=reaction_lag_cfg,
+            busy_intervals=busy_intervals,
             label=f"cue_relevance_p{part_plan.part_number}_pass{synth_pass}",
         )
         (out_dir / f"part{part_plan.part_number}_cue_relevance.json").write_text(
             json.dumps(relevance_report, indent=2) + "\n", encoding="utf-8"
         )
         log.info(
-            "Part %d cue relevance audit: checked=%d mismatches=%d rewritten=%d",
+            "Part %d cue relevance audit: checked=%d mismatches=%d shifted=%d rewritten=%d dropped=%d",
             part_plan.part_number,
             relevance_report.get("checked", 0),
             relevance_report.get("mismatches", 0),
+            relevance_report.get("shifted", 0),
             relevance_report.get("rewritten", 0),
+            relevance_report.get("dropped", 0),
         )
-        if int(relevance_report.get("rewritten", 0)) > 0:
+        rel_changes = (
+            int(relevance_report.get("rewritten", 0))
+            + int(relevance_report.get("shifted", 0))
+            + int(relevance_report.get("dropped", 0))
+        )
+        if rel_changes > 0:
             (out_dir / f"part{part_plan.part_number}_script.json").write_text(
                 script.model_dump_json(indent=2) + "\n", encoding="utf-8"
             )
@@ -1423,18 +1433,88 @@ def run_chapter_commentary(
         expansion_meta["cue_relevance_audit"] = relevance_report
         (part_work / "03_timeline_expansion.json").write_text(json.dumps(expansion_meta, indent=2) + "\n", encoding="utf-8")
 
+        # 5e. Final-pass deterministic safety valve: if measured edge-tts share still exceeds max_share_req,
+        # drop tightest-spaced non-freeze mid-chapter cues so commentary never ships above the sparse budget.
+        cur_rt_share = float(expansion_meta.get("commentary_share", 0.0))
+        if synth_pass == max_synth_passes and cur_rt_share > max_share_req and not mock_llm:
+            tgt_rng = cc_cfg.get("target_commentary_share_range", [0.24, 0.34])
+            tgt_hi = float(tgt_rng[1]) if isinstance(tgt_rng, list | tuple) and len(tgt_rng) >= 2 else max_share_req - 0.04
+            pruned_script, pruned_ids = chapter_commentator.prune_excess_commentary_cues(
+                script,
+                assembled_dur,
+                max_share=max_share_req,
+                target_share=tgt_hi,
+                max_gap_sec=max_gap_cfg,
+                timings=timings,
+                expanded_duration_sec=expanded_dur,
+            )
+            if pruned_ids:
+                script = pruned_script
+                (out_dir / f"part{part_plan.part_number}_script.json").write_text(
+                    script.model_dump_json(indent=2) + "\n", encoding="utf-8"
+                )
+                full_wav, timings_json, ass_path = chapter_commentator.synthesize_timed_commentary(
+                    script,
+                    assembled_dur,
+                    part_work,
+                    cfg,
+                    mock_tts=mock_tts,
+                    busy_intervals=busy_intervals,
+                    scene_cuts=chapter_scene_cuts,
+                    ordered_clips=ordered_clips_meta,
+                    seam_y=None,
+                )
+                timings = json.loads(timings_json.read_text(encoding="utf-8"))
+                expansion_meta = json.loads((part_work / "03_timeline_expansion.json").read_text(encoding="utf-8"))
+                expanded_dur = float(expansion_meta["expanded_duration_sec"])
+                freeze_events = list(expansion_meta.get("freeze_events", []))
+                expanded_clips_meta = []
+                for cm in ordered_clips_meta:
+                    raw_cs = float(cm.get("chapter_start_sec", 0.0))
+                    raw_ce = float(cm.get("chapter_end_sec", raw_cs))
+                    s_shift = sum(float(fe["freeze_dur_sec"]) for fe in freeze_events if float(fe["raw_time_sec"]) <= raw_cs + 1e-4)
+                    e_shift = sum(float(fe["freeze_dur_sec"]) for fe in freeze_events if float(fe["raw_time_sec"]) <= raw_ce + 1e-4)
+                    expanded_clips_meta.append(
+                        {
+                            **cm,
+                            "chapter_start_sec": round(raw_cs + s_shift, 3),
+                            "chapter_end_sec": round(raw_ce + e_shift, 3),
+                        }
+                    )
+                qv_res = qa_validator.validate_storyboard_and_audio(
+                    blueprint=blueprint,
+                    part_plan=part_plan,
+                    script=script,
+                    timings=timings,
+                    total_duration_sec=expanded_dur,
+                    config=cfg,
+                    chapter_video_path=chapter_raw,
+                    timeline_clips=expanded_clips_meta,
+                    callout_start_sec=exp_callout_t,
+                    scene_analysis=scene_analysis_obj,
+                    mock_mode=mock_llm,
+                )
+                qv_report_dict = qv_res.model_dump()
+                (out_dir / f"part{part_plan.part_number}_qa_validator.json").write_text(
+                    json.dumps(qv_report_dict, indent=2) + "\n", encoding="utf-8"
+                )
+                expansion_meta["cue_relevance_audit"] = relevance_report
+                (part_work / "03_timeline_expansion.json").write_text(
+                    json.dumps(expansion_meta, indent=2) + "\n", encoding="utf-8"
+                )
+
         # Fast pre-render real-TTS + Story-First QA Critic + narration-sync gate (BEFORE 1080p FFmpeg render!)
         rt_issues: list[str] = list(qv_res.failures)
         unresolved_rel = [
             d
             for d in relevance_report.get("details", [])
-            if not d.get("applied") and d.get("kind", "mismatch") == "mismatch"
+            if not d.get("applied") and d.get("kind", "mismatch") in ("mismatch", "too_early")
         ]
-        if len(unresolved_rel) >= 3:
+        if len(unresolved_rel) >= 1:
             rt_issues.append(
                 "SCENE MISMATCH: these cues do not match what is visible on screen when spoken — "
                 + "; ".join(f"cue {d['cue_id']} '{d['old']}' ({d['reason'][:80]})" for d in unresolved_rel[:5])
-                + ". React ONLY to the ON_SCREEN clip at each cue's timestamp."
+                + ". React ONLY AFTER the visual moment is visibly on screen at each cue's timestamp."
             )
         rt_share = float(expansion_meta.get("commentary_share", 0.0))
         rt_gap = float(expansion_meta.get("max_silent_gap_sec", 0.0))
@@ -1446,14 +1526,16 @@ def run_chapter_commentary(
         rt_post_spill = float(expansion_meta.get("max_post_event_spill_sec", 0.0))
 
         if rt_share < min_share_req:
-            need_extra_w = max(18, round((min_share_req + 0.10 - rt_share) * expanded_dur * 3.7))
+            need_extra_w = max(10, round((min_share_req + 0.08 - rt_share) * expanded_dur * 3.4))
             rt_issues.append(
                 f"Real edge-tts measured only {rt_share:.1%} active commentary (< {min_share_req:.0%} floor)! "
-                f"ADD ~{need_extra_w} MORE WORDS (2-3 crisp 8-12 word reaction cues) to keep momentum!"
+                f"ADD ~{need_extra_w} MORE WORDS (1-2 crisp 5-8 word reaction cues) to keep momentum."
             )
         elif rt_share > max_share_req:
+            cut_pct = max(15, min(60, round((1.0 - (max_share_req - 0.08) / max(0.01, rt_share)) * 100.0)))
             rt_issues.append(
-                f"Real edge-tts measured {rt_share:.1%} active commentary (> {max_share_req:.0%} ceiling)! Trim cues slightly to 7-10 words."
+                f"Real edge-tts measured {rt_share:.1%} active commentary (> {max_share_req:.0%} ceiling)! "
+                f"DROP the weakest filler cues and cut talk time by ~{cut_pct}% (target 24%-34%, 5-8 words per cue)."
             )
         if rt_drift > 2.9:
             rt_issues.append(
@@ -1465,7 +1547,7 @@ def run_chapter_commentary(
             rt_issues.append(f"Only {rt_frz} freeze roasts rendered (need >= 2).")
         if rt_pre_early > 0.05:
             rt_issues.append(
-                f"Narration started {rt_pre_early:.2f}s BEFORE visual_event_sec; ALWAYS set start_sec >= visual_event_sec + 0.35s."
+                f"Narration started {rt_pre_early:.2f}s BEFORE visual_event_sec; ALWAYS set start_sec >= visual_event_sec + {reaction_lag_cfg:.2f}s."
             )
         if rt_late_start > 0.10:
             rt_issues.append(
@@ -1473,7 +1555,7 @@ def run_chapter_commentary(
             )
         if rt_post_spill > 1.45:
             rt_issues.append(
-                f"Narration spilled {rt_post_spill:.2f}s AFTER visual_event_end_sec; tighten to 7-10 words or set freeze_frame=true on that shot."
+                f"Narration spilled {rt_post_spill:.2f}s AFTER visual_event_end_sec; tighten to 5-8 words or set freeze_frame=true on that shot."
             )
 
         # Independent multimodal visual-audio sync audit on the 480p timecode proxy BEFORE full 1080p render!
@@ -1497,7 +1579,8 @@ def run_chapter_commentary(
                     timings,
                     sync_audit,
                     assembled_dur,
-                    reaction_lag_sec=float(cc_cfg.get("reaction_lag_sec", 0.35)),
+                    reaction_lag_sec=reaction_lag_cfg,
+                    max_shift_sec=10.0,
                 )
                 if shifted_ids:
                     (out_dir / f"part{part_plan.part_number}_script.json").write_text(
@@ -1518,6 +1601,11 @@ def run_chapter_commentary(
                     expansion_meta = json.loads((part_work / "03_timeline_expansion.json").read_text(encoding="utf-8"))
                     expanded_dur = float(expansion_meta["expanded_duration_sec"])
                     freeze_events = list(expansion_meta.get("freeze_events", []))
+                    rt_share = float(expansion_meta.get("commentary_share", rt_share))
+                    rt_gap = float(expansion_meta.get("max_silent_gap_sec", rt_gap))
+                    rt_drift = float(expansion_meta.get("max_raw_drift_sec", rt_drift))
+                    rt_ov = float(expansion_meta.get("max_dialogue_overlap_sec", rt_ov))
+                    rt_frz = int(expansion_meta.get("freeze_count", rt_frz))
                     sync_audit = chapter_commentator.audit_narration_scene_alignment(
                         video_proxy,
                         timings,
@@ -1534,7 +1622,7 @@ def run_chapter_commentary(
             for audit_err in sync_audit.get("issues", []):
                 rt_issues.append(
                     f"VISUAL TIMING AUDIT FAILED: {audit_err} "
-                    "(Fix start_sec strictly AFTER visual_event_sec, NEVER before the action, and rewrite any NOT_VISIBLE action to match ONLY what is visibly in the video frames!)"
+                    f"(Fix start_sec strictly AFTER visual_event_sec + {reaction_lag_cfg:.2f}s, NEVER before the action, and rewrite any NOT_VISIBLE action to match ONLY what is visibly in the video frames!)"
                 )
 
         if not rt_issues:
@@ -1688,6 +1776,24 @@ def run_chapter_commentary(
     )
     (out_dir / f"part{part_plan.part_number}_cue_timings.json").write_text(
         json.dumps(timings, indent=2) + "\n", encoding="utf-8"
+    )
+    existing_silences = [
+        {
+            "clip_start": b.clip_start,
+            "clip_end": b.clip_end,
+            "duration": b.duration,
+            "kiko_pose": b.kiko_pose or "shocked",
+            "sfx": b.sfx or "none",
+        }
+        for b in (getattr(script, "beats", []) or [])
+        if b.type == "silence"
+    ]
+    script.beats = chapter_commentator.build_structured_beats(
+        script.cues,
+        existing_silences,
+        assembled_dur,
+        min_silent_beats=int(cc_cfg.get("min_silent_reaction_beats", 3)) if (assembled_dur >= 35.0 and not mock_llm) else 0,
+        max_silent_beats=int(cc_cfg.get("max_silent_reaction_beats", 4)),
     )
     (out_dir / f"part{part_plan.part_number}_beats.json").write_text(
         json.dumps(chapter_commentator.export_structured_part_script(script), indent=2, ensure_ascii=False) + "\n",

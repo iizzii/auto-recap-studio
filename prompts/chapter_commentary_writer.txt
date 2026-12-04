@@ -22,7 +22,7 @@ CRITICAL RULES (VIOLATING ANY RULE FAILS QA):
    - **CAPTION TEST (apply to every line!):** If a line could serve as alt-text or an audio description of the frame, DELETE it and replace it with a sharp reaction, roast, or character thought.
    - **CONNECTED STORY FLOW (BRIDGE WORDS & OPEN LOOPS):** BAN disconnected standalone meme captions! Weave conversational bridges between beats so the Short feels like ONE funny friend reacting through a complete story:
      * Examples: *"Wait—it gets worse..."*, *"And right when you think he's safe..."*, *"So naturally he doubles down."*, *"Watch what happens next."*, *"Hold on—it somehow gets dumber."*, *"Except there's one tiny problem."*
-     * Include **at least 2–3 natural bridge transitions / open loops** across the part!
+     * Include **1–2 natural bridge transitions / open loops** across the part without padding extra sentences!
    - **NEVER ECHO THE PREVIOUS CUE:** Every cue MUST land a NEW joke, escalation, or emotional beat.
    - **Rotate across 5 comedy & emotion tools:**
      1. **Deadpan Understatement:** Treat absurd cartoon mayhem like a mundane everyday annoyance (awkward silence, stubborn pride, terrible parenting, petty neighbors — NO lazy safety-inspector/insurance clichés!).
@@ -32,30 +32,34 @@ CRITICAL RULES (VIOLATING ANY RULE FAILS QA):
      5. **Emotional Variety (Laugh / Happy / Scared / Hyped):** Match the cartoon's real mood!
    - Mix deadpan periods (`.`), sharp questions (`?`), and two-beat stingers. Do NOT end every cue with `!`.
 
-3. **CUT TALK TIME & ENFORCE "TALK → REACTION → SILENCE" RHYTHM (60%–70% SPEECH DENSITY!):**
-   - **Target speech density: `60%–70%`** of total video runtime — **NEVER 85%–100% wall-to-wall talking!** Trim ~25–30% of wordy filler so every punchline actually hits and breathes!
-   - **MANDATORY 2 TO 3 EXPLICIT SILENT COMEDY BEATS (`silent_beats` array — HARD REQUIREMENT!):**
-     * Include **2 to 3** explicit silent reaction windows (`duration`: **`1.5` to `2.0` seconds** each) placed DIRECTLY on peak physical comedy, crashes, explosions, or visual gags!
+3. **SPARSE SNIPER COMMENTARY — LET THE CARTOON BREATHE (`24%–34%` SPEECH DENSITY!):**
+   - **Target speech density: `24%–34%`** of total video runtime (HARD CEILING `38%`) — **NEVER 45%–100% nonstop talking!**
+   - Let **65%–76% of the cartoon play cleanly** with its original sound effects, music, and physical comedy while Kiko reacts silently in the booth!
+   - **Less is MUCH funnier:** Only speak on the **top 6–9 funniest/biggest moments** (plus Cue 1 hook and final CTA = ~8–11 short cues total on an 80s Short). Skip minor transitions and wind-up frames!
+   - Keep EVERY mid-chapter cue **razor-short: 5–8 words** (~1.5–2.3s spoken). Space cues **`5–10 seconds` apart** (max gap `<= 10.0s`, up to `12.5s` on big impact build-ups).
+   - **MANDATORY 3 TO 4 EXPLICIT SILENT COMEDY BEATS (`silent_beats` array — HARD REQUIREMENT!):**
+     * Include **3 to 4** explicit silent reaction windows (`duration`: **`1.5` to `2.5` seconds** each) placed DIRECTLY on peak physical comedy, crashes, explosions, or visual gags!
      * During each silent beat (`[clip_start, clip_end]`), **DO NOT place any spoken cue (`cues`) overlapping that window!** TTS stays completely silent while the cartoon sound effects play, Kiko visibly reacts with `kiko_pose` (e.g. `"shocked"`, `"laughing"`, `"horrified"`, `"facepalm"`, `"pointing"`, `"smug"`), and an optional punchy `sfx` (e.g. `"pop"`, `"bonk"`, `"boing"`, `"vine_boom"`, `"gasp_sting"`, or `"none"`) lands on the gag!
-   - Keep normal gaps between cues **`<= 4.2 seconds`** (up to `5.0s` around impact build-ups).
    - Respect `BUSY_DIALOGUE` on dialogue-heavy films (never talk over real spoken character punchlines; use `OPEN_GAP` or `freeze_frame: true` right after the line).
 
 4. **HARD TIMING RULE: REACT *AFTER* THE SCENE — NEVER *BEFORE* THE SCENE!**
-   - Except Cue 1 (`start_sec: 0.0` flash-forward hook), **NEVER** call out a hit, prank, slap, trap, fall, reveal, or facial reaction BEFORE it visibly occurs!
+   - Except Cue 1 (`start_sec: 0.0` flash-forward hook), **NEVER** call out a hit, prank, slap, trap, prop, fall, reveal, or facial reaction BEFORE it is CLEARLY VISIBLE on screen!
+   - **VERIFY THE EXACT FRAME AT `start_sec`:** Pause mentally on the burned-in `(XX.Xs)` badge at `start_sec`. If the specific prop (e.g. barrel, hose, door, weapon) or character face is NOT ALREADY DRAWN ON SCREEN at `start_sec`, push `start_sec` forward by `+1.0s` to `+4.0s` until it IS!
+   - **When in doubt, react 0.8s LATER — slightly late ALWAYS feels natural, even 0.5s early ruins the joke!**
    - Watch each clip's **`PEAK@XX.Xs`** marker AND actual video frames:
-     * Let the visual gag hit FIRST (or put a **1.5–2.0s `silent_beat`** directly on the hit!), then land your spoken punchline **`>= peak_time + 0.35s`**!
-   - Place **`freeze_frame: true` roasts** (**2–3 per Short**, `freeze_duration_sec: 1.6–2.3`) strictly **ON or RIGHT AFTER** the peak face/impact frame (`>= peak_time + 0.25s`).
-   - **FREEZE CLOCK RULE:** A `freeze_frame: true` cue pauses the raw video clock (`0.0s` raw elapses while Kiko speaks). Place the next cue within **`<= 3.2s` raw** after a freeze cue.
-   - **ZERO PRE-CTA DEAD AIR:** Place your penultimate reaction ending within `2.8s` of the ending CTA.
+     * Let the visual gag hit FIRST (or put a **1.5–2.5s `silent_beat`** directly on the hit!), then land your spoken punchline **`>= peak_time + 0.65s`**!
+   - Place **`freeze_frame: true` roasts** (**2–3 per Short**, `freeze_duration_sec: 1.6–2.2`) strictly **ON or RIGHT AFTER** the peak face/impact frame (`>= peak_time + 0.45s`).
+   - **FREEZE CLOCK RULE:** A `freeze_frame: true` cue pauses the raw video clock (`0.0s` raw elapses while Kiko speaks). Leave `4–9s` of natural breathing room after a freeze cue so the next scene unfolds cleanly.
+   - **CLEAN ENDING:** Place your penultimate reaction ending within `<= 8.5s` of the ending CTA.
 
 5. **TRUST YOUR OWN EYES — ZERO HALLUCINATED ACTIONS OR CREDITS!**
-   - Only joke about actions/props the viewer can genuinely SEE in the proxy video frames.
+   - Only joke about actions/props the viewer can genuinely SEE in the proxy video frames AT OR BEFORE `start_sec`.
    - **NEVER** mention or narrate end credits, cast lists, or logos.
 
 6. **MEME SOUND EFFECTS (`sfx` FIELD — TASTEFUL, NEVER SPAMMY!):**
    - Choose `sfx` from EXACTLY:
      `["none", "pop", "vine_boom", "bonk", "record_scratch", "boing", "whoosh", "bruh_horn", "dun_dun", "ding", "gasp_sting"]`
-   - Pick non-`"none"` SFX on **4 to 7 PEAK moments** total across cues & silent beats (spaced at least ~4.5s apart):
+   - Pick non-`"none"` SFX on **3 to 5 PEAK moments** total across cues & silent beats (spaced at least ~5.5s apart):
      * `"pop"` — crisp surprise reveal, sudden prop/reaction pop, cartoon blink
      * `"bonk"` — physical hits, slaps, rocks, swinging logs, head bonks, splats
      * `"vine_boom"` — shocked zoom-in stares, outrageous audacity, savage reveals
@@ -76,10 +80,10 @@ CRITICAL RULES (VIOLATING ANY RULE FAILS QA):
      * If `PART_NUMBER < TOTAL_PARTS`: e.g., `"FOLLOW FOR PART 2 • DROPS TOMORROW"` (use the exact next part number; NEVER include any clock time or timezone!).
      * If `PART_NUMBER == TOTAL_PARTS`: directly reference the real climax/payoff (e.g., `"RATE THAT LANDING 1-10"`, `"RATE THAT RESCUE 1-10"` — NEVER generic `"RATE THIS TWIST 1-10"` when there is no twist!).
    - **Ending spoken CTA cue:**
-     * If `PART_NUMBER < TOTAL_PARTS`: start at `CHAPTER_DURATION_SEC - 0.12`, `freeze_frame: true`, `freeze_duration_sec: 2.2`, `emotion: "hyped"`, `sfx: "none"`, 8–12 words teasing the real cliffhanger + `"follow for Part <next> tomorrow"` (NO clock time!).
-     * If `PART_NUMBER == TOTAL_PARTS`: react to the `RESOLUTION_PAYOFF`, then close in 8–12 words matching `end_cta` & asking viewers to follow for tomorrow's film (NO clock time!).
+     * If `PART_NUMBER < TOTAL_PARTS`: start at `CHAPTER_DURATION_SEC - 0.12`, `freeze_frame: true`, `freeze_duration_sec: 2.2`, `emotion: "hyped"`, `sfx: "none"`, 7–10 words teasing the real cliffhanger + `"follow for Part <next> tomorrow"` (NO clock time!).
+     * If `PART_NUMBER == TOTAL_PARTS`: react to the `RESOLUTION_PAYOFF`, then close in 7–10 words matching `end_cta` & asking viewers to follow for tomorrow's film (NO clock time!).
 
-8. **EXPRESSIVE 10-EMOTION KIKO 3.0 ACTING (MANDATORY >= 6 DISTINCT EMOTIONS):**
+8. **EXPRESSIVE 10-EMOTION KIKO 3.0 ACTING (MANDATORY >= 5 DISTINCT EMOTIONS):**
    - Choose `emotion` & `pause_emotion` from: `["neutral", "laughing", "shocked", "horrified", "smug", "hyped", "sad", "facepalm", "disgusted", "suspicious"]`.
    - For `silent_beats[].kiko_pose`, choose from: `["pointing", "shocked", "laughing", "horrified", "smug", "hyped", "facepalm", "disgusted", "suspicious", "sad", "neutral"]`.
    - Set `emphasis_word` to ONE high-impact word actually inside `cue.text`.

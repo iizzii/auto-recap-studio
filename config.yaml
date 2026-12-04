@@ -14,19 +14,19 @@ chapter_commentary:
   max_line_speedup: 1.16
   audio_crossfade_sec: 0.10
   freeze_zoom_end: 1.12
-  min_commentary_share: 0.34
-  max_commentary_share: 0.72
-  target_commentary_share_range: [0.58, 0.70]
-  min_silent_reaction_beats: 2
-  max_silent_reaction_beats: 3
-  silent_beat_duration_sec: [1.5, 2.0]
-  max_silent_gap_sec: 4.5
-  max_impact_gap_sec: 5.5
-  min_distinct_emotions: 6
-  reaction_lag_sec: 0.35
+  min_commentary_share: 0.18
+  max_commentary_share: 0.38
+  target_commentary_share_range: [0.24, 0.34]
+  min_silent_reaction_beats: 3
+  max_silent_reaction_beats: 4
+  silent_beat_duration_sec: [1.5, 2.5]
+  max_silent_gap_sec: 10.5
+  max_impact_gap_sec: 13.0
+  min_distinct_emotions: 5
+  reaction_lag_sec: 0.65
   meme_sfx_enabled: true
-  meme_sfx_max_per_part: 7
-  meme_sfx_min_spacing_sec: 4.5
+  meme_sfx_max_per_part: 5
+  meme_sfx_min_spacing_sec: 5.5
 
 story_analysis:
   chunk_duration_sec: 100.0

@@ -81,22 +81,50 @@ jobs:
               selected_items.append((p_num, mp4))
           assert selected_items, f"No matching part MP4 found for only_part={only_part}"
 
+          import shutil
+
+          def _ensure_ffmpeg() -> None:
+              if shutil.which("ffmpeg"):
+                  return
+              print("ffmpeg not found on runner; installing via IPv4 apt-get...")
+              apt_opts = [
+                  "-o", "Acquire::ForceIPv4=true",
+                  "-o", "Acquire::http::Timeout=15",
+                  "-o", "Acquire::https::Timeout=15",
+              ]
+              for attempt in range(1, 4):
+                  r1 = subprocess.run(["sudo", "apt-get", *apt_opts, "update", "-q"], check=False)
+                  r2 = subprocess.run(
+                      ["sudo", "apt-get", *apt_opts, "install", "-y", "-q", "--no-install-recommends", "ffmpeg"],
+                      check=False,
+                  )
+                  if r1.returncode == 0 and r2.returncode == 0 and shutil.which("ffmpeg"):
+                      return
+                  print(f"apt attempt {attempt}/3 failed; retrying...")
+              raise RuntimeError("Failed to install ffmpeg for >49 MB Telegram preview transcode.")
+
           for p_num, mp4 in selected_items:
-              size_mb = mp4.stat().st_size / (1024 * 1024)
+              orig_mb = mp4.stat().st_size / (1024 * 1024)
+              size_mb = orig_mb
               upload_file = mp4
               if size_mb > 49.0:
-                  print(f"{mp4.name} is {size_mb:.1f} MB (>49 MB); transcoding Telegram copy...")
+                  _ensure_ffmpeg()
                   upload_file = Path(f"/tmp/tg_part{p_num}.mp4")
-                  subprocess.run(
-                      [
-                          "ffmpeg", "-y", "-i", str(mp4),
-                          "-c:v", "libx264", "-preset", "fast", "-crf", "24",
-                          "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
-                          str(upload_file),
-                      ],
-                      check=True,
-                  )
-                  size_mb = upload_file.stat().st_size / (1024 * 1024)
+                  for crf in ("21", "23", "26"):
+                      print(f"{mp4.name} is {orig_mb:.1f} MB (>49 MB); transcoding Telegram preview at CRF {crf}...")
+                      subprocess.run(
+                          [
+                              "ffmpeg", "-y", "-i", str(mp4),
+                              "-c:v", "libx264", "-preset", "fast", "-crf", crf,
+                              "-pix_fmt", "yuv420p",
+                              "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
+                              str(upload_file),
+                          ],
+                          check=True,
+                      )
+                      size_mb = upload_file.stat().st_size / (1024 * 1024)
+                      if size_mb <= 49.0:
+                          break
 
               part_info = qa_by_part.get(p_num, {})
               m = part_info.get("metrics", {})
@@ -106,6 +134,15 @@ jobs:
               freezes = m.get("freeze_count", 0)
               emotions = m.get("distinct_emotions_count", 0)
               lufs = m.get("integrated_lufs", -14.0)
+              vr = m.get("video_restoration") or {}
+              vr_tier = str(vr.get("tier") or "")
+              vr_line = ""
+              if vr_tier and vr_tier != "none":
+                  vr_tone = str(vr.get("tone_regime") or "")
+                  vr_score = vr.get("degradation_score")
+                  sc_txt = f" score={vr_score}" if vr_score is not None else ""
+                  vr_line = f"\n✨ Restored HD: {vr_tier} ({vr_tone}{sc_txt})"
+              size_note = f"{size_mb:.1f} MB TG preview (master {orig_mb:.1f} MB CRF 18)" if upload_file != mp4 else f"{size_mb:.1f} MB"
 
               cov_info = (summary.get("crux_coverage") or {}) if qa_files else {}
               cov_pct = cov_info.get("coverage_pct")
@@ -115,7 +152,7 @@ jobs:
                   f"🔥 {headline}\n\n"
                   f"⏱ {dur:.1f}s | 🎙 {share:.1f}% Kiko | ❄️ {freezes} Freeze Roasts | "
                   f"😺 {emotions} Emotions | 🔊 {lufs:.1f} LUFS{cov_tag}\n"
-                  f"📦 {size_mb:.1f} MB (1080×1920 30fps)\n"
+                  f"📦 {size_note} (1080×1920 30fps){vr_line}\n"
                   f"✅ Deep Story & Scene Analysis | 0% Credits | 8-Gate QA PASS"
               ).strip()
 
@@ -139,6 +176,27 @@ jobs:
               assert payload.get("ok") is True, f"Telegram sendVideo failed: {payload}"
               msg_id = payload.get("result", {}).get("message_id")
               print(f"SENT Part {p_num}/{total} cleanly! Telegram message_id={msg_id}")
+
+              proof_hits = list(root.rglob(f"part{p_num}_restore_before_after.jpg"))
+              if proof_hits:
+                  proof_img = proof_hits[0]
+                  p_cap = f"🔍 [BEFORE vs AFTER] {slug.replace('_', ' ').title()} — Part {p_num}/{total}{vr_line}"
+                  p_res = subprocess.run(
+                      [
+                          "curl", "-fsSL", "-X", "POST",
+                          f"https://api.telegram.org/bot{token}/sendPhoto",
+                          "-F", f"chat_id={chat_id}",
+                          "-F", f"photo=@{proof_img}",
+                          "-F", f"caption={p_cap[:1024]}",
+                      ],
+                      capture_output=True,
+                      text=True,
+                      check=False,
+                  )
+                  if p_res.returncode == 0:
+                      print(f"SENT before/after comparison photo for Part {p_num}/{total}!")
+                  else:
+                      print(f"Warning: could not send before/after photo: {p_res.stderr[:200]}")
 
           print(f"DELIVERED {len(selected_items)} PART(S) TO TELEGRAM!")
           PY

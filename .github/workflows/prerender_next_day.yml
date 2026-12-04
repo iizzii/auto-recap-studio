@@ -213,7 +213,7 @@ jobs:
                   "derivatives_allowed": True,
                   "attribution_text": chosen["attribution_text"],
                   "pd_verified_by_human": bool(chosen.get("pd_verified_by_human", False)),
-                  "exclude_head_sec": float(chosen.get("exclude_head_sec", 0.0)),
+                  "exclude_head_sec": float(chosen.get("exclude_head_sec") or 0.0),
                   "verified_by": "calendar_365",
                   "verified_on": dt.date.today().isoformat(),
               }

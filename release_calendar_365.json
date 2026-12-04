@@ -140,6 +140,33 @@
     },
     {
       "day_number": 6,
+      "slot_id": "day_098_wing_it_blender_open_movie_p1",
+      "base_slug": "wing_it_blender_open_movie",
+      "work_title": "WING IT! - Blender Open Movie",
+      "year": null,
+      "part_number": 1,
+      "total_parts": 1,
+      "source_provider": "blender_peertube",
+      "runner_target": "github_actions",
+      "license": "cc_by",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_page_url": "https://video.blender.org/w/bd0084a5-1d26-4816-ab5e-1bad9e2fb990",
+      "video_url": "https://video.blender.org/download/streaming-playlists/hls/videos/bd0084a5-1d26-4816-ab5e-1bad9e2fb990-1080-fragmented.mp4",
+      "srt_url": "",
+      "attribution_text": "\"WING IT! - Blender Open Movie\" by Blender Studio (video.blender.org), CC BY 4.0",
+      "duration_sec": 238.20000000000002,
+      "likes": 7210,
+      "views": 0,
+      "editorial_score": 87.76,
+      "viral_hook_angle": "Watch WING IT! - Blender Open Movie (1/1)",
+      "exclude_head_sec": null,
+      "pd_verified_by_human": true,
+      "artifact_run_id": null,
+      "artifact_name": null,
+      "status": "scheduled"
+    },
+    {
+      "day_number": 7,
       "slot_id": "day_010_elephants_dream_p1",
       "base_slug": "elephants_dream",
       "work_title": "Elephants Dream",
@@ -166,7 +193,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 7,
+      "day_number": 8,
       "slot_id": "day_011_elephants_dream_p2",
       "base_slug": "elephants_dream",
       "work_title": "Elephants Dream",
@@ -193,7 +220,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 8,
+      "day_number": 9,
       "slot_id": "day_012_cosmos_laundromat_p1",
       "base_slug": "cosmos_laundromat",
       "work_title": "Cosmos Laundromat",
@@ -220,7 +247,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 9,
+      "day_number": 10,
       "slot_id": "day_013_cosmos_laundromat_p2",
       "base_slug": "cosmos_laundromat",
       "work_title": "Cosmos Laundromat",
@@ -247,7 +274,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 10,
+      "day_number": 11,
       "slot_id": "day_014_sintel_p1",
       "base_slug": "sintel",
       "work_title": "Sintel",
@@ -274,7 +301,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 11,
+      "day_number": 12,
       "slot_id": "day_015_sintel_p2",
       "base_slug": "sintel",
       "work_title": "Sintel",
@@ -301,7 +328,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 12,
+      "day_number": 13,
       "slot_id": "day_016_sintel_p3",
       "base_slug": "sintel",
       "work_title": "Sintel",
@@ -328,7 +355,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 13,
+      "day_number": 14,
       "slot_id": "day_029_sita_sings_the_blues_p1",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -355,7 +382,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 14,
+      "day_number": 15,
       "slot_id": "day_030_sita_sings_the_blues_p2",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -382,7 +409,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 15,
+      "day_number": 16,
       "slot_id": "day_031_sita_sings_the_blues_p3",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -409,7 +436,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 16,
+      "day_number": 17,
       "slot_id": "day_032_sita_sings_the_blues_p4",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -436,7 +463,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 17,
+      "day_number": 18,
       "slot_id": "day_033_sita_sings_the_blues_p5",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -463,7 +490,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 18,
+      "day_number": 19,
       "slot_id": "day_034_sita_sings_the_blues_p6",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -490,7 +517,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 19,
+      "day_number": 20,
       "slot_id": "day_035_sita_sings_the_blues_p7",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -517,7 +544,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 20,
+      "day_number": 21,
       "slot_id": "day_036_sita_sings_the_blues_p8",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -544,7 +571,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 21,
+      "day_number": 22,
       "slot_id": "day_037_sita_sings_the_blues_p9",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -571,7 +598,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 22,
+      "day_number": 23,
       "slot_id": "day_038_sita_sings_the_blues_p10",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -598,7 +625,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 23,
+      "day_number": 24,
       "slot_id": "day_039_sita_sings_the_blues_p11",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -625,7 +652,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 24,
+      "day_number": 25,
       "slot_id": "day_040_sita_sings_the_blues_p12",
       "base_slug": "sita_sings_the_blues",
       "work_title": "Sita Sings the Blues",
@@ -652,7 +679,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 25,
+      "day_number": 26,
       "slot_id": "day_041_gulliver_s_travels_p1",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -679,7 +706,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 26,
+      "day_number": 27,
       "slot_id": "day_042_gulliver_s_travels_p2",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -706,7 +733,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 27,
+      "day_number": 28,
       "slot_id": "day_043_gulliver_s_travels_p3",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -733,7 +760,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 28,
+      "day_number": 29,
       "slot_id": "day_044_gulliver_s_travels_p4",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -760,7 +787,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 29,
+      "day_number": 30,
       "slot_id": "day_045_gulliver_s_travels_p5",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -787,7 +814,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 30,
+      "day_number": 31,
       "slot_id": "day_046_gulliver_s_travels_p6",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -814,7 +841,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 31,
+      "day_number": 32,
       "slot_id": "day_047_gulliver_s_travels_p7",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -841,7 +868,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 32,
+      "day_number": 33,
       "slot_id": "day_048_gulliver_s_travels_p8",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -868,7 +895,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 33,
+      "day_number": 34,
       "slot_id": "day_049_gulliver_s_travels_p9",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -895,7 +922,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 34,
+      "day_number": 35,
       "slot_id": "day_050_gulliver_s_travels_p10",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -922,7 +949,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 35,
+      "day_number": 36,
       "slot_id": "day_051_gulliver_s_travels_p11",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -949,7 +976,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 36,
+      "day_number": 37,
       "slot_id": "day_052_gulliver_s_travels_p12",
       "base_slug": "gulliver_s_travels",
       "work_title": "Gulliver's Travels",
@@ -976,7 +1003,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 37,
+      "day_number": 38,
       "slot_id": "day_053_destination_earth_p1",
       "base_slug": "destination_earth",
       "work_title": "Destination Earth",
@@ -1003,7 +1030,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 38,
+      "day_number": 39,
       "slot_id": "day_054_destination_earth_p2",
       "base_slug": "destination_earth",
       "work_title": "Destination Earth",
@@ -1030,7 +1057,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 39,
+      "day_number": 40,
       "slot_id": "day_055_balloon_land_p1",
       "base_slug": "balloon_land",
       "work_title": "Balloon Land",
@@ -1057,7 +1084,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 40,
+      "day_number": 41,
       "slot_id": "day_056_the_headless_horseman_p1",
       "base_slug": "the_headless_horseman",
       "work_title": "The Headless Horseman",
@@ -1084,7 +1111,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 41,
+      "day_number": 42,
       "slot_id": "day_057_aladdin_and_the_wonderful_lamp_p1",
       "base_slug": "aladdin_and_the_wonderful_lamp",
       "work_title": "Aladdin and the Wonderful Lamp",
@@ -1111,7 +1138,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 42,
+      "day_number": 43,
       "slot_id": "day_058_sinbad_the_sailor_p1",
       "base_slug": "sinbad_the_sailor",
       "work_title": "Sinbad the Sailor",
@@ -1138,7 +1165,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 43,
+      "day_number": 44,
       "slot_id": "day_059_ali_baba_p1",
       "base_slug": "ali_baba",
       "work_title": "Ali Baba",
@@ -1165,7 +1192,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 44,
+      "day_number": 45,
       "slot_id": "day_060_somewhere_in_dreamland_p1",
       "base_slug": "somewhere_in_dreamland",
       "work_title": "Somewhere in Dreamland",
@@ -1192,7 +1219,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 45,
+      "day_number": 46,
       "slot_id": "day_061_ants_in_the_plants_p1",
       "base_slug": "ants_in_the_plants",
       "work_title": "Ants in the Plants",
@@ -1219,7 +1246,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 46,
+      "day_number": 47,
       "slot_id": "day_062_the_fresh_vegetable_mystery_p1",
       "base_slug": "the_fresh_vegetable_mystery",
       "work_title": "The Fresh Vegetable Mystery",
@@ -1246,7 +1273,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 47,
+      "day_number": 48,
       "slot_id": "day_063_greedy_humpty_dumpty_p1",
       "base_slug": "greedy_humpty_dumpty",
       "work_title": "Greedy Humpty Dumpty",
@@ -1273,7 +1300,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 48,
+      "day_number": 49,
       "slot_id": "day_064_the_valiant_tailor_p1",
       "base_slug": "the_valiant_tailor",
       "work_title": "The Valiant Tailor",
@@ -1300,7 +1327,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 49,
+      "day_number": 50,
       "slot_id": "day_065_jack_frost_p1",
       "base_slug": "jack_frost",
       "work_title": "Jack Frost",
@@ -1327,7 +1354,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 50,
+      "day_number": 51,
       "slot_id": "day_066_small_fry_p1",
       "base_slug": "small_fry",
       "work_title": "Small Fry",
@@ -1354,7 +1381,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 51,
+      "day_number": 52,
       "slot_id": "day_067_the_kids_in_the_shoe_p1",
       "base_slug": "the_kids_in_the_shoe",
       "work_title": "The Kids in the Shoe",
@@ -1381,7 +1408,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 52,
+      "day_number": 53,
       "slot_id": "day_068_educated_fish_p1",
       "base_slug": "educated_fish",
       "work_title": "Educated Fish",
@@ -1408,7 +1435,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 53,
+      "day_number": 54,
       "slot_id": "day_069_the_bremen_town_musicians_p1",
       "base_slug": "the_bremen_town_musicians",
       "work_title": "The Bremen Town Musicians",
@@ -1435,7 +1462,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 54,
+      "day_number": 55,
       "slot_id": "day_070_tom_thumb_p1",
       "base_slug": "tom_thumb",
       "work_title": "Tom Thumb",
@@ -1462,7 +1489,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 55,
+      "day_number": 56,
       "slot_id": "day_071_the_queen_of_hearts_p1",
       "base_slug": "the_queen_of_hearts",
       "work_title": "The Queen of Hearts",
@@ -1489,7 +1516,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 56,
+      "day_number": 57,
       "slot_id": "day_072_don_quixote_p1",
       "base_slug": "don_quixote",
       "work_title": "Don Quixote",
@@ -1516,7 +1543,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 57,
+      "day_number": 58,
       "slot_id": "day_073_dick_whittington_s_cat_p1",
       "base_slug": "dick_whittington_s_cat",
       "work_title": "Dick Whittington's Cat",
@@ -1543,7 +1570,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 58,
+      "day_number": 59,
       "slot_id": "day_074_the_playful_polar_bears_p1",
       "base_slug": "the_playful_polar_bears",
       "work_title": "The Playful Polar Bears",
@@ -1570,7 +1597,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 59,
+      "day_number": 60,
       "slot_id": "day_075_hunky_and_spunky_p1",
       "base_slug": "hunky_and_spunky",
       "work_title": "Hunky and Spunky",
@@ -1597,7 +1624,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 60,
+      "day_number": 61,
       "slot_id": "day_076_little_dutch_mill_p1",
       "base_slug": "little_dutch_mill",
       "work_title": "Little Dutch Mill",
@@ -1624,7 +1651,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 61,
+      "day_number": 62,
       "slot_id": "day_077_the_three_bears_p1",
       "base_slug": "the_three_bears",
       "work_title": "The Three Bears",
@@ -1651,7 +1678,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 62,
+      "day_number": 63,
       "slot_id": "day_078_humpty_dumpty_p1",
       "base_slug": "humpty_dumpty",
       "work_title": "Humpty Dumpty",
@@ -1678,7 +1705,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 63,
+      "day_number": 64,
       "slot_id": "day_079_dancing_on_the_moon_p1",
       "base_slug": "dancing_on_the_moon",
       "work_title": "Dancing on the Moon",
@@ -1705,7 +1732,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 64,
+      "day_number": 65,
       "slot_id": "day_080_simple_simon_p1",
       "base_slug": "simple_simon",
       "work_title": "Simple Simon",
@@ -1732,7 +1759,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 65,
+      "day_number": 66,
       "slot_id": "day_081_new_how_i_met_my_baby_polar_be_p1",
       "base_slug": "new_how_i_met_my_baby_polar_be",
       "work_title": "(NEW) How I Met My Baby Polar Bear- - SEALOOK - EP.109",
@@ -1759,7 +1786,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 66,
+      "day_number": 67,
       "slot_id": "day_082_new_how_i_met_my_baby_polar_be_p2",
       "base_slug": "new_how_i_met_my_baby_polar_be",
       "work_title": "(NEW) How I Met My Baby Polar Bear- - SEALOOK - EP.109",
@@ -1786,7 +1813,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 67,
+      "day_number": 68,
       "slot_id": "day_083_arsenty_tcukanov_antonio_roset_p1",
       "base_slug": "arsenty_tcukanov_antonio_roset",
       "work_title": "Arsenty Tcukanov - Antonio Rosettco (2024)",
@@ -1813,7 +1840,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 68,
+      "day_number": 69,
       "slot_id": "day_084_caminandes_3_llamigos_blender__p1",
       "base_slug": "caminandes_3_llamigos_blender_",
       "work_title": "Caminandes 3 - Llamigos - Blender Animated Short",
@@ -1840,7 +1867,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 69,
+      "day_number": 70,
       "slot_id": "day_085_joshua_why_requiem_2023_p1",
       "base_slug": "joshua_why_requiem_2023",
       "work_title": "Joshua Why - Requiem (2023)",
@@ -1867,7 +1894,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 70,
+      "day_number": 71,
       "slot_id": "day_086_joy_heron_animated_cgi_spot_by_p1",
       "base_slug": "joy_heron_animated_cgi_spot_by",
       "work_title": "Joy & Heron - Animated CGI Spot by Passion Pictures",
@@ -1894,7 +1921,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 71,
+      "day_number": 72,
       "slot_id": "day_087_nikolay_prodanov_my_moon_p1",
       "base_slug": "nikolay_prodanov_my_moon",
       "work_title": "Nikolay Prodanov - My Moon",
@@ -1921,7 +1948,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 72,
+      "day_number": 73,
       "slot_id": "day_088_oggy_and_the_cockroaches_the_m_p1",
       "base_slug": "oggy_and_the_cockroaches_the_m",
       "work_title": "Oggy and the Cockroaches - THE MOVIE Oggy-Wan Kenoggy ",
@@ -1948,7 +1975,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 73,
+      "day_number": 74,
       "slot_id": "day_089_samuel_mergenthaler_sound_asle_p1",
       "base_slug": "samuel_mergenthaler_sound_asle",
       "work_title": "Samuel Mergenthaler - Sound Asleep (2021)",
@@ -1975,7 +2002,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 74,
+      "day_number": 75,
       "slot_id": "day_090_taylor_reynolds_aki_2017_p1",
       "base_slug": "taylor_reynolds_aki_2017",
       "work_title": "Taylor Reynolds - Aki (2017)",
@@ -2002,7 +2029,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 75,
+      "day_number": 76,
       "slot_id": "day_091_oo_animation_short_film_2017_p1",
       "base_slug": "oo_animation_short_film_2017",
       "work_title": "(OO) - Animation Short Film (2017)",
@@ -2029,7 +2056,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 76,
+      "day_number": 77,
       "slot_id": "day_092_afternoon_class_animation_shor_p1",
       "base_slug": "afternoon_class_animation_shor",
       "work_title": "Afternoon Class - Animation Short Film (2014)",
@@ -2056,7 +2083,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 77,
+      "day_number": 78,
       "slot_id": "day_093_alicja_janik_kino_i_film_2023_p1",
       "base_slug": "alicja_janik_kino_i_film_2023",
       "work_title": "Alicja Janik - Kino i film (2023)",
@@ -2083,7 +2110,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 78,
+      "day_number": 79,
       "slot_id": "day_094_award_winning_animated_short_f_p1",
       "base_slug": "award_winning_animated_short_f",
       "work_title": "Award Winning Animated Short Film - Koji",
@@ -2110,7 +2137,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 79,
+      "day_number": 80,
       "slot_id": "day_095_emma_rose_marshall_notre_jeu_c_p1",
       "base_slug": "emma_rose_marshall_notre_jeu_c",
       "work_title": "Emma Rose Marshall - Notre Jeu - Cave Flower, The (2024)",
@@ -2137,7 +2164,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 80,
+      "day_number": 81,
       "slot_id": "day_096_eni_tali_acab_2019_p1",
       "base_slug": "eni_tali_acab_2019",
       "work_title": "Eni Tali\u0107 - ACAB (2019)",
@@ -2164,7 +2191,7 @@
       "status": "scheduled"
     },
     {
-      "day_number": 81,
+      "day_number": 82,
       "slot_id": "day_097_singularity_painterly_space_ad_p1",
       "base_slug": "singularity_painterly_space_ad",
       "work_title": "SINGULARITY - Painterly Space Adventure",
@@ -2184,33 +2211,6 @@
       "views": 0,
       "editorial_score": 88.43,
       "viral_hook_angle": "Watch SINGULARITY - Painterly Space Adventure (1/1)",
-      "exclude_head_sec": null,
-      "pd_verified_by_human": true,
-      "artifact_run_id": null,
-      "artifact_name": null,
-      "status": "scheduled"
-    },
-    {
-      "day_number": 82,
-      "slot_id": "day_098_wing_it_blender_open_movie_p1",
-      "base_slug": "wing_it_blender_open_movie",
-      "work_title": "WING IT! - Blender Open Movie",
-      "year": null,
-      "part_number": 1,
-      "total_parts": 1,
-      "source_provider": "blender_peertube",
-      "runner_target": "github_actions",
-      "license": "cc_by",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_page_url": "https://video.blender.org/w/bd0084a5-1d26-4816-ab5e-1bad9e2fb990",
-      "video_url": "https://video.blender.org/download/streaming-playlists/hls/videos/bd0084a5-1d26-4816-ab5e-1bad9e2fb990-1080-fragmented.mp4",
-      "srt_url": "",
-      "attribution_text": "\"WING IT! - Blender Open Movie\" by Blender Studio (video.blender.org), CC BY 4.0",
-      "duration_sec": 238.20000000000002,
-      "likes": 7210,
-      "views": 0,
-      "editorial_score": 87.76,
-      "viral_hook_angle": "Watch WING IT! - Blender Open Movie (1/1)",
       "exclude_head_sec": null,
       "pd_verified_by_human": true,
       "artifact_run_id": null,

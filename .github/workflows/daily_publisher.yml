@@ -2,6 +2,9 @@ name: Daily Publisher
 
 on:
   schedule:
+<<<<<<< HEAD
+=======
+>>>>>>> e50aeb5 (ci: add 6:00 PM and 7:00 PM IST guardrail crons to daily_publisher)
     # 6 staggered off-beat crons spanning 4:53 PM – 6:37 PM IST (11:23 – 13:07 UTC).
     # Why 6? GitHub Actions occasionally drops individual scheduled crons under peak load.
     # Every slot after the first live publish exits in ~20s via the 1-part/IST-day guard.
@@ -11,8 +14,10 @@ on:
     - cron: "49 11 * * *"   # 5:19 PM IST (41m early: backup #1)
     - cron: "11 12 * * *"   # 5:41 PM IST (19m early: backup #2, ample time for pre-rendered slot)
     - cron: "24 12 * * *"   # 5:54 PM IST (6m early: final pre-6pm exact-launch shot)
+    - cron: "30 12 * * *"   # 6:00 PM IST (guardrail #1)
     - cron: "43 12 * * *"   # 6:13 PM IST (13m late: immediate catch-up if all pre-6pm crons dropped)
-    - cron: "07 13 * * *"   # 6:37 PM IST (37m late: final daily catch-up before Watchdog)
+    - cron: "07 13 * * *"   # 6:37 PM IST (37m late: catch-up before 7pm)
+    - cron: "30 13 * * *"   # 7:00 PM IST (final guardrail if not posted by 7pm)
   workflow_dispatch:
     inputs:
       dry_run:

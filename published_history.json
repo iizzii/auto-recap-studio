@@ -200,6 +200,31 @@
       },
       "created_at": "2026-12-04T13:52:36+00:00",
       "updated_at": "2026-12-04T13:52:36+00:00"
+    },
+    {
+      "slug": "wing_it_blender_open_movie_p2",
+      "work_title": "WING IT! - Blender Open Movie (Part 2/2)",
+      "normalized_title": "wing it blender open movie part 2 2",
+      "source_id": "",
+      "source_url": "https://video.blender.org/w/bd0084a5-1d26-4816-ab5e-1bad9e2fb990",
+      "source_sha256": "",
+      "status": "published_all",
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "url": "https://www.youtube.com/shorts/XnlE5OI7ksk",
+          "published_at": "2026-12-05T20:01:53+00:00",
+          "privacy": null
+        },
+        "instagram": {
+          "published": true,
+          "url": "https://www.instagram.com/reel/DglFsI8vVhL/",
+          "published_at": "2026-12-05T20:01:53+00:00",
+          "privacy": null
+        }
+      },
+      "created_at": "2026-12-05T20:01:53+00:00",
+      "updated_at": "2026-12-05T20:01:53+00:00"
     }
   ]
 }

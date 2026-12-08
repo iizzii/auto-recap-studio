@@ -1,0 +1,31 @@
+name: Scheduled Popeye Part 2 (YouTube)
+
+on:
+  schedule:
+    # 01:00 AM IST on 2026-12-09 (19:30 UTC on 2026-12-08) — 6h after Part 1
+    - cron: '30 19 8 12 *'
+  workflow_dispatch:
+
+jobs:
+  dispatch-part2:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Trigger Publish Rendered Part 2 (YouTube)
+        if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.schedule, '30 19 8 12') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%Y)" != "2026" ]; then
+            echo "Skipping past 2026 one-shot schedule."
+            exit 0
+          fi
+          gh workflow run publish_rendered_part.yml \
+            -R "${{ github.repository }}" \
+            -f run_id=47331898644 \
+            -f artifact_name=series-popeye_gopher_spinach-reels \
+            -f slug=popeye_gopher_spinach \
+            -f part=2 \
+            -f total_parts=3 \
+            -f publish_target=youtube_public

@@ -250,6 +250,31 @@
       },
       "created_at": "2026-12-06T21:01:43+00:00",
       "updated_at": "2026-12-06T21:01:43+00:00"
+    },
+    {
+      "slug": "popeye_gopher_spinach_p2",
+      "work_title": "Popeye: Gopher Spinach (Part 2/3)",
+      "normalized_title": "popeye gopher spinach part 2 3",
+      "source_id": "",
+      "source_url": "https://archive.org/details/Popeye_Gopher_Spinach_1954_871",
+      "source_sha256": "",
+      "status": "published_partial",
+      "platforms": {
+        "youtube": {
+          "published": false,
+          "url": null,
+          "published_at": null,
+          "privacy": null
+        },
+        "instagram": {
+          "published": true,
+          "url": "https://www.instagram.com/reel/Dgq874-N5tV/",
+          "published_at": "2026-12-08T02:41:43+00:00",
+          "privacy": null
+        }
+      },
+      "created_at": "2026-12-08T02:41:43+00:00",
+      "updated_at": "2026-12-08T02:41:43+00:00"
     }
   ]
 }

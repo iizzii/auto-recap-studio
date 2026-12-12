@@ -1,0 +1,21 @@
+{
+  "work_title": "Charge - Blender Open Movie",
+  "creator": "blender_peertube",
+  "year": 2020,
+  "license": "cc_by",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_page_url": "https://video.blender.org/w/04da454b-9893-4184-98f3-248d00625efe",
+  "commercial_use_allowed": true,
+  "derivatives_allowed": true,
+  "attribution_text": "\"Charge - Blender Open Movie\" by Blender Studio (video.blender.org), CC BY 4.0",
+  "pd_basis": null,
+  "pd_verified_by_human": true,
+  "license_document_url": null,
+  "owner_statement": null,
+  "soundtrack_rights_note": null,
+  "exclude_head_sec": null,
+  "exclude_tail_sec": null,
+  "mute_source_audio": false,
+  "verified_by": "calendar_365",
+  "verified_on": "2026-12-12"
+}

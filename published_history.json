@@ -300,6 +300,31 @@
       },
       "created_at": "2026-12-10T03:49:52+00:00",
       "updated_at": "2026-12-10T03:49:52+00:00"
+    },
+    {
+      "slug": "charge_blender_open_movie",
+      "work_title": "Charge - Blender Open Movie",
+      "normalized_title": "charge blender open movie",
+      "source_id": "",
+      "source_url": "https://video.blender.org/download/streaming-playlists/hls/videos/04da454b-9893-4184-98f3-248d00625efe-1080-fragmented.mp4",
+      "source_sha256": "d4eff0bc389494b4e05abd5b0d522eabd5617c3b43f6382dd8cd350aab7430f4",
+      "status": "published_partial",
+      "platforms": {
+        "youtube": {
+          "published": false,
+          "url": null,
+          "published_at": null,
+          "privacy": null
+        },
+        "instagram": {
+          "published": true,
+          "url": "https://www.instagram.com/reel/Dg1sH8UP4KW/",
+          "published_at": "2026-12-12T06:47:07+00:00",
+          "privacy": null
+        }
+      },
+      "created_at": "2026-12-12T06:47:07+00:00",
+      "updated_at": "2026-12-12T06:47:07+00:00"
     }
   ]
 }

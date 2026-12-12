@@ -1,0 +1,1095 @@
+{
+  "base_slug": "charge_blender_open_movie",
+  "work_title": "Charge - Blender Open Movie",
+  "genre": "action_scifi",
+  "content_bounds": {
+    "video_duration_sec": 262.83,
+    "story_start_sec": 7.0,
+    "story_end_sec": 190.0,
+    "credits_start_sec": 191.0,
+    "has_post_credits_scene": false,
+    "post_credits_range": null,
+    "detection_method": "visual_plus_vlm",
+    "signals": {
+      "head_samples_checked": 22,
+      "tail_samples_checked": 46,
+      "tail_credit_hits": 7,
+      "tail_scroll_hits": 0,
+      "visual_story_start_sec": 7.0,
+      "visual_credits_start_sec": 252.84,
+      "vlm_story_start_sec": 7.0,
+      "vlm_story_end_sec": 190.0,
+      "vlm_credits_start_sec": 191.0,
+      "vlm_reason": "The narrative story begins at 7.0 seconds after the opening Blender logo and black screen. The story concludes around 190.0 seconds as the scene fades, leading into the title card 'CHARGE' at 191.0 seconds followed directly by the closing credits at 194.0 seconds, which continue through to the final"
+    }
+  },
+  "logline": "An elderly mechanic infiltrates a high-tech facility and fights a deadly security robot to steal an energy cell needed to revive his dying companion robot.",
+  "complete_plot_summary": "In a dimly lit post-apocalyptic hideout, an old technician named Einar notices his power source is critically low, prompting him to craft a custom tool for a dangerous heist. He journeys to a massive industrial mega-factory, cuts through the outer perimeter, and knocks out a sleeping guard to steal a security keycard. Inside the assembly vault, Einar extracts a fully charged green energy cell, but the extraction triggers an automated lock that traps his wrist while activating a deadly security combat robot. Under heavy laser fire, Einar throws a pink spray paint can into the energy beam, causing it to explode and blind the robot's optical sensor. Taking advantage of the smoke screen and sensory impairment, Einar engages the machine in a violent close-quarters brawl. Overpowering the robot with his cybernetic arm tool, Einar cuts through its core, destroying the machine and escaping with the glowing energy cell as the facility erupts in flames. Returning to his home, he installs the freshly stolen power cell into his small companion robot's chest, successfully reactivating it and holding its hand by the warm hearth.",
+  "characters": [
+    "Einar",
+    "Human Security Guard",
+    "Security Combat Robot",
+    "Small Companion Robot"
+  ],
+  "scene_log": [
+    {
+      "scene_id": 1,
+      "start_sec": 7.0,
+      "end_sec": 16.12,
+      "summary": "[PREPARATION_SETUP: Low Power Emergency & Heist Preparation] Einar sees his power battery indicator flashing red, finishes assembling a custom mechanical tool at his workbench, and heads toward the mega-factory.",
+      "characters": [
+        "Einar"
+      ],
+      "action_intensity": 4.6,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.87,
+      "mean_luma": 40.1,
+      "motion_score": 15.9,
+      "is_filler": false,
+      "matched_crux_ids": [
+        1
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 2,
+      "start_sec": 16.12,
+      "end_sec": 20.82,
+      "summary": "[PREPARATION_SETUP: Low Power Emergency & Heist Preparation] Einar sees his power battery indicator flashing red, finishes assembling a custom mechanical tool at his workbench, and heads toward the mega-factory.",
+      "characters": [
+        "Einar"
+      ],
+      "action_intensity": 4.7,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.17,
+      "mean_luma": 46.1,
+      "motion_score": 26.07,
+      "is_filler": false,
+      "matched_crux_ids": [
+        1
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 3,
+      "start_sec": 20.82,
+      "end_sec": 25.33,
+      "summary": "[ACTION_SETPIECE: Infiltrating the Mega-Factory] Einar cuts through the perimeter fence, jacks open a heavy door, and sneaks behind a sleeping security guard to knock him out and steal his keycard.",
+      "characters": [
+        "Einar",
+        "Human Security Guard"
+      ],
+      "action_intensity": 7.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.99,
+      "mean_luma": 49.9,
+      "motion_score": 43.19,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 4,
+      "start_sec": 25.33,
+      "end_sec": 28.83,
+      "summary": "[ACTION_SETPIECE: Infiltrating the Mega-Factory] Einar cuts through the perimeter fence, jacks open a heavy door, and sneaks behind a sleeping security guard to knock him out and steal his keycard.",
+      "characters": [
+        "Einar",
+        "Human Security Guard"
+      ],
+      "action_intensity": 7.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 8.87,
+      "mean_luma": 60.1,
+      "motion_score": 1.41,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 5,
+      "start_sec": 28.83,
+      "end_sec": 33.0,
+      "summary": "[ACTION_SETPIECE: Infiltrating the Mega-Factory] Einar cuts through the perimeter fence, jacks open a heavy door, and sneaks behind a sleeping security guard to knock him out and steal his keycard.",
+      "characters": [
+        "Einar",
+        "Human Security Guard"
+      ],
+      "action_intensity": 7.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.35,
+      "mean_luma": 23.8,
+      "motion_score": 22.25,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 6,
+      "start_sec": 33.0,
+      "end_sec": 36.54,
+      "summary": "[ACTION_SETPIECE: Infiltrating the Mega-Factory] Einar cuts through the perimeter fence, jacks open a heavy door, and sneaks behind a sleeping security guard to knock him out and steal his keycard.",
+      "characters": [
+        "Einar",
+        "Human Security Guard"
+      ],
+      "action_intensity": 7.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.19,
+      "mean_luma": 42.2,
+      "motion_score": 41.42,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 7,
+      "start_sec": 36.54,
+      "end_sec": 40.25,
+      "summary": "Einar uses the stolen keycard to enter the robot assembly hall and locates a 100% charged green battery pod.",
+      "characters": [
+        "Einar"
+      ],
+      "action_intensity": 4.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.87,
+      "mean_luma": 55.1,
+      "motion_score": 49.32,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 8,
+      "start_sec": 40.25,
+      "end_sec": 43.96,
+      "summary": "Einar uses the stolen keycard to enter the robot assembly hall and locates a 100% charged green battery pod.",
+      "characters": [
+        "Einar"
+      ],
+      "action_intensity": 4.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 8.68,
+      "mean_luma": 40.4,
+      "motion_score": 34.58,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 9,
+      "start_sec": 43.96,
+      "end_sec": 55.83,
+      "summary": "[TWIST_REVEAL: Stealing the Energy Cell & Trap Activation] Einar pulls a fully charged green battery pod from the rack, but the removal triggers a mechanical clamp locking his arm as a massive combat robot powers up.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 8.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 7.9,
+      "mean_luma": 49.3,
+      "motion_score": 25.54,
+      "is_filler": false,
+      "matched_crux_ids": [
+        3
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 10,
+      "start_sec": 55.83,
+      "end_sec": 59.33,
+      "summary": "Pulling the battery triggers a mechanical clamp that grabs Einar, and an armed combat robot enters and opens fire on him.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 8.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.68,
+      "mean_luma": 44.0,
+      "motion_score": 20.09,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 11,
+      "start_sec": 59.33,
+      "end_sec": 63.88,
+      "summary": "Pulling the battery triggers a mechanical clamp that grabs Einar, and an armed combat robot enters and opens fire on him.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 8.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.16,
+      "mean_luma": 32.4,
+      "motion_score": 22.66,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 12,
+      "start_sec": 63.88,
+      "end_sec": 70.04,
+      "summary": "[ACTION_SETPIECE: Pink Spray Paint Can Counterattack] Pinned down by continuous laser fire, Einar hurls a pink spray paint can into the robot's laser beam, bursting it and splattering pink paint across the robot's optical sensors.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 2.0,
+      "audio_energy_score": 5.8,
+      "mean_luma": 34.2,
+      "motion_score": 23.22,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 13,
+      "start_sec": 70.04,
+      "end_sec": 76.54,
+      "summary": "[ACTION_SETPIECE: Pink Spray Paint Can Counterattack] Pinned down by continuous laser fire, Einar hurls a pink spray paint can into the robot's laser beam, bursting it and splattering pink paint across the robot's optical sensors.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 2.0,
+      "audio_energy_score": 5.85,
+      "mean_luma": 32.7,
+      "motion_score": 21.49,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 14,
+      "start_sec": 76.54,
+      "end_sec": 83.96,
+      "summary": "[ACTION_SETPIECE: Pink Spray Paint Can Counterattack] Pinned down by continuous laser fire, Einar hurls a pink spray paint can into the robot's laser beam, bursting it and splattering pink paint across the robot's optical sensors.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 2.0,
+      "audio_energy_score": 5.47,
+      "mean_luma": 52.5,
+      "motion_score": 39.42,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 15,
+      "start_sec": 83.96,
+      "end_sec": 89.54,
+      "summary": "[ACTION_SETPIECE: Close-Quarters Melee Brawl] Emerging from a thick cloud of coolant steam, Einar engages the blinded combat robot in intense hand-to-hand combat using his tool and cybernetic fist.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.03,
+      "mean_luma": 55.2,
+      "motion_score": 44.46,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 16,
+      "start_sec": 89.54,
+      "end_sec": 93.08,
+      "summary": "[ACTION_SETPIECE: Close-Quarters Melee Brawl] Emerging from a thick cloud of coolant steam, Einar engages the blinded combat robot in intense hand-to-hand combat using his tool and cybernetic fist.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.19,
+      "mean_luma": 45.0,
+      "motion_score": 26.19,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 17,
+      "start_sec": 93.08,
+      "end_sec": 97.12,
+      "summary": "[ACTION_SETPIECE: Close-Quarters Melee Brawl] Emerging from a thick cloud of coolant steam, Einar engages the blinded combat robot in intense hand-to-hand combat using his tool and cybernetic fist.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.89,
+      "mean_luma": 44.8,
+      "motion_score": 28.69,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 18,
+      "start_sec": 97.12,
+      "end_sec": 101.0,
+      "summary": "[ACTION_SETPIECE: Close-Quarters Melee Brawl] Emerging from a thick cloud of coolant steam, Einar engages the blinded combat robot in intense hand-to-hand combat using his tool and cybernetic fist.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.03,
+      "mean_luma": 36.2,
+      "motion_score": 27.39,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 19,
+      "start_sec": 101.0,
+      "end_sec": 105.42,
+      "summary": "[ACTION_SETPIECE: Close-Quarters Melee Brawl] Emerging from a thick cloud of coolant steam, Einar engages the blinded combat robot in intense hand-to-hand combat using his tool and cybernetic fist.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.54,
+      "mean_luma": 39.9,
+      "motion_score": 21.94,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 20,
+      "start_sec": 105.42,
+      "end_sec": 109.71,
+      "summary": "Old Man powers up his cybernetic arm weapon to tear through the Guard Robot, destroying it.",
+      "characters": [
+        "Old Man",
+        "Guard Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.83,
+      "mean_luma": 30.0,
+      "motion_score": 14.93,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 21,
+      "start_sec": 109.71,
+      "end_sec": 114.75,
+      "summary": "Old Man powers up his cybernetic arm weapon to tear through the Guard Robot, destroying it.",
+      "characters": [
+        "Old Man",
+        "Guard Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.16,
+      "mean_luma": 34.0,
+      "motion_score": 15.05,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 22,
+      "start_sec": 114.75,
+      "end_sec": 118.46,
+      "summary": "[VILLAIN_DEFEAT: Destruction of the Combat Robot] Einar powers up the plasma cutting attachment on his prosthetic arm and drives it directly into the robot's power core, destroying the machine.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.71,
+      "mean_luma": 34.0,
+      "motion_score": 18.04,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 23,
+      "start_sec": 118.46,
+      "end_sec": 122.21,
+      "summary": "[VILLAIN_DEFEAT: Destruction of the Combat Robot] Einar powers up the plasma cutting attachment on his prosthetic arm and drives it directly into the robot's power core, destroying the machine.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.61,
+      "mean_luma": 27.8,
+      "motion_score": 9.98,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 24,
+      "start_sec": 122.21,
+      "end_sec": 127.79,
+      "summary": "[VILLAIN_DEFEAT: Destruction of the Combat Robot] Einar powers up the plasma cutting attachment on his prosthetic arm and drives it directly into the robot's power core, destroying the machine.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.75,
+      "mean_luma": 34.9,
+      "motion_score": 23.78,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 25,
+      "start_sec": 127.79,
+      "end_sec": 131.32,
+      "summary": "[VILLAIN_DEFEAT: Destruction of the Combat Robot] Einar powers up the plasma cutting attachment on his prosthetic arm and drives it directly into the robot's power core, destroying the machine.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 9.68,
+      "mean_luma": 30.0,
+      "motion_score": 12.33,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 26,
+      "start_sec": 131.32,
+      "end_sec": 135.75,
+      "summary": "[VILLAIN_DEFEAT: Destruction of the Combat Robot] Einar powers up the plasma cutting attachment on his prosthetic arm and drives it directly into the robot's power core, destroying the machine.",
+      "characters": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.28,
+      "mean_luma": 29.2,
+      "motion_score": 3.63,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6,
+        7
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 27,
+      "start_sec": 135.75,
+      "end_sec": 139.96,
+      "summary": "[SETUP: Retrieving the Power Cell & Escape] Einar retrieves the glowing green energy cell from the wreckage and escapes into the night as explosions consume the industrial facility.",
+      "characters": [
+        "Einar"
+      ],
+      "action_intensity": 4.6,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.86,
+      "mean_luma": 32.8,
+      "motion_score": 4.46,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 28,
+      "start_sec": 139.96,
+      "end_sec": 148.79,
+      "summary": "[SETUP: Retrieving the Power Cell & Escape] Einar retrieves the glowing green energy cell from the wreckage and escapes into the night as explosions consume the industrial facility.",
+      "characters": [
+        "Einar"
+      ],
+      "action_intensity": 4.7,
+      "funny_score": 1.0,
+      "audio_energy_score": 7.65,
+      "mean_luma": 30.7,
+      "motion_score": 1.88,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 29,
+      "start_sec": 148.79,
+      "end_sec": 153.92,
+      "summary": "Old Man unlocks his cozy hideout door and finds his broken companion robot seated in an armchair by the fireplace.",
+      "characters": [
+        "Old Man",
+        "Small Companion Robot"
+      ],
+      "action_intensity": 1.9,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.82,
+      "mean_luma": 19.9,
+      "motion_score": 8.58,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 30,
+      "start_sec": 153.92,
+      "end_sec": 159.67,
+      "summary": "Old Man unlocks his cozy hideout door and finds his broken companion robot seated in an armchair by the fireplace.",
+      "characters": [
+        "Old Man",
+        "Small Companion Robot"
+      ],
+      "action_intensity": 1.7,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.35,
+      "mean_luma": 22.4,
+      "motion_score": 3.06,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 31,
+      "start_sec": 159.67,
+      "end_sec": 167.5,
+      "summary": "Old Man unlocks his cozy hideout door and finds his broken companion robot seated in an armchair by the fireplace.",
+      "characters": [
+        "Old Man",
+        "Small Companion Robot"
+      ],
+      "action_intensity": 1.9,
+      "funny_score": 1.0,
+      "audio_energy_score": 7.02,
+      "mean_luma": 26.1,
+      "motion_score": 6.01,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 32,
+      "start_sec": 167.5,
+      "end_sec": 175.33,
+      "summary": "Old Man installs the glowing power cell into the small robot's chest, successfully reviving it, and holds its hand by the hearth.",
+      "characters": [
+        "Old Man",
+        "Small Companion Robot"
+      ],
+      "action_intensity": 1.8,
+      "funny_score": 1.0,
+      "audio_energy_score": 7.23,
+      "mean_luma": 26.5,
+      "motion_score": 3.25,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 33,
+      "start_sec": 175.33,
+      "end_sec": 181.96,
+      "summary": "[RESOLUTION_PAYOFF: Reviving the Companion Robot] Einar installs the green energy cell into the chest compartment of his dormant companion robot, lighting up its screen, and warmly holds its hand by the hearth.",
+      "characters": [
+        "Einar",
+        "Small Companion Robot"
+      ],
+      "action_intensity": 4.8,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.43,
+      "mean_luma": 36.5,
+      "motion_score": 10.16,
+      "is_filler": false,
+      "matched_crux_ids": [
+        8
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 34,
+      "start_sec": 181.96,
+      "end_sec": 187.92,
+      "summary": "[RESOLUTION_PAYOFF: Reviving the Companion Robot] Einar installs the green energy cell into the chest compartment of his dormant companion robot, lighting up its screen, and warmly holds its hand by the hearth.",
+      "characters": [
+        "Einar",
+        "Small Companion Robot"
+      ],
+      "action_intensity": 4.8,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.74,
+      "mean_luma": 55.1,
+      "motion_score": 10.99,
+      "is_filler": false,
+      "matched_crux_ids": [
+        8
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 35,
+      "start_sec": 187.92,
+      "end_sec": 190.0,
+      "summary": "Old Man installs the glowing power cell into the small robot's chest, successfully reviving it, and holds its hand by the hearth.",
+      "characters": [
+        "Old Man",
+        "Small Companion Robot"
+      ],
+      "action_intensity": 1.7,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.61,
+      "mean_luma": 4.7,
+      "motion_score": 3.3,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    }
+  ],
+  "crux_moments": [
+    {
+      "crux_id": 1,
+      "start_sec": 10.32,
+      "end_sec": 20.82,
+      "category": "preparation_setup",
+      "title": "Low Power Emergency & Heist Preparation",
+      "what_happens": "Einar sees his power battery indicator flashing red, finishes assembling a custom mechanical tool at his workbench, and heads toward the mega-factory.",
+      "characters_involved": [
+        "Einar"
+      ],
+      "cause": "Einar's power reserves are critically depleted.",
+      "effect": "He embarks on a dangerous infiltration heist to secure a new power cell.",
+      "peak_moment_sec": 14.0,
+      "importance_score": 8,
+      "funny_score": 1,
+      "action_score": 2,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 2,
+      "start_sec": 22.25,
+      "end_sec": 35.04,
+      "category": "action_setpiece",
+      "title": "Infiltrating the Mega-Factory",
+      "what_happens": "Einar cuts through the perimeter fence, jacks open a heavy door, and sneaks behind a sleeping security guard to knock him out and steal his keycard.",
+      "characters_involved": [
+        "Einar",
+        "Human Security Guard"
+      ],
+      "cause": "Einar needs high-level security access to reach the power vault.",
+      "effect": "He knocks out the guard and obtains the keycard required to enter the core assembly.",
+      "peak_moment_sec": 32.0,
+      "importance_score": 8,
+      "funny_score": 1,
+      "action_score": 7,
+      "must_include": true,
+      "recommended_min_sec": 7.0
+    },
+    {
+      "crux_id": 3,
+      "start_sec": 45.33,
+      "end_sec": 55.83,
+      "category": "twist_reveal",
+      "title": "Stealing the Energy Cell & Trap Activation",
+      "what_happens": "Einar pulls a fully charged green battery pod from the rack, but the removal triggers a mechanical clamp locking his arm as a massive combat robot powers up.",
+      "characters_involved": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "cause": "Removing the charged battery triggers an automated security alarm.",
+      "effect": "Einar is pinned down and forced into combat against the facility guard robot.",
+      "peak_moment_sec": 49.0,
+      "importance_score": 9,
+      "funny_score": 1,
+      "action_score": 8,
+      "must_include": true,
+      "recommended_min_sec": 20.0
+    },
+    {
+      "crux_id": 4,
+      "start_sec": 64.83,
+      "end_sec": 79.04,
+      "category": "action_setpiece",
+      "title": "Pink Spray Paint Can Counterattack",
+      "what_happens": "Pinned down by continuous laser fire, Einar hurls a pink spray paint can into the robot's laser beam, bursting it and splattering pink paint across the robot's optical sensors.",
+      "characters_involved": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "cause": "The combat robot's heavy firepower forces Einar to use improvised weaponry.",
+      "effect": "The robot's visual sensors are blinded, opening a tactical opportunity for Einar.",
+      "peak_moment_sec": 70.0,
+      "importance_score": 9,
+      "funny_score": 2,
+      "action_score": 9,
+      "must_include": true,
+      "recommended_min_sec": 14.0
+    },
+    {
+      "crux_id": 5,
+      "start_sec": 87.42,
+      "end_sec": 105.42,
+      "category": "action_setpiece",
+      "title": "Close-Quarters Melee Brawl",
+      "what_happens": "Emerging from a thick cloud of coolant steam, Einar engages the blinded combat robot in intense hand-to-hand combat using his tool and cybernetic fist.",
+      "characters_involved": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "cause": "Einar takes advantage of the smoke cover and the robot's impaired vision.",
+      "effect": "Einar weakens the machine while trying to gain leverage for a decisive blow.",
+      "peak_moment_sec": 94.0,
+      "importance_score": 9,
+      "funny_score": 1,
+      "action_score": 9,
+      "must_include": true,
+      "recommended_min_sec": 10.0
+    },
+    {
+      "crux_id": 6,
+      "start_sec": 114.75,
+      "end_sec": 132.75,
+      "category": "villain_defeat",
+      "title": "Destruction of the Combat Robot",
+      "what_happens": "Einar powers up the plasma cutting attachment on his prosthetic arm and drives it directly into the robot's power core, destroying the machine.",
+      "characters_involved": [
+        "Einar",
+        "Security Combat Robot"
+      ],
+      "cause": "Einar overpowers the machine during close-quarters combat.",
+      "effect": "The Security Combat Robot is permanently disabled and the threat is eliminated.",
+      "peak_moment_sec": 129.75,
+      "importance_score": 9,
+      "funny_score": 1,
+      "action_score": 9,
+      "must_include": true,
+      "recommended_min_sec": 8.0
+    },
+    {
+      "crux_id": 7,
+      "start_sec": 131.32,
+      "end_sec": 141.82,
+      "category": "setup",
+      "title": "Retrieving the Power Cell & Escape",
+      "what_happens": "Einar retrieves the glowing green energy cell from the wreckage and escapes into the night as explosions consume the industrial facility.",
+      "characters_involved": [
+        "Einar"
+      ],
+      "cause": "The robot is defeated and the facility is collapsing.",
+      "effect": "Einar successfully escapes with the essential power source.",
+      "peak_moment_sec": 135.0,
+      "importance_score": 8,
+      "funny_score": 1,
+      "action_score": 4,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 8,
+      "start_sec": 177.42,
+      "end_sec": 187.92,
+      "category": "resolution_payoff",
+      "title": "Reviving the Companion Robot",
+      "what_happens": "Einar installs the green energy cell into the chest compartment of his dormant companion robot, lighting up its screen, and warmly holds its hand by the hearth.",
+      "characters_involved": [
+        "Einar",
+        "Small Companion Robot"
+      ],
+      "cause": "Einar returns home with the stolen energy cell.",
+      "effect": "The companion robot is reactivated, revealing the heartfelt motivation behind Einar's dangerous heist.",
+      "peak_moment_sec": 177.42,
+      "importance_score": 10,
+      "funny_score": 1,
+      "action_score": 1,
+      "must_include": true,
+      "recommended_min_sec": 10.0
+    }
+  ],
+  "causal_chain": [
+    "Einar notices his home power battery is nearly depleted -> He builds a custom tool and sets out on a heist to a high-tech facility",
+    "Einar sneaks up on a sleeping guard -> He knocks out the guard and steals his access keycard",
+    "Einar uses the keycard to enter the battery vault -> He extracts a 100% charged green energy cell",
+    "Removing the battery triggers automated security clamps -> Einar's arm is locked in place as a combat robot activates",
+    "The combat robot opens fire with heavy lasers -> Einar throws a pink spray paint can into the laser beam",
+    "The paint can explodes on impact -> The combat robot's optical sensors are covered in pink paint",
+    "A ruptured pipe fills the chamber with smoke -> Einar uses the cover to engage the blinded robot in melee combat",
+    "Einar overcharges his cybernetic prosthetic arm -> He cuts through the combat robot's power core, destroying it",
+    "Einar escapes the burning facility with the battery -> He carries the power source back to his hideout",
+    "Einar inserts the glowing energy cell into his companion robot -> The small companion robot powers back on and holds Einar's hand"
+  ],
+  "main_twists": [
+    "Pulling the power cell does not lead to a quiet escape; it triggers a trap clamp that locks Einar's arm right as an armed combat robot arrives.",
+    "Einar turns a non-lethal aerosol paint can into an improvised blindfold bomb by tossing it into the robot's laser beam.",
+    "The high-stakes life-or-death heist inside the mega-factory was driven purely by Einar's devotion to powering his small companion robot back to life."
+  ],
+  "recommended_parts": 2,
+  "must_include_coverage_pct": 100.0,
+  "setup": {
+    "role": "setup",
+    "start_sec": 10.3,
+    "end_sec": 20.8,
+    "description": "Einar notices his power battery indicator flashing red and finishes assembling a custom tool to infiltrate a mega-factory.",
+    "emotional_tone": "tense",
+    "is_mandatory": true
+  },
+  "inciting_incident": {
+    "role": "inciting_incident",
+    "start_sec": 22.2,
+    "end_sec": 35.0,
+    "description": "Einar cuts through the mega-factory perimeter, knocks out a sleeping security guard, and steals his keycard.",
+    "emotional_tone": "suspenseful",
+    "is_mandatory": true
+  },
+  "rising_action": [
+    {
+      "role": "rising_action",
+      "start_sec": 45.3,
+      "end_sec": 55.8,
+      "description": "Einar pulls a green energy cell from the vault, but a security clamp locks his arm as an armed combat robot activates.",
+      "emotional_tone": "panicked",
+      "is_mandatory": true
+    },
+    {
+      "role": "rising_action",
+      "start_sec": 64.8,
+      "end_sec": 79.0,
+      "description": "Pinned by heavy laser fire, Einar throws a spray paint can into the energy beam, blinding the robot's optical sensors.",
+      "emotional_tone": "desperate",
+      "is_mandatory": true
+    },
+    {
+      "role": "rising_action",
+      "start_sec": 87.4,
+      "end_sec": 105.4,
+      "description": "Using coolant steam for cover, Einar engages the blinded combat robot in close-quarters hand-to-hand combat.",
+      "emotional_tone": "intense",
+      "is_mandatory": true
+    }
+  ],
+  "turning_point_cliffhanger": {
+    "role": "turning_point_cliffhanger",
+    "start_sec": 114.8,
+    "end_sec": 132.8,
+    "description": "Einar overcharges his cybernetic prosthetic arm weapon and cuts through the combat robot's power core, destroying it.",
+    "emotional_tone": "thrilling",
+    "is_mandatory": true
+  },
+  "climax": {
+    "role": "climax",
+    "start_sec": 132.8,
+    "end_sec": 141.8,
+    "description": "Einar grabs the glowing energy cell from the wreckage and escapes as the facility collapses in flame.",
+    "emotional_tone": "triumphant",
+    "is_mandatory": true
+  },
+  "resolution_payoff": {
+    "role": "resolution_payoff",
+    "start_sec": 175.3,
+    "end_sec": 182.5,
+    "description": "Einar installs the stolen power cell into his small companion robot, powering it back to life by the hearth.",
+    "emotional_tone": "heartwarming",
+    "is_mandatory": true
+  },
+  "part_plans": [
+    {
+      "part_number": 1,
+      "total_parts": 1,
+      "top_headline": "HE STOLE A NUCLEAR CELL",
+      "act_goal": "Einar breaks into a robotic mega-factory, defeats a security robot in melee combat, and steals a core to revive his companion.",
+      "kiko_viral_hook": {
+        "hook_text": "He fought a giant death robot just to save his tiny buddy.",
+        "hook_visual_clip_start": 89.5,
+        "hook_visual_clip_end": 92.0,
+        "kiko_emotion_state": "hyped",
+        "hook_duration_sec": 2.5
+      },
+      "ordered_clips": [
+        {
+          "clip_id": 1,
+          "role": "rising_action",
+          "src_start_sec": 10.3,
+          "src_end_sec": 18.8,
+          "visual_description": "Einar monitors his dying power battery, finishes assembling a specialized tool, and prepares for his heist.",
+          "story_purpose": "Establishes Einar's urgency and preparation to secure a new power source.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            1
+          ],
+          "peak_moment_sec": 14.0,
+          "funny_score": 1.0,
+          "action_score": 2.0
+        },
+        {
+          "clip_id": 2,
+          "role": "inciting_incident",
+          "src_start_sec": 22.2,
+          "src_end_sec": 35.0,
+          "visual_description": "Einar cuts through perimeter fencing, sneaks behind a sleeping security guard, and knocks him out to steal his keycard.",
+          "story_purpose": "Shows Einar infiltrating the facility and obtaining vault access.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            2
+          ],
+          "peak_moment_sec": 32.0,
+          "funny_score": 1.0,
+          "action_score": 7.0
+        },
+        {
+          "clip_id": 3,
+          "role": "rising_action",
+          "src_start_sec": 45.3,
+          "src_end_sec": 55.8,
+          "visual_description": "Einar extracts a charged green battery pod, triggering a lock clamp on his wrist as a combat robot powers up.",
+          "story_purpose": "Triggers the main conflict trap when the battery is pulled.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            3
+          ],
+          "peak_moment_sec": 49.0,
+          "funny_score": 1.0,
+          "action_score": 8.0
+        },
+        {
+          "clip_id": 4,
+          "role": "rising_action",
+          "src_start_sec": 64.8,
+          "src_end_sec": 79.0,
+          "visual_description": "Under heavy laser fire, Einar throws a spray paint can into the robot's laser beam, bursting it into a pink cloud that blinds its sensors.",
+          "story_purpose": "Demonstrates Einar's clever tactical trick to blind the killer robot.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            4
+          ],
+          "peak_moment_sec": 70.0,
+          "funny_score": 2.0,
+          "action_score": 9.0
+        },
+        {
+          "clip_id": 5,
+          "role": "rising_action",
+          "src_start_sec": 87.4,
+          "src_end_sec": 105.4,
+          "visual_description": "Einar emerges from heavy steam to brawl with the blinded combat robot in intense close-quarters physical combat.",
+          "story_purpose": "Delivers high-stakes melee action between Einar and the heavy robot.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            5
+          ],
+          "peak_moment_sec": 94.0,
+          "funny_score": 1.0,
+          "action_score": 9.0
+        },
+        {
+          "clip_id": 6,
+          "role": "turning_point_cliffhanger",
+          "src_start_sec": 114.8,
+          "src_end_sec": 132.8,
+          "visual_description": "Einar overcharges his cybernetic arm cutter and plunges it directly into the robot's core, exploding the machine.",
+          "story_purpose": "Defeats the primary antagonist in a high-action payoff moment.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            6,
+            7
+          ],
+          "peak_moment_sec": 129.8,
+          "funny_score": 1.0,
+          "action_score": 9.0
+        },
+        {
+          "clip_id": 7,
+          "role": "climax",
+          "src_start_sec": 132.8,
+          "src_end_sec": 141.8,
+          "visual_description": "Einar snatches the green power cell from the ruined chamber and escapes into the night as flames engulf the facility.",
+          "story_purpose": "Shows Einar securing the objective and escaping the explosion.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            7
+          ],
+          "peak_moment_sec": 135.0,
+          "funny_score": 1.0,
+          "action_score": 4.0
+        },
+        {
+          "clip_id": 8,
+          "role": "resolution_payoff",
+          "src_start_sec": 175.3,
+          "src_end_sec": 182.5,
+          "visual_description": "Back in his hideout, Einar installs the glowing cell into his small companion robot's chest, successfully reactivating it and holding its hand.",
+          "story_purpose": "Provides the emotional emotional core payoff revealing why the heist took place.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            8
+          ],
+          "peak_moment_sec": 177.4,
+          "funny_score": 1.0,
+          "action_score": 1.0
+        }
+      ],
+      "cliffhanger_or_payoff_summary": "Einar successfully powers up his small companion robot with the stolen cell, revealing his selfless reason for the heist.",
+      "verified_callout_badge": "WAS THIS HEIST WORTH RISKING EVERYTHIN",
+      "callout_trigger_role": "resolution_payoff"
+    }
+  ]
+}

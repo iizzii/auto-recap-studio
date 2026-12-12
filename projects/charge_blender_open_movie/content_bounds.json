@@ -1,0 +1,21 @@
+{
+  "video_duration_sec": 262.83,
+  "story_start_sec": 7.0,
+  "story_end_sec": 190.0,
+  "credits_start_sec": 191.0,
+  "has_post_credits_scene": false,
+  "post_credits_range": null,
+  "detection_method": "visual_plus_vlm",
+  "signals": {
+    "head_samples_checked": 22,
+    "tail_samples_checked": 46,
+    "tail_credit_hits": 7,
+    "tail_scroll_hits": 0,
+    "visual_story_start_sec": 7.0,
+    "visual_credits_start_sec": 252.84,
+    "vlm_story_start_sec": 7.0,
+    "vlm_story_end_sec": 190.0,
+    "vlm_credits_start_sec": 191.0,
+    "vlm_reason": "The narrative story begins at 7.0 seconds after the opening Blender logo and black screen. The story concludes around 190.0 seconds as the scene fades, leading into the title card 'CHARGE' at 191.0 seconds followed directly by the closing credits at 194.0 seconds, which continue through to the final"
+  }
+}

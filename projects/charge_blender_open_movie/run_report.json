@@ -1,0 +1,70 @@
+{
+  "slug": "charge_blender_open_movie",
+  "status": "success",
+  "exit_code": 0,
+  "stages_completed": [
+    "rights_guard",
+    "source_fetcher",
+    "chapter_commentary",
+    "qa_gate",
+    "viral_packager"
+  ],
+  "warnings": [],
+  "errors": [],
+  "duration_sec": 2086.55,
+  "source_sha256": "d4eff0bc389494b4e05abd5b0d522eabd5617c3b43f6382dd8cd350aab7430f4",
+  "output_files": [
+    "/tmp/recap_work/charge_blender_open_movie/output/content_bounds.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/final_short.mp4",
+    "/tmp/recap_work/charge_blender_open_movie/output/metadata.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/part1_beats.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/part1_clip_localization.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/part1_cue_relevance.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/part1_cue_timings.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/part1_final_short.mp4",
+    "/tmp/recap_work/charge_blender_open_movie/output/part1_qa_report.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/part1_qa_validator.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/part1_restore_before_after.jpg",
+    "/tmp/recap_work/charge_blender_open_movie/output/part1_restore_report.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/part1_script.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/part1_verified_clips.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/part1_viral_package.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/qa_report.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/scene_analysis.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/story_analysis.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/story_blueprint.json",
+    "/tmp/recap_work/charge_blender_open_movie/output/thumbnail.jpg",
+    "/tmp/recap_work/charge_blender_open_movie/output/viral_package.json"
+  ],
+  "publish_results": {
+    "youtube": {
+      "status": "failed",
+      "error": "('invalid_client: The provided client secret is invalid.', {'error': 'invalid_client', 'error_description': 'The provided client secret is invalid.'})"
+    },
+    "instagram": {
+      "status": "published",
+      "media_id": "17997585030067619",
+      "container_id": "17928554160482187",
+      "permalink": "https://www.instagram.com/reel/Dg1sH8UP4KW/",
+      "upload_mode": "github_release_url",
+      "thumb_offset_ms": 17159,
+      "first_comment_status": "unavailable",
+      "token_refreshed": false,
+      "published_at": "2026-12-12T06:45:33.984432+00:00"
+    },
+    "telegram": {
+      "status": "sent",
+      "video_mb": 41.67,
+      "github_url": "https://github.com/iizzii/auto-recap-studio/actions/runs/48940227406"
+    }
+  },
+  "deinterlace_applied": false,
+  "bgm_mood": null,
+  "bleeped_words": [],
+  "max_raw_drift_sec": 0.0,
+  "max_silent_gap_sec": 10.266,
+  "freeze_sfx_timestamps": [
+    45.8,
+    105.55
+  ]
+}

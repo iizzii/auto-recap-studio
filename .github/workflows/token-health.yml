@@ -1,0 +1,316 @@
+name: Token Health
+
+on:
+  schedule:
+    - cron: "30 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: token-health-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  token-health:
+    name: Verify Auto-Publish Tokens
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check publish tokens & API credentials
+        id: check
+        env:
+          CHECK_CONFIG: '{"youtube": true, "instagram": "required", "gemini": true, "telegram": true}'
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_API_HOST: ${{ secrets.IG_API_HOST }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 - <<'PY' | tee result.txt
+          import datetime
+          import json
+          import os
+          import re
+          import sys
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          cfg = json.loads(os.environ["CHECK_CONFIG"])
+
+          SECRET_VALUES = [
+              v.strip()
+              for k, v in os.environ.items()
+              if any(x in k for x in ("TOKEN", "SECRET", "KEY", "PAT"))
+              and len(v.strip()) >= 6
+          ]
+
+          def redact(text: str) -> str:
+              out = str(text)
+              for s in SECRET_VALUES:
+                  out = out.replace(s, "***REDACTED***")
+              return out
+
+          def env_first(*names: str) -> str:
+              for n in names:
+                  v = (os.environ.get(n) or "").strip()
+                  if v:
+                      return v
+              return ""
+
+          def http_json(
+              url: str,
+              *,
+              headers: dict[str, str] | None = None,
+              form_data: dict[str, str] | None = None,
+              timeout: int = 25,
+          ) -> tuple[int, dict]:
+              hdrs = {"User-Agent": "TokenHealthCheck/1.0"}
+              if headers:
+                  hdrs.update(headers)
+              data = None
+              method = "GET"
+              if form_data is not None:
+                  data = urllib.parse.urlencode(form_data).encode("utf-8")
+                  hdrs.setdefault("Content-Type", "application/x-www-form-urlencoded")
+                  method = "POST"
+              req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=timeout) as resp:
+                      body = resp.read().decode("utf-8", errors="replace")
+                      return resp.status, json.loads(body) if body else {}
+              except urllib.error.HTTPError as exc:
+                  body = exc.read().decode("utf-8", errors="replace")
+                  try:
+                      return exc.code, json.loads(body)
+                  except Exception:
+                      return exc.code, {"raw": redact(body[:300])}
+              except Exception as exc:
+                  return 0, {"error": {"message": f"{type(exc).__name__}: {exc}"}}
+
+          rows: list[tuple[str, str, str]] = []
+          failures: list[str] = []
+
+          def record(service: str, status: str, detail: str) -> None:
+              safe = redact(detail)
+              print(f"[{status}] {service}: {safe}")
+              rows.append((service, status, safe))
+              if status == "FAIL":
+                  failures.append(f"{service}: {safe}")
+
+          # 1. YouTube OAuth
+          if cfg.get("youtube"):
+              cid = env_first("YT_CLIENT_ID", "YOUTUBE_CLIENT_ID")
+              csec = env_first("YT_CLIENT_SECRET", "YOUTUBE_CLIENT_SECRET")
+              rtok = env_first("YT_REFRESH_TOKEN", "YOUTUBE_REFRESH_TOKEN")
+              if not (cid and csec and rtok):
+                  record("YouTube OAuth", "FAIL", "Missing YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN")
+              else:
+                  code, tok = http_json(
+                      "https://oauth2.googleapis.com/token",
+                      form_data={
+                          "client_id": cid,
+                          "client_secret": csec,
+                          "refresh_token": rtok,
+                          "grant_type": "refresh_token",
+                      },
+                  )
+                  access = str(tok.get("access_token") or "").strip()
+                  if code != 200 or not access:
+                      err = tok.get("error", "")
+                      desc = tok.get("error_description", "")
+                      hint = " (if ~7d old, publish OAuth consent screen to In production & re-mint token)" if err == "invalid_grant" else ""
+                      record("YouTube OAuth", "FAIL", f"HTTP {code} {err} {desc}{hint}")
+                  else:
+                      SECRET_VALUES.append(access)
+                      print(f"::add-mask::{access}")
+                      scopes_str = str(tok.get("scope") or "")
+                      if not scopes_str:
+                          _, tinfo = http_json("https://oauth2.googleapis.com/tokeninfo", form_data={"access_token": access})
+                          scopes_str = str(tinfo.get("scope") or "")
+                      scopes = set(scopes_str.split())
+                      has_upload = "https://www.googleapis.com/auth/youtube.upload" in scopes
+                      ch_code, ch_data = http_json(
+                          "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
+                          headers={"Authorization": f"Bearer {access}"},
+                      )
+                      items = (ch_data.get("items") or []) if ch_code == 200 else []
+                      if items:
+                          sn = items[0].get("snippet") or {}
+                          title = sn.get("title", "?")
+                          cid_ch = items[0].get("id", "?")
+                          record("YouTube OAuth", "PASS" if has_upload else "FAIL", f"{title} ({cid_ch}) | upload_scope={has_upload}")
+                      elif has_upload:
+                          record("YouTube OAuth", "PASS", f"Token refreshed OK | upload_scope=True (channels HTTP {ch_code})")
+                      else:
+                          record("YouTube OAuth", "FAIL", f"Missing youtube.upload scope (channels HTTP {ch_code})")
+
+          # 2. Instagram Graph API
+          ig_mode = cfg.get("instagram")  # "required" | "optional" | None
+          if ig_mode:
+              ig_tok = env_first("IG_ACCESS_TOKEN", "INSTAGRAM_ACCESS_TOKEN")
+              ig_id = env_first("IG_USER_ID", "IG_BUSINESS_ACCOUNT_ID", "INSTAGRAM_BUSINESS_ACCOUNT_ID")
+              if not (ig_tok and ig_id):
+                  if ig_mode == "optional":
+                      record("Instagram API", "SKIP", "IG_ACCESS_TOKEN / IG_USER_ID not configured")
+                  else:
+                      record("Instagram API", "FAIL", "Missing IG_ACCESS_TOKEN or IG_USER_ID")
+              elif not re.fullmatch(r"\d{5,32}", ig_id):
+                  record("Instagram API", "FAIL", f"IG_USER_ID is not numeric (len={len(ig_id)})")
+              else:
+                  host_override = env_first("IG_API_HOST").lower()
+                  use_ig_host = host_override == "graph.instagram.com" or (not host_override and ig_tok.startswith("IG"))
+                  base = "https://graph.instagram.com/v21.0" if use_ig_host else "https://graph.facebook.com/v21.0"
+                  hdr = {"Authorization": f"Bearer {ig_tok}"}
+                  if use_ig_host:
+                      c, d = http_json(f"{base}/me?fields=id,username", headers=hdr)
+                      if c == 200 and d.get("id"):
+                          record("Instagram API", "PASS", f"@{d.get('username', '?')} (graph.instagram.com, id={d.get('id')})")
+                      else:
+                          err = (d.get("error") or {}).get("message") or str(d)[:180]
+                          record("Instagram API", "FAIL", f"graph.instagram.com /me HTTP {c}: {err}")
+                  else:
+                      expiry_note = "expiry=unknown"
+                      fb_id = env_first("FB_APP_ID")
+                      fb_sec = env_first("FB_APP_SECRET")
+                      app_tok = f"{fb_id}|{fb_sec}" if (fb_id and fb_sec) else ig_tok
+                      if app_tok not in SECRET_VALUES:
+                          SECRET_VALUES.append(app_tok)
+                      dbg_c, dbg_d = http_json(
+                          f"{base}/debug_token?" + urllib.parse.urlencode({"input_token": ig_tok}),
+                          headers={"Authorization": f"Bearer {app_tok}"},
+                      )
+                      if dbg_c == 200 and isinstance(dbg_d.get("data"), dict):
+                          dd = dbg_d["data"]
+                          exp = int(dd.get("expires_at") or 0)
+                          valid = dd.get("is_valid")
+                          if exp == 0:
+                              expiry_note = f"valid={valid}, expires=NEVER"
+                          else:
+                              days_left = (exp - datetime.datetime.now(datetime.timezone.utc).timestamp()) / 86400
+                              expiry_note = f"valid={valid}, expires_in={days_left:.1f}d"
+                              if not valid or days_left <= 0:
+                                  record("Instagram API", "FAIL", f"Token expired/invalid ({expiry_note})")
+                                  expiry_note = ""
+                      if expiry_note:
+                          ig_c, ig_d = http_json(f"{base}/{ig_id}?fields=id,username,media_count", headers=hdr)
+                          if ig_c == 200 and str(ig_d.get("id")) == ig_id:
+                              record("Instagram API", "PASS", f"@{ig_d.get('username', '?')} (id={ig_id}, media={ig_d.get('media_count', '?')}) | {expiry_note}")
+                          else:
+                              err = (ig_d.get("error") or {}).get("message") or str(ig_d)[:180]
+                              record("Instagram API", "FAIL", f"HTTP {ig_c} for id={ig_id}: {err} | {expiry_note}")
+
+          # 3. Facebook Page (optional)
+          fb_mode = cfg.get("facebook")
+          if fb_mode:
+              fb_pid = env_first("FB_PAGE_ID", "FACEBOOK_PAGE_ID")
+              fb_ptok = env_first("FB_PAGE_ACCESS_TOKEN", "FACEBOOK_ACCESS_TOKEN")
+              if not (fb_pid and fb_ptok):
+                  record("Facebook Page", "SKIP" if fb_mode == "optional" else "FAIL", "FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN not configured")
+              else:
+                  fc, fd = http_json(f"https://graph.facebook.com/v21.0/{fb_pid}?fields=id,name", headers={"Authorization": f"Bearer {fb_ptok}"})
+                  if fc == 200 and str(fd.get("id")) == fb_pid:
+                      record("Facebook Page", "PASS", f"{fd.get('name', '?')} (id={fb_pid})")
+                  else:
+                      err = (fd.get("error") or {}).get("message") or str(fd)[:160]
+                      record("Facebook Page", "FAIL", f"HTTP {fc}: {err}")
+
+          # 4. Gemini API
+          if cfg.get("gemini"):
+              gkey = env_first("GEMINI_API_KEY", "GOOGLE_API_KEY", "G_API_KEY")
+              if not gkey:
+                  record("Gemini API", "FAIL", "Missing GEMINI_API_KEY / GOOGLE_API_KEY")
+              else:
+                  gc, gd = http_json(
+                      "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
+                      headers={"x-goog-api-key": gkey},
+                  )
+                  if gc == 200 and isinstance(gd.get("models"), list):
+                      record("Gemini API", "PASS", "HTTP 200 (key active)")
+                  else:
+                      err = (gd.get("error") or {}).get("message") or str(gd)[:160]
+                      record("Gemini API", "FAIL", f"HTTP {gc}: {err}")
+
+          # 5. Telegram Bot (read-only getMe + getChat)
+          if cfg.get("telegram"):
+              ttok = env_first("TELEGRAM_BOT_TOKEN")
+              tchat = env_first("TELEGRAM_CHAT_ID")
+              if not (ttok and tchat):
+                  record("Telegram Bot", "FAIL", "Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID")
+              else:
+                  tc, td = http_json(f"https://api.telegram.org/bot{ttok}/getMe")
+                  cc, cd = http_json(f"https://api.telegram.org/bot{ttok}/getChat", form_data={"chat_id": tchat})
+                  if tc == 200 and td.get("ok") and cc == 200 and cd.get("ok"):
+                      bot_u = (td.get("result") or {}).get("username", "?")
+                      chat_t = (cd.get("result") or {}).get("type", "?")
+                      record("Telegram Bot", "PASS", f"@{bot_u} -> chat type={chat_t}")
+                  else:
+                      record("Telegram Bot", "FAIL", f"getMe HTTP {tc}, getChat HTTP {cc}")
+
+          # 6. Medium API (optional if unset)
+          if cfg.get("medium"):
+              mtok = env_first("MEDIUM_TOKEN")
+              if not mtok:
+                  record("Medium API", "SKIP", "MEDIUM_TOKEN not set (pipeline uses GitHub Pages import fallback)")
+              else:
+                  mc, md = http_json(
+                      "https://api.medium.com/v1/me",
+                      headers={"Authorization": f"Bearer {mtok}", "Accept": "application/json"},
+                  )
+                  if mc == 200 and (md.get("data") or {}).get("id"):
+                      mu = (md.get("data") or {}).get("username", "?")
+                      record("Medium API", "PASS", f"@{mu} authenticated")
+                  else:
+                      record("Medium API", "FAIL", f"HTTP {mc}: {str(md)[:160]}")
+
+          summary = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+          if summary:
+              lines = [
+                  "### Publish Token Health Check",
+                  "",
+                  "| Service | Status | Details |",
+                  "| :--- | :--- | :--- |",
+              ]
+              for svc, st, det in rows:
+                  lines.append(f"| {svc} | **{st}** | {det.replace('|', '\\|').replace(chr(10), ' ')} |")
+              with open(summary, "a", encoding="utf-8") as fh:
+                  fh.write("\n".join(lines) + "\n")
+
+          if failures:
+              print("\nFAILED CHECKS:")
+              for f in failures:
+                  print(f"  - {f}")
+              sys.exit(1)
+          print("\nALL REQUIRED TOKEN CHECKS PASSED!")
+          PY
+
+      - name: Update GitHub Issue alert on failure / recovery
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STEP_OUTCOME: ${{ steps.check.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$STEP_OUTCOME" = "success" ]; then
+            for n in $(gh issue list --label token-health --state open --json number -q '.[].number'); do
+              gh issue close "$n" --comment "Token health recovered in $RUN_URL"
+            done
+            exit 0
+          fi
+          gh label create token-health --color B60205 --description "Auto-publish token health alert" 2>/dev/null || true
+          SUMMARY_TXT=$(grep -E '^\[(PASS|FAIL|SKIP)\]' result.txt || tail -n 20 result.txt || true)
+          BODY=$(printf "Automated token health check failed.\n\nRun: %s\n\n\`\`\`\n%s\n\`\`\`" "$RUN_URL" "$SUMMARY_TXT")
+          OPEN=$(gh issue list --label token-health --state open --json number -q '.[0].number')
+          if [ -n "$OPEN" ]; then
+            gh issue comment "$OPEN" --body "$BODY"
+          else
+            gh issue create --title "Token health check failed — auto-publish at risk" --label token-health --body "$BODY"
+          fi
+          exit 1

@@ -325,6 +325,31 @@
       },
       "created_at": "2026-12-12T06:47:07+00:00",
       "updated_at": "2026-12-12T06:47:07+00:00"
+    },
+    {
+      "slug": "spring_blender_open_movie",
+      "work_title": "Spring - Blender Open Movie",
+      "normalized_title": "spring blender open movie",
+      "source_id": "",
+      "source_url": "https://video.blender.org/w/3d95fb3d-c866-42c8-9db1-fe82f48ccb95",
+      "source_sha256": "",
+      "status": "published_partial",
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "url": "https://www.youtube.com/shorts/WnsrQbIVEa4",
+          "published_at": "2026-12-14T04:08:16+00:00",
+          "privacy": null
+        },
+        "instagram": {
+          "published": false,
+          "url": null,
+          "published_at": null,
+          "privacy": null
+        }
+      },
+      "created_at": "2026-12-14T04:08:16+00:00",
+      "updated_at": "2026-12-14T04:08:16+00:00"
     }
   ]
 }

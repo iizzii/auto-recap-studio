@@ -1,0 +1,2026 @@
+{
+  "base_slug": "cosmos_laundromat_first_cycle_",
+  "work_title": "Cosmos Laundromat - First Cycle. Official Blender Foundation release.",
+  "genre": "comedy",
+  "content_bounds": {
+    "video_duration_sec": 730.62,
+    "story_start_sec": 18.0,
+    "story_end_sec": 602.26,
+    "credits_start_sec": 602.76,
+    "has_post_credits_scene": false,
+    "post_credits_range": null,
+    "detection_method": "visual_plus_vlm",
+    "signals": {
+      "head_samples_checked": 46,
+      "tail_samples_checked": 52,
+      "tail_credit_hits": 26,
+      "tail_scroll_hits": 14,
+      "visual_story_start_sec": 18.0,
+      "visual_credits_start_sec": 602.76,
+      "vlm_story_start_sec": 18.0,
+      "vlm_story_end_sec": 602.26,
+      "vlm_credits_start_sec": 602.76,
+      "vlm_reason": "The story officially begins at 18.0s after the Blender opening production cards. The narrative finishes and fades out to black before credits at 602.76s, where credits text follows through the end of the video."
+    }
+  },
+  "logline": "A deeply depressed ram on a desolate island attempts to end his life, but an eccentric salesman interrupts him with a bizarre cosmic pitch, launching him into a chaotic adventure through washing machine portals.",
+  "complete_plot_summary": "Franck, a deeply depressed ram on the desolate island of Maan, attempts to end his life by hanging himself from a cliffside tree. Before he can finish, a suave, red-haired salesman named Victor interrupts him and pitches a bizarre product, claiming Franck is an adventurer rather than just a sheep. After a moment of hesitation, Franck grants Victor thirty seconds of his time. Victor then attaches a square electronic device to Franck's ear and abandons him on the cliff. Later, Franck uses a futuristic wristwatch and a cassette tape to manipulate the stormy sky, opening a swirling cosmic vortex. He begins pulling a flock of black sheep into the portal, transforming them before they drop back down. Finally, after being sucked through a mystical vortex resembling a washing machine, Fran is deposited inside a laundromat where he reverts to his human form and casually smokes a cigarette.",
+  "characters": [
+    "Franck",
+    "Victor",
+    "Casper"
+  ],
+  "scene_log": [
+    {
+      "scene_id": 1,
+      "start_sec": 18.0,
+      "end_sec": 24.73,
+      "summary": "Franck the sheep tries awkwardly to climb onto a rock, but slips and tumbles backwards down the slope while crying out in distress.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 5.2,
+      "funny_score": 6.0,
+      "audio_energy_score": 7.52,
+      "mean_luma": 43.0,
+      "motion_score": 10.29,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 2,
+      "start_sec": 24.73,
+      "end_sec": 31.45,
+      "summary": "Franck the sheep tries awkwardly to climb onto a rock, but slips and tumbles backwards down the slope while crying out in distress.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 5.6,
+      "funny_score": 6.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 52.3,
+      "motion_score": 17.46,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 3,
+      "start_sec": 31.45,
+      "end_sec": 38.98,
+      "summary": "[COMEDY_GAG: Franck Tumbles off the Rock] Franck attempts to scale a small rock, but loses his balance and tumbles down the grassy slope, shouting in panic.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 6.1,
+      "funny_score": 7.0,
+      "audio_energy_score": 6.76,
+      "mean_luma": 51.6,
+      "motion_score": 10.98,
+      "is_filler": false,
+      "matched_crux_ids": [
+        1
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 4,
+      "start_sec": 38.98,
+      "end_sec": 46.5,
+      "summary": "[COMEDY_GAG: Franck Tumbles off the Rock] Franck attempts to scale a small rock, but loses his balance and tumbles down the grassy slope, shouting in panic.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 6.5,
+      "funny_score": 7.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 67.5,
+      "motion_score": 16.34,
+      "is_filler": false,
+      "matched_crux_ids": [
+        1
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 5,
+      "start_sec": 46.5,
+      "end_sec": 58.21,
+      "summary": "[COMEDY_GAG: Franck Tumbles off the Rock] Franck attempts to scale a small rock, but loses his balance and tumbles down the grassy slope, shouting in panic.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 6.1,
+      "funny_score": 7.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 56.9,
+      "motion_score": 5.98,
+      "is_filler": false,
+      "matched_crux_ids": [
+        1
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 6,
+      "start_sec": 58.21,
+      "end_sec": 65.58,
+      "summary": "Franck slowly hauls a long rope attached to a heavy log across the open grassy landscape under a dim, cloudy sky.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 2.6,
+      "funny_score": 1.0,
+      "audio_energy_score": 8.4,
+      "mean_luma": 31.1,
+      "motion_score": 15.61,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 7,
+      "start_sec": 65.58,
+      "end_sec": 72.96,
+      "summary": "Franck slowly hauls a long rope attached to a heavy log across the open grassy landscape under a dim, cloudy sky.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 3.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 68.8,
+      "motion_score": 33.16,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 8,
+      "start_sec": 72.96,
+      "end_sec": 82.33,
+      "summary": "Franck slowly hauls a long rope attached to a heavy log across the open grassy landscape under a dim, cloudy sky.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 2.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.87,
+      "mean_luma": 80.3,
+      "motion_score": 1.61,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 9,
+      "start_sec": 82.33,
+      "end_sec": 86.33,
+      "summary": "[PREPARATION_SETUP: Franck Hauls the Heavy Anchor Rope] Franck miserably drags a long rope connected to a tree trunk across the grass, panting and bleating in desolation.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 4.1,
+      "funny_score": 2.0,
+      "audio_energy_score": 4.35,
+      "mean_luma": 80.5,
+      "motion_score": 1.06,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 10,
+      "start_sec": 86.33,
+      "end_sec": 92.83,
+      "summary": "[PREPARATION_SETUP: Franck Hauls the Heavy Anchor Rope] Franck miserably drags a long rope connected to a tree trunk across the grass, panting and bleating in desolation.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 5.3,
+      "funny_score": 2.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 56.5,
+      "motion_score": 25.44,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 11,
+      "start_sec": 92.83,
+      "end_sec": 98.96,
+      "summary": "Close-up of Franck looking miserable and exhausted as he gasps for breath and groans in deep sadness.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 3.1,
+      "funny_score": 2.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 57.7,
+      "motion_score": 20.34,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 12,
+      "start_sec": 98.96,
+      "end_sec": 105.35,
+      "summary": "[EMOTIONAL_TURN: Franck Reaches the Cliff Precipice] Franck reaches the edge of the towering ocean cliff at sunset, standing near the ledge ready to end it all.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 5.4,
+      "funny_score": 1.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 79.7,
+      "motion_score": 23.59,
+      "is_filler": false,
+      "matched_crux_ids": [
+        3
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 13,
+      "start_sec": 105.35,
+      "end_sec": 111.75,
+      "summary": "[EMOTIONAL_TURN: Franck Reaches the Cliff Precipice] Franck reaches the edge of the towering ocean cliff at sunset, standing near the ledge ready to end it all.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 5.3,
+      "funny_score": 1.0,
+      "audio_energy_score": 8.6,
+      "mean_luma": 71.4,
+      "motion_score": 23.06,
+      "is_filler": false,
+      "matched_crux_ids": [
+        3
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 14,
+      "start_sec": 111.75,
+      "end_sec": 122.12,
+      "summary": "Frank desperately tries to knot a rope around the tree root using his mouth and head while grunting with effort.",
+      "characters": [
+        "Frank (depressed woolly sheep)"
+      ],
+      "action_intensity": 3.6,
+      "funny_score": 3.0,
+      "audio_energy_score": 3.66,
+      "mean_luma": 58.4,
+      "motion_score": 46.52,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 15,
+      "start_sec": 122.12,
+      "end_sec": 132.08,
+      "summary": "[PREPARATION_SETUP: Frank Struggles to Tie the Noose Rope] Frank uses his mouth and head to awkwardly tie a heavy rope onto a gnarled tree branch near the cliff edge.",
+      "characters": [
+        "Frank"
+      ],
+      "action_intensity": 5.8,
+      "funny_score": 3.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 51.5,
+      "motion_score": 34.86,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 16,
+      "start_sec": 132.08,
+      "end_sec": 138.82,
+      "summary": "[PREPARATION_SETUP: Frank Struggles to Tie the Noose Rope] Frank uses his mouth and head to awkwardly tie a heavy rope onto a gnarled tree branch near the cliff edge.",
+      "characters": [
+        "Frank"
+      ],
+      "action_intensity": 5.3,
+      "funny_score": 3.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 54.5,
+      "motion_score": 7.73,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 17,
+      "start_sec": 138.82,
+      "end_sec": 146.58,
+      "summary": "Victor appears in the background and calls out to Frank, interrupting his attempt to tie the rope.",
+      "characters": [
+        "Frank (depressed woolly sheep)",
+        "Victor (tall red-haired salesman in suit)"
+      ],
+      "action_intensity": 3.7,
+      "funny_score": 4.0,
+      "audio_energy_score": 9.87,
+      "mean_luma": 56.4,
+      "motion_score": 12.12,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "Excuse me, sir. Excuse me?"
+    },
+    {
+      "scene_id": 18,
+      "start_sec": 146.58,
+      "end_sec": 157.08,
+      "summary": "[TWIST_REVEAL: Victor Interrupts Frank's Suicide Attempt] Victor arrives at the cliff and politely asks for Frank's attention, forcing Frank to stop tying his rope.",
+      "characters": [
+        "Victor",
+        "Frank"
+      ],
+      "action_intensity": 5.7,
+      "funny_score": 5.0,
+      "audio_energy_score": 7.39,
+      "mean_luma": 56.4,
+      "motion_score": 7.58,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "dialogue_excerpt": "You have a moment, sir. It'll have something here. Yes, thank you. I've come a long way for you, Frank."
+    },
+    {
+      "scene_id": 19,
+      "start_sec": 157.08,
+      "end_sec": 168.58,
+      "summary": "Frank turns around grumpily and listens as Victor introduces himself and addresses Frank by name.",
+      "characters": [
+        "Frank (depressed woolly sheep)",
+        "Victor (tall red-haired salesman in suit)"
+      ],
+      "action_intensity": 4.0,
+      "funny_score": 4.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 54.8,
+      "motion_score": 24.19,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "I've come a long way for you, Frank."
+    },
+    {
+      "scene_id": 20,
+      "start_sec": 168.58,
+      "end_sec": 173.96,
+      "summary": "Frank turns around grumpily and listens as Victor introduces himself and addresses Frank by name.",
+      "characters": [
+        "Frank (depressed woolly sheep)",
+        "Victor (tall red-haired salesman in suit)"
+      ],
+      "action_intensity": 2.4,
+      "funny_score": 2.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 49.6,
+      "motion_score": 7.51,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "My name is Victor,"
+    },
+    {
+      "scene_id": 21,
+      "start_sec": 173.96,
+      "end_sec": 179.88,
+      "summary": "Frank turns around grumpily and listens as Victor introduces himself and addresses Frank by name.",
+      "characters": [
+        "Frank (depressed woolly sheep)",
+        "Victor (tall red-haired salesman in suit)"
+      ],
+      "action_intensity": 2.9,
+      "funny_score": 3.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 47.7,
+      "motion_score": 14.97,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "and you are your Frank."
+    },
+    {
+      "scene_id": 22,
+      "start_sec": 179.88,
+      "end_sec": 185.92,
+      "summary": "[EMOTIONAL_TURN: Victor Calls Frank an Adventurer] Victor flatters Frank by telling him he is much more than a sheep and calling him an adventurer.",
+      "characters": [
+        "Victor (tall red-haired salesman in suit)",
+        "Frank (depressed woolly sheep)"
+      ],
+      "action_intensity": 4.9,
+      "funny_score": 3.0,
+      "audio_energy_score": 8.17,
+      "mean_luma": 50.8,
+      "motion_score": 14.93,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6
+      ],
+      "dialogue_excerpt": "You're so much more than just a sheep, aren't you? Oh, yeah."
+    },
+    {
+      "scene_id": 23,
+      "start_sec": 185.92,
+      "end_sec": 192.79,
+      "summary": "[EMOTIONAL_TURN: Victor Calls Frank an Adventurer] Victor flatters Frank by telling him he is much more than a sheep and calling him an adventurer.",
+      "characters": [
+        "Victor (tall red-haired salesman in suit)",
+        "Frank (depressed woolly sheep)"
+      ],
+      "action_intensity": 5.2,
+      "funny_score": 3.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 50.9,
+      "motion_score": 20.91,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6
+      ],
+      "dialogue_excerpt": "How would you know? Look at you, you're an adventurer, Frank."
+    },
+    {
+      "scene_id": 24,
+      "start_sec": 192.79,
+      "end_sec": 199.79,
+      "summary": "Victor waxes philosophical about destiny and choosing solitude while Frank stares impassively.",
+      "characters": [
+        "Victor",
+        "Frank"
+      ],
+      "action_intensity": 3.1,
+      "funny_score": 3.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 50.5,
+      "motion_score": 19.95,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "Just like me, you're a lone wolf. Tell me, does one choose to be alone?"
+    },
+    {
+      "scene_id": 25,
+      "start_sec": 199.79,
+      "end_sec": 207.79,
+      "summary": "Victor waxes philosophical about destiny and choosing solitude while Frank stares impassively.",
+      "characters": [
+        "Victor",
+        "Frank"
+      ],
+      "action_intensity": 3.1,
+      "funny_score": 3.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 48.5,
+      "motion_score": 20.51,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "Tell me, does one choose to be alone? No, one doesn't. One doesn't even choose to be a wolf."
+    },
+    {
+      "scene_id": 26,
+      "start_sec": 207.79,
+      "end_sec": 212.83,
+      "summary": "Victor waxes philosophical about destiny and choosing solitude while Frank stares impassively.",
+      "characters": [
+        "Victor",
+        "Frank"
+      ],
+      "action_intensity": 3.2,
+      "funny_score": 3.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 49.6,
+      "motion_score": 22.24,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "Or does one."
+    },
+    {
+      "scene_id": 27,
+      "start_sec": 212.83,
+      "end_sec": 218.79,
+      "summary": "Frank dismisses Victor's speech, mistakenly calls him Mr. Hector, and tells him to mind his own business.",
+      "characters": [
+        "Victor",
+        "Frank"
+      ],
+      "action_intensity": 4.6,
+      "funny_score": 6.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 43.3,
+      "motion_score": 15.13,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "Oh, Mr. Hector."
+    },
+    {
+      "scene_id": 28,
+      "start_sec": 218.79,
+      "end_sec": 225.88,
+      "summary": "Frank dismisses Victor's speech, mistakenly calls him Mr. Hector, and tells him to mind his own business.",
+      "characters": [
+        "Victor",
+        "Frank"
+      ],
+      "action_intensity": 4.6,
+      "funny_score": 6.0,
+      "audio_energy_score": 6.19,
+      "mean_luma": 41.2,
+      "motion_score": 24.86,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "I don't know what you're on about, but I'm just a sheep minding its own business."
+    },
+    {
+      "scene_id": 29,
+      "start_sec": 225.88,
+      "end_sec": 233.62,
+      "summary": "As Frank walks away back toward the ledge, Victor panics and frantically begs for just one minute of his precious time.",
+      "characters": [
+        "Victor",
+        "Frank"
+      ],
+      "action_intensity": 5.3,
+      "funny_score": 6.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 58.5,
+      "motion_score": 34.8,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "I suggest you do the same. No, no, no, no, Frank. Wait, wait, wait. No, this is not the way."
+    },
+    {
+      "scene_id": 30,
+      "start_sec": 233.62,
+      "end_sec": 240.19,
+      "summary": "[COMEDY_GAG: Bargaining for Precious Time] Frank rejects Victor and walks away, causing Victor to frantically beg for just one minute of his time, then immediately discount it to thirty seconds.",
+      "characters": [
+        "Victor",
+        "Frank"
+      ],
+      "action_intensity": 6.4,
+      "funny_score": 6.0,
+      "audio_energy_score": 7.78,
+      "mean_luma": 44.6,
+      "motion_score": 25.7,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "dialogue_excerpt": "No, this is not the way. Just give me one minute of your precious time. Precious time."
+    },
+    {
+      "scene_id": 31,
+      "start_sec": 240.19,
+      "end_sec": 246.75,
+      "summary": "[COMEDY_GAG: Bargaining for Precious Time] Frank rejects Victor and walks away, causing Victor to frantically beg for just one minute of his time, then immediately discount it to thirty seconds.",
+      "characters": [
+        "Victor",
+        "Frank"
+      ],
+      "action_intensity": 6.4,
+      "funny_score": 6.0,
+      "audio_energy_score": 9.5,
+      "mean_luma": 49.3,
+      "motion_score": 19.99,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "dialogue_excerpt": "Yeah, just give me one minute. You would have one more minute, wouldn't you?"
+    },
+    {
+      "scene_id": 32,
+      "start_sec": 246.75,
+      "end_sec": 251.62,
+      "summary": "[COMEDY_GAG: Bargaining for Precious Time] Frank rejects Victor and walks away, causing Victor to frantically beg for just one minute of his time, then immediately discount it to thirty seconds.",
+      "characters": [
+        "Victor",
+        "Frank"
+      ],
+      "action_intensity": 6.5,
+      "funny_score": 6.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 48.0,
+      "motion_score": 31.87,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "dialogue_excerpt": "Okay, half. Half of me."
+    },
+    {
+      "scene_id": 33,
+      "start_sec": 251.62,
+      "end_sec": 257.96,
+      "summary": "Victor reduces his offer to half a minute; Frank gazes at the setting sun over the ocean and sighs heavily.",
+      "characters": [
+        "Victor",
+        "Frank"
+      ],
+      "action_intensity": 2.5,
+      "funny_score": 2.0,
+      "audio_energy_score": 4.16,
+      "mean_luma": 41.4,
+      "motion_score": 28.6,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 34,
+      "start_sec": 257.96,
+      "end_sec": 269.42,
+      "summary": "[EMOTIONAL_TURN: Frank Grants Thirty Seconds] Frank stares out over the sunset-lit sea, reflects on his life, sighs with exhaustion, and turns back around to give Victor half a minute.",
+      "characters": [
+        "Frank",
+        "Victor"
+      ],
+      "action_intensity": 5.9,
+      "funny_score": 3.0,
+      "audio_energy_score": 9.6,
+      "mean_luma": 50.1,
+      "motion_score": 29.95,
+      "is_filler": false,
+      "matched_crux_ids": [
+        8
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 35,
+      "start_sec": 269.42,
+      "end_sec": 281.46,
+      "summary": "[EMOTIONAL_TURN: Frank Grants Thirty Seconds] Frank stares out over the sunset-lit sea, reflects on his life, sighs with exhaustion, and turns back around to give Victor half a minute.",
+      "characters": [
+        "Frank",
+        "Victor"
+      ],
+      "action_intensity": 5.5,
+      "funny_score": 3.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 68.0,
+      "motion_score": 10.28,
+      "is_filler": false,
+      "matched_crux_ids": [
+        8
+      ],
+      "dialogue_excerpt": "Ah, you will not regret this. The adventures you will have. All the lives you ever wanted. All you've been missing. Here, this is the best product we have."
+    },
+    {
+      "scene_id": 36,
+      "start_sec": 281.46,
+      "end_sec": 293.5,
+      "summary": "The salesman pitches the gadget as the best product in store, boasting about its variable spin speed and tumble performance.",
+      "characters": [
+        "Red-haired salesman with a beard wearing a dark suit",
+        "Curly black sheep"
+      ],
+      "action_intensity": 2.8,
+      "funny_score": 3.0,
+      "audio_energy_score": 9.25,
+      "mean_luma": 67.5,
+      "motion_score": 11.37,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "Here, this is the best product we have. In -store. Variable spin speed, excellent tumble performance. In one handy device, squeaky clean."
+    },
+    {
+      "scene_id": 37,
+      "start_sec": 293.5,
+      "end_sec": 301.32,
+      "summary": "The salesman attaches the square device to the sheep's ear, while the sheep grumbles about tying the rope and asks how the machine works.",
+      "characters": [
+        "Red-haired salesman with a beard wearing a dark suit",
+        "Curly black sheep"
+      ],
+      "action_intensity": 3.8,
+      "funny_score": 4.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 49.9,
+      "motion_score": 16.15,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "Well, this better be good."
+    },
+    {
+      "scene_id": 38,
+      "start_sec": 301.32,
+      "end_sec": 310.0,
+      "summary": "[PREPARATION_SETUP: Attaching the Gadget] The salesman straps a square electronic device onto the black sheep's ear while talking about its features.",
+      "characters": [
+        "Red-haired salesman with a beard wearing a dark suit",
+        "Curly black sheep"
+      ],
+      "action_intensity": 5.2,
+      "funny_score": 3.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 54.4,
+      "motion_score": 41.57,
+      "is_filler": false,
+      "matched_crux_ids": [
+        9
+      ],
+      "dialogue_excerpt": "It took me ages to tie that rope with my fucking hoofs. No more need for us. No more sheepy business."
+    },
+    {
+      "scene_id": 39,
+      "start_sec": 310.0,
+      "end_sec": 320.25,
+      "summary": "[PREPARATION_SETUP: Attaching the Gadget] The salesman straps a square electronic device onto the black sheep's ear while talking about its features.",
+      "characters": [
+        "Red-haired salesman with a beard wearing a dark suit",
+        "Curly black sheep"
+      ],
+      "action_intensity": 5.1,
+      "funny_score": 3.0,
+      "audio_energy_score": 8.58,
+      "mean_luma": 61.6,
+      "motion_score": 35.87,
+      "is_filler": false,
+      "matched_crux_ids": [
+        9
+      ],
+      "dialogue_excerpt": "No more sheepy business. Time flies. Wait, wait, wait, wait, I mean, how do I make it work?"
+    },
+    {
+      "scene_id": 40,
+      "start_sec": 320.25,
+      "end_sec": 328.71,
+      "summary": "The salesman attaches the square device to the sheep's ear, while the sheep grumbles about tying the rope and asks how the machine works.",
+      "characters": [
+        "Red-haired salesman with a beard wearing a dark suit",
+        "Curly black sheep"
+      ],
+      "action_intensity": 4.0,
+      "funny_score": 4.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 57.4,
+      "motion_score": 27.64,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "I mean, how do I make it work? No, you don't. I just turned it on for you. When can I go?"
+    },
+    {
+      "scene_id": 41,
+      "start_sec": 328.71,
+      "end_sec": 334.88,
+      "summary": "The sheep asks where and when it can go, but the salesman tells it to stay put in that exact place and walks away, leaving the sheep calling out to him as the sun sets.",
+      "characters": [
+        "Red-haired salesman with a beard wearing a dark suit",
+        "Curly black sheep"
+      ],
+      "action_intensity": 3.5,
+      "funny_score": 3.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 56.8,
+      "motion_score": 19.55,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "Where can I go? We will pick you up. Don't worry. Just stay here. In this exact place, don't move."
+    },
+    {
+      "scene_id": 42,
+      "start_sec": 334.88,
+      "end_sec": 341.79,
+      "summary": "The sheep asks where and when it can go, but the salesman tells it to stay put in that exact place and walks away, leaving the sheep calling out to him as the sun sets.",
+      "characters": [
+        "Red-haired salesman with a beard wearing a dark suit",
+        "Curly black sheep"
+      ],
+      "action_intensity": 3.5,
+      "funny_score": 3.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 88.2,
+      "motion_score": 19.58,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": "In this exact place, don't move. Just wait. That's it?"
+    },
+    {
+      "scene_id": 43,
+      "start_sec": 341.79,
+      "end_sec": 345.62,
+      "summary": "[EMOTIONAL_TURN: Salesman Leaves the Sheep Behind] The salesman tells the sheep to stay put and walks away, abandoning it on the cliffside as the sheep calls out to him in confusion.",
+      "characters": [
+        "Victor",
+        "Curly black sheep"
+      ],
+      "action_intensity": 5.1,
+      "funny_score": 3.0,
+      "audio_energy_score": 7.05,
+      "mean_luma": 47.9,
+      "motion_score": 4.77,
+      "is_filler": false,
+      "matched_crux_ids": [
+        10
+      ],
+      "dialogue_excerpt": "Wait!"
+    },
+    {
+      "scene_id": 44,
+      "start_sec": 345.62,
+      "end_sec": 354.82,
+      "summary": "[EMOTIONAL_TURN: Salesman Leaves the Sheep Behind] The salesman tells the sheep to stay put and walks away, abandoning it on the cliffside as the sheep calls out to him in confusion.",
+      "characters": [
+        "Victor",
+        "Curly black sheep"
+      ],
+      "action_intensity": 5.9,
+      "funny_score": 3.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 93.4,
+      "motion_score": 30.25,
+      "is_filler": false,
+      "matched_crux_ids": [
+        10
+      ],
+      "dialogue_excerpt": "Oh, Casper. I have to, whatever."
+    },
+    {
+      "scene_id": 45,
+      "start_sec": 354.82,
+      "end_sec": 361.96,
+      "summary": "Casper the sheep calls out to Franck, who stands in the distance with his back turned, wearing headphones and loading a cassette tape.",
+      "characters": [
+        "Casper",
+        "Franck"
+      ],
+      "action_intensity": 3.0,
+      "funny_score": 3.0,
+      "audio_energy_score": 1.0,
+      "mean_luma": 76.0,
+      "motion_score": 28.95,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 46,
+      "start_sec": 361.96,
+      "end_sec": 372.04,
+      "summary": "Franck stands silently in the green field while Casper looks at a piece of rope on the ground and watches him.",
+      "characters": [
+        "Franck",
+        "Casper"
+      ],
+      "action_intensity": 3.0,
+      "funny_score": 2.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 40.8,
+      "motion_score": 26.14,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 47,
+      "start_sec": 372.04,
+      "end_sec": 381.83,
+      "summary": "Franck stands silently in the green field while Casper looks at a piece of rope on the ground and watches him.",
+      "characters": [
+        "Franck",
+        "Casper"
+      ],
+      "action_intensity": 1.9,
+      "funny_score": 2.0,
+      "audio_energy_score": 3.6,
+      "mean_luma": 74.0,
+      "motion_score": 5.89,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 48,
+      "start_sec": 381.83,
+      "end_sec": 386.96,
+      "summary": "Franck stands silently in the green field while Casper looks at a piece of rope on the ground and watches him.",
+      "characters": [
+        "Franck",
+        "Casper"
+      ],
+      "action_intensity": 2.5,
+      "funny_score": 2.0,
+      "audio_energy_score": 4.35,
+      "mean_luma": 51.3,
+      "motion_score": 23.87,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 49,
+      "start_sec": 386.96,
+      "end_sec": 398.42,
+      "summary": "Franck turns around, looks up at the darkening storm clouds with wide eyes, and raises his hands to control his futuristic wristwatch.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 5.0,
+      "funny_score": 2.0,
+      "audio_energy_score": 4.83,
+      "mean_luma": 65.1,
+      "motion_score": 15.88,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 50,
+      "start_sec": 398.42,
+      "end_sec": 407.96,
+      "summary": "Franck turns around, looks up at the darkening storm clouds with wide eyes, and raises his hands to control his futuristic wristwatch.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 5.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.06,
+      "mean_luma": 36.7,
+      "motion_score": 6.54,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 51,
+      "start_sec": 407.96,
+      "end_sec": 416.79,
+      "summary": "Franck turns around, looks up at the darkening storm clouds with wide eyes, and raises his hands to control his futuristic wristwatch.",
+      "characters": [
+        "Franck"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 3.0,
+      "audio_energy_score": 5.81,
+      "mean_luma": 38.9,
+      "motion_score": 36.4,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 52,
+      "start_sec": 416.79,
+      "end_sec": 424.32,
+      "summary": "Casper watches its attached device change settings as the sky above twists into a massive dark vortex, leaving both Franck and Casper staring upward.",
+      "characters": [
+        "Casper",
+        "Franck"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 3.0,
+      "audio_energy_score": 5.84,
+      "mean_luma": 54.6,
+      "motion_score": 27.83,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 53,
+      "start_sec": 424.32,
+      "end_sec": 434.42,
+      "summary": "[TWIST_REVEAL: The Sky Vortex Forms] Franck interacts with his wristwatch controls, causing the storm clouds in the sky to twist into a massive, swirling vortex.",
+      "characters": [
+        "Franck",
+        "Casper"
+      ],
+      "action_intensity": 7.0,
+      "funny_score": 2.0,
+      "audio_energy_score": 6.56,
+      "mean_luma": 33.2,
+      "motion_score": 19.29,
+      "is_filler": false,
+      "matched_crux_ids": [
+        11
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 54,
+      "start_sec": 434.42,
+      "end_sec": 442.58,
+      "summary": "Franck stands on a green hill at night surrounded by a flock of black sheep, looking up at a swirling vortex of colorful energy in the sky.",
+      "characters": [
+        "Franck",
+        "Black sheep"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 3.0,
+      "audio_energy_score": 9.65,
+      "mean_luma": 24.9,
+      "motion_score": 10.46,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 55,
+      "start_sec": 442.58,
+      "end_sec": 446.96,
+      "summary": "A black sheep panics and runs across the hillside as colorful energy streams down from the swirling portal above.",
+      "characters": [
+        "Black sheep",
+        "Franck"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 5.0,
+      "audio_energy_score": 6.21,
+      "mean_luma": 22.0,
+      "motion_score": 7.77,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 56,
+      "start_sec": 446.96,
+      "end_sec": 454.79,
+      "summary": "A black sheep panics and runs across the hillside as colorful energy streams down from the swirling portal above.",
+      "characters": [
+        "Black sheep",
+        "Franck"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 5.0,
+      "audio_energy_score": 7.45,
+      "mean_luma": 28.4,
+      "motion_score": 16.75,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 57,
+      "start_sec": 454.79,
+      "end_sec": 459.33,
+      "summary": "A black sheep panics and runs across the hillside as colorful energy streams down from the swirling portal above.",
+      "characters": [
+        "Black sheep",
+        "Franck"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 5.0,
+      "audio_energy_score": 7.56,
+      "mean_luma": 29.4,
+      "motion_score": 15.86,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 58,
+      "start_sec": 459.33,
+      "end_sec": 465.67,
+      "summary": "A black sheep panics and runs across the hillside as colorful energy streams down from the swirling portal above.",
+      "characters": [
+        "Black sheep",
+        "Franck"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 5.0,
+      "audio_energy_score": 8.77,
+      "mean_luma": 26.0,
+      "motion_score": 10.16,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 59,
+      "start_sec": 465.67,
+      "end_sec": 475.04,
+      "summary": "A black sheep panics and runs across the hillside as colorful energy streams down from the swirling portal above.",
+      "characters": [
+        "Black sheep",
+        "Franck"
+      ],
+      "action_intensity": 8.0,
+      "funny_score": 6.0,
+      "audio_energy_score": 6.89,
+      "mean_luma": 32.8,
+      "motion_score": 17.7,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 60,
+      "start_sec": 475.04,
+      "end_sec": 480.33,
+      "summary": "Franck gestures as the black sheep gets lifted up into the swirling colorful vortex in the sky, spinning around inside the portal.",
+      "characters": [
+        "Franck",
+        "Black sheep"
+      ],
+      "action_intensity": 8.0,
+      "funny_score": 6.0,
+      "audio_energy_score": 9.05,
+      "mean_luma": 55.7,
+      "motion_score": 28.52,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 61,
+      "start_sec": 480.33,
+      "end_sec": 488.21,
+      "summary": "Franck gestures as the black sheep gets lifted up into the swirling colorful vortex in the sky, spinning around inside the portal.",
+      "characters": [
+        "Franck",
+        "Black sheep"
+      ],
+      "action_intensity": 8.0,
+      "funny_score": 6.0,
+      "audio_energy_score": 9.17,
+      "mean_luma": 84.2,
+      "motion_score": 52.46,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 62,
+      "start_sec": 488.21,
+      "end_sec": 492.67,
+      "summary": "Franck gestures as the black sheep gets lifted up into the swirling colorful vortex in the sky, spinning around inside the portal.",
+      "characters": [
+        "Franck",
+        "Black sheep"
+      ],
+      "action_intensity": 8.0,
+      "funny_score": 6.0,
+      "audio_energy_score": 7.8,
+      "mean_luma": 79.2,
+      "motion_score": 74.35,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 63,
+      "start_sec": 492.67,
+      "end_sec": 501.08,
+      "summary": "Franck gestures as the black sheep gets lifted up into the swirling colorful vortex in the sky, spinning around inside the portal.",
+      "characters": [
+        "Franck",
+        "Black sheep"
+      ],
+      "action_intensity": 8.0,
+      "funny_score": 6.0,
+      "audio_energy_score": 8.42,
+      "mean_luma": 119.3,
+      "motion_score": 82.22,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 64,
+      "start_sec": 501.08,
+      "end_sec": 505.92,
+      "summary": "Transitional shot (501.1s-505.9s)",
+      "characters": [],
+      "action_intensity": 6.7,
+      "funny_score": 2.0,
+      "audio_energy_score": 7.78,
+      "mean_luma": 25.0,
+      "motion_score": 16.01,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 65,
+      "start_sec": 505.92,
+      "end_sec": 514.42,
+      "summary": "[ACTION_SETPIECE: Sheep Pulled Into Vortex and Transformed] Franck uses his control to suck a black sheep into the swirling vortex, and it drops back down with completely changed wool colors and wide eyes.",
+      "characters": [
+        "Franck",
+        "Black sheep"
+      ],
+      "action_intensity": 8.4,
+      "funny_score": 9.0,
+      "audio_energy_score": 8.33,
+      "mean_luma": 163.0,
+      "motion_score": 69.97,
+      "is_filler": false,
+      "matched_crux_ids": [
+        12
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 66,
+      "start_sec": 514.42,
+      "end_sec": 523.92,
+      "summary": "[ACTION_SETPIECE: Sheep Pulled Into Vortex and Transformed] Franck uses his control to suck a black sheep into the swirling vortex, and it drops back down with completely changed wool colors and wide eyes.",
+      "characters": [
+        "Franck",
+        "Black sheep"
+      ],
+      "action_intensity": 8.6,
+      "funny_score": 9.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 87.2,
+      "motion_score": 111.84,
+      "is_filler": false,
+      "matched_crux_ids": [
+        12
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 67,
+      "start_sec": 523.92,
+      "end_sec": 529.08,
+      "summary": "Black screen transition followed by an underwater-like, pink leafy realm where Fran the caterpillar struggles to move and breathes heavily.",
+      "characters": [
+        "Fran (as a blue caterpillar)"
+      ],
+      "action_intensity": 4.5,
+      "funny_score": 4.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 139.8,
+      "motion_score": 40.55,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 68,
+      "start_sec": 529.08,
+      "end_sec": 535.0,
+      "summary": "Black screen transition followed by an underwater-like, pink leafy realm where Fran the caterpillar struggles to move and breathes heavily.",
+      "characters": [
+        "Fran (as a blue caterpillar)"
+      ],
+      "action_intensity": 4.3,
+      "funny_score": 4.0,
+      "audio_energy_score": 7.57,
+      "mean_luma": 127.5,
+      "motion_score": 48.79,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 69,
+      "start_sec": 535.0,
+      "end_sec": 543.39,
+      "summary": "Black screen transition followed by an underwater-like, pink leafy realm where Fran the caterpillar struggles to move and breathes heavily.",
+      "characters": [
+        "Fran (as a blue caterpillar)"
+      ],
+      "action_intensity": 4.5,
+      "funny_score": 4.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 83.9,
+      "motion_score": 35.33,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 70,
+      "start_sec": 543.39,
+      "end_sec": 551.79,
+      "summary": "Fran is pulled back through another pink vortex, which is revealed to be inside a washing machine drum within a row of washing machines in a laundromat.",
+      "characters": [
+        "Fran (as a blue caterpillar)"
+      ],
+      "action_intensity": 7.0,
+      "funny_score": 6.0,
+      "audio_energy_score": 8.11,
+      "mean_luma": 89.7,
+      "motion_score": 10.59,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 71,
+      "start_sec": 551.79,
+      "end_sec": 555.88,
+      "summary": "Fran is pulled back through another pink vortex, which is revealed to be inside a washing machine drum within a row of washing machines in a laundromat.",
+      "characters": [
+        "Fran (as a blue caterpillar)"
+      ],
+      "action_intensity": 7.0,
+      "funny_score": 6.0,
+      "audio_energy_score": 7.4,
+      "mean_luma": 96.2,
+      "motion_score": 39.71,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 72,
+      "start_sec": 555.88,
+      "end_sec": 570.82,
+      "summary": "Fran is pulled back through another pink vortex, which is revealed to be inside a washing machine drum within a row of washing machines in a laundromat.",
+      "characters": [
+        "Fran (as a blue caterpillar)"
+      ],
+      "action_intensity": 7.5,
+      "funny_score": 7.0,
+      "audio_energy_score": 10.0,
+      "mean_luma": 137.8,
+      "motion_score": 56.63,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 73,
+      "start_sec": 570.82,
+      "end_sec": 585.75,
+      "summary": "Fran tumbles out of the washing machine onto the laundromat floor, reverts to human form as a red-haired bearded man in a suit, stands up, and calmly smokes a cigarette.",
+      "characters": [
+        "Fran / Red-haired bearded man"
+      ],
+      "action_intensity": 6.8,
+      "funny_score": 7.0,
+      "audio_energy_score": 7.55,
+      "mean_luma": 145.8,
+      "motion_score": 42.79,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 74,
+      "start_sec": 585.75,
+      "end_sec": 591.33,
+      "summary": "Fran tumbles out of the washing machine onto the laundromat floor, reverts to human form as a red-haired bearded man in a suit, stands up, and calmly smokes a cigarette.",
+      "characters": [
+        "Fran / Red-haired bearded man"
+      ],
+      "action_intensity": 6.2,
+      "funny_score": 7.0,
+      "audio_energy_score": 4.27,
+      "mean_luma": 167.1,
+      "motion_score": 9.3,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 75,
+      "start_sec": 591.33,
+      "end_sec": 602.26,
+      "summary": "[RESOLUTION_PAYOFF: Fran Tumbles out of Washing Machine] Fran tumbles out of a washing machine onto the tiled floor of a laundromat, stands up in human form, fixes his suit, and casually smokes a cigarette.",
+      "characters": [
+        "Fran"
+      ],
+      "action_intensity": 8.0,
+      "funny_score": 8.0,
+      "audio_energy_score": 8.36,
+      "mean_luma": 166.0,
+      "motion_score": 10.91,
+      "is_filler": false,
+      "matched_crux_ids": [
+        13
+      ],
+      "dialogue_excerpt": ""
+    }
+  ],
+  "crux_moments": [
+    {
+      "crux_id": 1,
+      "start_sec": 31.45,
+      "end_sec": 49.45,
+      "category": "comedy_gag",
+      "title": "Franck Tumbles off the Rock",
+      "what_happens": "Franck attempts to scale a small rock, but loses his balance and tumbles down the grassy slope, shouting in panic.",
+      "characters_involved": [
+        "Franck"
+      ],
+      "cause": "Franck slips off the rock while trying to climb it.",
+      "effect": "Franck falls down the hill, amplifying his deep frustration and melancholy.",
+      "peak_moment_sec": 41.75,
+      "importance_score": 7,
+      "funny_score": 7,
+      "action_score": 4,
+      "must_include": true,
+      "recommended_min_sec": 10.0
+    },
+    {
+      "crux_id": 2,
+      "start_sec": 82.33,
+      "end_sec": 92.83,
+      "category": "preparation_setup",
+      "title": "Franck Hauls the Heavy Anchor Rope",
+      "what_happens": "Franck miserably drags a long rope connected to a tree trunk across the grass, panting and bleating in desolation.",
+      "characters_involved": [
+        "Franck"
+      ],
+      "cause": "Franck is dragging a weight to use in his planned suicide.",
+      "effect": "He struggles towards the edge of the cliff with the heavy load.",
+      "peak_moment_sec": 86.0,
+      "importance_score": 8,
+      "funny_score": 2,
+      "action_score": 2,
+      "must_include": true,
+      "recommended_min_sec": 12.0
+    },
+    {
+      "crux_id": 3,
+      "start_sec": 101.25,
+      "end_sec": 111.75,
+      "category": "emotional_turn",
+      "title": "Franck Reaches the Cliff Precipice",
+      "what_happens": "Franck reaches the edge of the towering ocean cliff at sunset, standing near the ledge ready to end it all.",
+      "characters_involved": [
+        "Franck"
+      ],
+      "cause": "Franck finishes hauling his rope to the high cliff.",
+      "effect": "He places himself at the absolute edge of the cliff.",
+      "peak_moment_sec": 108.0,
+      "importance_score": 9,
+      "funny_score": 1,
+      "action_score": 2,
+      "must_include": true,
+      "recommended_min_sec": 8.0
+    },
+    {
+      "crux_id": 4,
+      "start_sec": 128.32,
+      "end_sec": 138.82,
+      "category": "preparation_setup",
+      "title": "Frank Struggles to Tie the Noose Rope",
+      "what_happens": "Frank uses his mouth and head to awkwardly tie a heavy rope onto a gnarled tree branch near the cliff edge.",
+      "characters_involved": [
+        "Frank"
+      ],
+      "cause": "Frank is severely depressed and wants to hang himself from the tree on the cliff.",
+      "effect": "He is caught up in tying the knot when a mysterious man suddenly interrupts him.",
+      "peak_moment_sec": 132.0,
+      "importance_score": 8,
+      "funny_score": 3,
+      "action_score": 3,
+      "must_include": true,
+      "recommended_min_sec": 10.0
+    },
+    {
+      "crux_id": 5,
+      "start_sec": 146.58,
+      "end_sec": 157.08,
+      "category": "twist_reveal",
+      "title": "Victor Interrupts Frank's Suicide Attempt",
+      "what_happens": "Victor arrives at the cliff and politely asks for Frank's attention, forcing Frank to stop tying his rope.",
+      "characters_involved": [
+        "Victor",
+        "Frank"
+      ],
+      "cause": "Victor has traveled a long distance specifically to speak with Frank.",
+      "effect": "Frank abandons his knot-tying and turns around to address the strange visitor.",
+      "peak_moment_sec": 152.0,
+      "importance_score": 9,
+      "funny_score": 5,
+      "action_score": 2,
+      "must_include": true,
+      "recommended_min_sec": 10.0
+    },
+    {
+      "crux_id": 6,
+      "start_sec": 182.3,
+      "end_sec": 192.8,
+      "category": "emotional_turn",
+      "title": "Victor Calls Frank an Adventurer",
+      "what_happens": "Victor flatters Frank by telling him he is much more than a sheep and calling him an adventurer.",
+      "characters_involved": [
+        "Victor (tall red-haired salesman in suit)",
+        "Frank (depressed woolly sheep)"
+      ],
+      "cause": "Victor wants to change Frank's perception of himself and recruit him.",
+      "effect": "Frank's suicidal train of thought is broken by confusion and curiosity.",
+      "peak_moment_sec": 191.0,
+      "importance_score": 8,
+      "funny_score": 3,
+      "action_score": 1,
+      "must_include": true,
+      "recommended_min_sec": 10.0
+    },
+    {
+      "crux_id": 7,
+      "start_sec": 233.62,
+      "end_sec": 251.62,
+      "category": "comedy_gag",
+      "title": "Bargaining for Precious Time",
+      "what_happens": "Frank rejects Victor and walks away, causing Victor to frantically beg for just one minute of his time, then immediately discount it to thirty seconds.",
+      "characters_involved": [
+        "Victor",
+        "Frank"
+      ],
+      "cause": "Frank is walking back to the branch to hang himself.",
+      "effect": "Frank pauses to think about whether he can spare thirty seconds.",
+      "peak_moment_sec": 248.75,
+      "importance_score": 8,
+      "funny_score": 6,
+      "action_score": 3,
+      "must_include": true,
+      "recommended_min_sec": 12.0
+    },
+    {
+      "crux_id": 8,
+      "start_sec": 260.32,
+      "end_sec": 270.82,
+      "category": "emotional_turn",
+      "title": "Frank Grants Thirty Seconds",
+      "what_happens": "Frank stares out over the sunset-lit sea, reflects on his life, sighs with exhaustion, and turns back around to give Victor half a minute.",
+      "characters_involved": [
+        "Frank",
+        "Victor"
+      ],
+      "cause": "Victor's desperate plea resonated with Frank's weary state.",
+      "effect": "Victor gleefully kneels down to introduce his mysterious proposition.",
+      "peak_moment_sec": 264.0,
+      "importance_score": 9,
+      "funny_score": 3,
+      "action_score": 2,
+      "must_include": true,
+      "recommended_min_sec": 10.0
+    },
+    {
+      "crux_id": 9,
+      "start_sec": 301.32,
+      "end_sec": 311.75,
+      "category": "preparation_setup",
+      "title": "Attaching the Gadget",
+      "what_happens": "The salesman straps a square electronic device onto the black sheep's ear while talking about its features.",
+      "characters_involved": [
+        "Red-haired salesman with a beard wearing a dark suit",
+        "Curly black sheep"
+      ],
+      "cause": "The salesman wants to equip the sheep with his product.",
+      "effect": "The sheep is left wearing a mysterious square device on its ear.",
+      "peak_moment_sec": 305.0,
+      "importance_score": 7,
+      "funny_score": 3,
+      "action_score": 2,
+      "must_include": true,
+      "recommended_min_sec": 8.0
+    },
+    {
+      "crux_id": 10,
+      "start_sec": 344.32,
+      "end_sec": 354.82,
+      "category": "emotional_turn",
+      "title": "Salesman Leaves the Sheep Behind",
+      "what_happens": "The salesman tells the sheep to stay put and walks away, abandoning it on the cliffside as the sheep calls out to him in confusion.",
+      "characters_involved": [
+        "Victor",
+        "Curly black sheep"
+      ],
+      "cause": "The salesman finishes activating the device and departs.",
+      "effect": "The sheep is left stranded alone on the cliffside as night falls.",
+      "peak_moment_sec": 348.0,
+      "importance_score": 9,
+      "funny_score": 3,
+      "action_score": 2,
+      "must_include": true,
+      "recommended_min_sec": 12.0
+    },
+    {
+      "crux_id": 11,
+      "start_sec": 424.32,
+      "end_sec": 434.82,
+      "category": "twist_reveal",
+      "title": "The Sky Vortex Forms",
+      "what_happens": "Franck interacts with his wristwatch controls, causing the storm clouds in the sky to twist into a massive, swirling vortex.",
+      "characters_involved": [
+        "Franck",
+        "Casper"
+      ],
+      "cause": "Franck's wrist device interacts with the receiver strapped to Casper.",
+      "effect": "A massive swirling vortex opens up in the stormy sky above the field.",
+      "peak_moment_sec": 428.0,
+      "importance_score": 9,
+      "funny_score": 2,
+      "action_score": 7,
+      "must_include": true,
+      "recommended_min_sec": 12.0
+    },
+    {
+      "crux_id": 12,
+      "start_sec": 505.92,
+      "end_sec": 523.92,
+      "category": "action_setpiece",
+      "title": "Sheep Pulled Into Vortex and Transformed",
+      "what_happens": "Franck uses his control to suck a black sheep into the swirling vortex, and it drops back down with completely changed wool colors and wide eyes.",
+      "characters_involved": [
+        "Franck",
+        "Black sheep"
+      ],
+      "cause": "Franck aims his power at the sheep and pulls them into the portal.",
+      "effect": "The sheep undergo hilarious and shocking wool color transformations.",
+      "peak_moment_sec": 519.75,
+      "importance_score": 8,
+      "funny_score": 9,
+      "action_score": 8,
+      "must_include": true,
+      "recommended_min_sec": 12.0
+    },
+    {
+      "crux_id": 13,
+      "start_sec": 591.33,
+      "end_sec": 601.83,
+      "category": "resolution_payoff",
+      "title": "Fran Tumbles out of Washing Machine",
+      "what_happens": "Fran tumbles out of a washing machine onto the tiled floor of a laundromat, stands up in human form, fixes his suit, and casually smokes a cigarette.",
+      "characters_involved": [
+        "Fran"
+      ],
+      "cause": "Traveling through the vortex inside the washing machine.",
+      "effect": "Fran returns to reality in the laundromat, completely unfazed.",
+      "peak_moment_sec": 591.33,
+      "importance_score": 10,
+      "funny_score": 8,
+      "action_score": 6,
+      "must_include": true,
+      "recommended_min_sec": 12.0
+    }
+  ],
+  "causal_chain": [
+    "Franck slips while climbing a rock -> amplifies his deep melancholy and depression.",
+    "Franck drags a heavy log and rope to a cliff -> prepares to hang himself.",
+    "Victor interrupts Frank's suicide attempt -> stops him from tying the noose.",
+    "Victor gives a grand speech calling Frank an adventurer -> breaks Frank's suicidal train of thought.",
+    "Frank grants Victor thirty seconds of his time -> gives the salesman an opening.",
+    "Victor attaches a square electronic device to Franck's ear -> prepares him for the cosmic experiment.",
+    "Franck plays a cassette tape and uses his wristwatch -> activates atmospheric control.",
+    "The sky twists into a powerful swirling vortex -> creates the portal for transformation.",
+    "Franck pulls black sheep into the portal -> cycles them through cosmic wool transformations.",
+    "Fran is sucked through a pink vortex inside a washing machine -> transports him to a laundromat where he reverts to human form."
+  ],
+  "main_twists": [
+    "A suicidal sheep is interrupted by a slick salesman offering a cosmic product pitch.",
+    "The stormy sky turns into a swirling portal controlled by a futuristic wristwatch and a cassette tape.",
+    "Passing through the cosmic vortex acts like a washing machine cycle, transforming sheep and returning Fran to human form in a laundromat."
+  ],
+  "recommended_parts": 3,
+  "must_include_coverage_pct": 100.0,
+  "setup": {
+    "role": "setup",
+    "start_sec": 31.4,
+    "end_sec": 49.5,
+    "description": "Franck attempts to scale a small rock on the desolate island, but loses his balance and tumbles down the grassy slope, shouting in panic.",
+    "emotional_tone": "desperate",
+    "is_mandatory": true
+  },
+  "inciting_incident": {
+    "role": "inciting_incident",
+    "start_sec": 146.6,
+    "end_sec": 157.1,
+    "description": "Victor arrives at the cliff and politely asks for Frank's attention, forcing Frank to stop tying his hanging noose.",
+    "emotional_tone": "surprised",
+    "is_mandatory": true
+  },
+  "rising_action": [
+    {
+      "role": "rising_action",
+      "start_sec": 82.3,
+      "end_sec": 92.8,
+      "description": "Franck miserably drags a long heavy rope connected to a tree trunk across the grass, panting and bleating in desolation.",
+      "emotional_tone": "melancholy",
+      "is_mandatory": true
+    },
+    {
+      "role": "rising_action",
+      "start_sec": 101.2,
+      "end_sec": 111.8,
+      "description": "Franck reaches the edge of the towering ocean cliff at sunset, standing near the ledge ready to end it all.",
+      "emotional_tone": "gloomy",
+      "is_mandatory": true
+    },
+    {
+      "role": "rising_action",
+      "start_sec": 128.3,
+      "end_sec": 138.8,
+      "description": "Frank uses his mouth and head to awkwardly tie a heavy rope onto a gnarled tree branch near the cliff edge.",
+      "emotional_tone": "grim",
+      "is_mandatory": true
+    },
+    {
+      "role": "rising_action",
+      "start_sec": 182.3,
+      "end_sec": 192.8,
+      "description": "Victor flatters Frank by telling him he is much more than a sheep and calling him an adventurer.",
+      "emotional_tone": "intrigued",
+      "is_mandatory": true
+    },
+    {
+      "role": "rising_action",
+      "start_sec": 233.6,
+      "end_sec": 251.6,
+      "description": "Frank rejects Victor and walks away, causing Victor to frantically beg for just one minute of his time, then immediately discount it to thirty seconds.",
+      "emotional_tone": "comedic",
+      "is_mandatory": true
+    },
+    {
+      "role": "rising_action",
+      "start_sec": 260.3,
+      "end_sec": 270.8,
+      "description": "Frank stares out over the sunset-lit sea, reflects on his life, sighs with exhaustion, and turns back around to give Victor half a minute.",
+      "emotional_tone": "weary",
+      "is_mandatory": true
+    },
+    {
+      "role": "rising_action",
+      "start_sec": 301.3,
+      "end_sec": 311.8,
+      "description": "The salesman straps a square electronic device onto the black sheep's ear while talking about its features.",
+      "emotional_tone": "bizarre",
+      "is_mandatory": true
+    }
+  ],
+  "turning_point_cliffhanger": {
+    "role": "turning_point_cliffhanger",
+    "start_sec": 344.3,
+    "end_sec": 354.8,
+    "description": "The salesman tells the sheep to stay put and walks away, abandoning it on the cliffside as the sheep calls out to him in confusion.",
+    "emotional_tone": "confused",
+    "is_mandatory": true
+  },
+  "climax": {
+    "role": "climax",
+    "start_sec": 505.9,
+    "end_sec": 523.9,
+    "description": "Franck uses his control to suck a black sheep into the swirling vortex, and it drops back down with completely changed wool colors and wide eyes.",
+    "emotional_tone": "hyped",
+    "is_mandatory": true
+  },
+  "resolution_payoff": {
+    "role": "resolution_payoff",
+    "start_sec": 591.3,
+    "end_sec": 601.8,
+    "description": "Fran tumbles out of a washing machine onto the tiled floor of a laundromat, stands up in human form, fixes his suit, and casually smokes a cigarette.",
+    "emotional_tone": "smug",
+    "is_mandatory": true
+  },
+  "part_plans": [
+    {
+      "part_number": 1,
+      "total_parts": 2,
+      "top_headline": "RAM ABOUT TO QUIT",
+      "act_goal": "Establish Franck's suicidal frustration, Victor's bizarre sales pitch, and the attachment of the mysterious gadget.",
+      "kiko_viral_hook": {
+        "hook_text": "This depressed ram was literally about to quit.",
+        "hook_visual_clip_start": 31.4,
+        "hook_visual_clip_end": 33.8,
+        "kiko_emotion_state": "shocked",
+        "hook_duration_sec": 2.4
+      },
+      "ordered_clips": [
+        {
+          "clip_id": 1,
+          "role": "rising_action",
+          "src_start_sec": 31.45,
+          "src_end_sec": 46.25,
+          "visual_description": "Franck attempts to scale a small rock, loses his balance, and tumbles down the grassy slope shouting in panic.",
+          "story_purpose": "Establish Franck's clumsy misery and daily frustrations.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            1
+          ],
+          "peak_moment_sec": 41.75,
+          "funny_score": 7.0,
+          "action_score": 4.0
+        },
+        {
+          "clip_id": 2,
+          "role": "rising_action",
+          "src_start_sec": 82.3,
+          "src_end_sec": 92.8,
+          "visual_description": "Franck miserably drags a long heavy rope connected to a tree trunk across the grass, panting and bleating.",
+          "story_purpose": "Show Franck preparing his grim task with maximum misery.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            2
+          ],
+          "peak_moment_sec": 86.0,
+          "funny_score": 2.0,
+          "action_score": 2.0
+        },
+        {
+          "clip_id": 3,
+          "role": "turning_point_cliffhanger",
+          "src_start_sec": 101.2,
+          "src_end_sec": 111.8,
+          "visual_description": "Franck reaches the edge of the towering ocean cliff at sunset, standing near the ledge ready to end it all.",
+          "story_purpose": "Heighten the stakes right before the interruption.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            3
+          ],
+          "peak_moment_sec": 108.0,
+          "funny_score": 1.0,
+          "action_score": 2.0
+        },
+        {
+          "clip_id": 4,
+          "role": "rising_action",
+          "src_start_sec": 128.3,
+          "src_end_sec": 138.8,
+          "visual_description": "Frank uses his mouth and head to awkwardly tie a heavy rope onto a gnarled tree branch near the cliff edge.",
+          "story_purpose": "Demonstrate the clumsy setup for his suicide attempt.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            4
+          ],
+          "peak_moment_sec": 132.0,
+          "funny_score": 3.0,
+          "action_score": 3.0
+        },
+        {
+          "clip_id": 5,
+          "role": "rising_action",
+          "src_start_sec": 146.6,
+          "src_end_sec": 148.1,
+          "visual_description": "Victor arrives at the cliff and politely asks for Frank's attention, forcing Frank to stop tying his rope.",
+          "story_purpose": "Introduce the catalyst salesman who derails the plan.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            5
+          ],
+          "peak_moment_sec": 152.0,
+          "funny_score": 5.0,
+          "action_score": 2.0
+        },
+        {
+          "clip_id": 6,
+          "role": "inciting_incident",
+          "src_start_sec": 148.1,
+          "src_end_sec": 157.1,
+          "visual_description": "Victor arrives at the cliff and politely asks for Frank's attention, forcing Frank to stop tying his hanging noose.",
+          "story_purpose": "Mandatory inciting incident triggering the main conflict",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            5
+          ],
+          "peak_moment_sec": 152.0,
+          "funny_score": 5.0,
+          "action_score": 2.0
+        },
+        {
+          "clip_id": 7,
+          "role": "rising_action",
+          "src_start_sec": 182.3,
+          "src_end_sec": 192.8,
+          "visual_description": "Victor flatters Frank by telling him he is much more than a sheep and calling him an adventurer.",
+          "story_purpose": "Break Franck's suicidal train of thought with flattery.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            6
+          ],
+          "peak_moment_sec": 191.0,
+          "funny_score": 3.0,
+          "action_score": 1.0
+        },
+        {
+          "clip_id": 8,
+          "role": "rising_action",
+          "src_start_sec": 234.75,
+          "src_end_sec": 251.62,
+          "visual_description": "Frank rejects Victor and walks away, causing Victor to frantically beg for just one minute of his time, then discount it to thirty seconds.",
+          "story_purpose": "Add comedic negotiation banter between salesman and ram.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            7
+          ],
+          "peak_moment_sec": 248.75,
+          "funny_score": 6.0,
+          "action_score": 3.0
+        },
+        {
+          "clip_id": 9,
+          "role": "rising_action",
+          "src_start_sec": 260.3,
+          "src_end_sec": 270.8,
+          "visual_description": "Frank stares out over the sunset-lit sea, reflects on his life, sighs with exhaustion, and turns back around to give Victor half a minute.",
+          "story_purpose": "Mark the turning point where Franck accepts the sales pitch.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            8
+          ],
+          "peak_moment_sec": 264.0,
+          "funny_score": 3.0,
+          "action_score": 2.0
+        },
+        {
+          "clip_id": 10,
+          "role": "rising_action",
+          "src_start_sec": 301.3,
+          "src_end_sec": 311.8,
+          "visual_description": "The salesman straps a square electronic device onto the black sheep's ear while talking about its features.",
+          "story_purpose": "Equip the protagonist with the mysterious device.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            9
+          ],
+          "peak_moment_sec": 305.0,
+          "funny_score": 3.0,
+          "action_score": 2.0
+        }
+      ],
+      "cliffhanger_or_payoff_summary": "Victor abandons Franck on the cliffside with a mysterious square device strapped to his ear, leaving viewers wondering what happens next.",
+      "verified_callout_badge": "WOULD YOU LISTEN TO THIS SALESMAN?",
+      "callout_trigger_role": "rising_action"
+    },
+    {
+      "part_number": 2,
+      "total_parts": 2,
+      "top_headline": "VORTEX SKY MADNESS",
+      "act_goal": "Activate the cosmic vortex, transform the sheep through hilarious spins, and reveal the human laundromat twist.",
+      "kiko_viral_hook": {
+        "hook_text": "He turned the stormy sky into a giant washing machine.",
+        "hook_visual_clip_start": 424.3,
+        "hook_visual_clip_end": 426.7,
+        "kiko_emotion_state": "hyped",
+        "hook_duration_sec": 2.4
+      },
+      "ordered_clips": [
+        {
+          "clip_id": 1,
+          "role": "rising_action",
+          "src_start_sec": 344.3,
+          "src_end_sec": 354.8,
+          "visual_description": "The salesman tells the sheep to stay put and walks away, abandoning it on the cliffside as the sheep calls out to him in confusion.",
+          "story_purpose": "Leave Franck stranded alone before the cosmic event.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            10
+          ],
+          "peak_moment_sec": 348.0,
+          "funny_score": 3.0,
+          "action_score": 2.0
+        },
+        {
+          "clip_id": 2,
+          "role": "rising_action",
+          "src_start_sec": 424.3,
+          "src_end_sec": 434.8,
+          "visual_description": "Franck interacts with his wristwatch controls, causing storm clouds in the sky to twist into a massive, swirling vortex.",
+          "story_purpose": "Initiate the sci-fi spectacle and atmospheric control.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            11
+          ],
+          "peak_moment_sec": 428.0,
+          "funny_score": 2.0,
+          "action_score": 7.0
+        },
+        {
+          "clip_id": 3,
+          "role": "rising_action",
+          "src_start_sec": 505.9,
+          "src_end_sec": 523.9,
+          "visual_description": "Franck uses his control to suck a black sheep into the swirling vortex, and it drops back down with completely changed wool colors and wide eyes.",
+          "story_purpose": "Execute the main chaotic transformation sequence.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            12
+          ],
+          "peak_moment_sec": 519.8,
+          "funny_score": 9.0,
+          "action_score": 8.0
+        },
+        {
+          "clip_id": 4,
+          "role": "resolution_payoff",
+          "src_start_sec": 589.33,
+          "src_end_sec": 601.8,
+          "visual_description": "Fran tumbles out of a washing machine onto the tiled floor of a laundromat, stands up in human form, fixes his suit, and casually smokes a cigarette.",
+          "story_purpose": "Deliver the final hilarious twist ending and return to human form.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            13
+          ],
+          "peak_moment_sec": 591.33,
+          "funny_score": 8.0,
+          "action_score": 6.0
+        }
+      ],
+      "cliffhanger_or_payoff_summary": "Franck completes his cosmic journey by tumbling out of a washing machine as a human man and lighting a cigarette.",
+      "verified_callout_badge": "RATE THAT LAUNDROMAT EXIT 1-10",
+      "callout_trigger_role": "resolution_payoff"
+    }
+  ]
+}

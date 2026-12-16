@@ -1,0 +1,900 @@
+{
+  "part_number": 1,
+  "total_parts": 2,
+  "top_headline": "RAM ABOUT TO QUIT",
+  "assembled_duration_sec": 102.4,
+  "last_movie_word_end_sec": 102.4,
+  "ending_coverage_pct": 49.6,
+  "segments": [
+    {
+      "segment_index": 0,
+      "src_start_sec": 31.4,
+      "src_end_sec": 33.8,
+      "chapter_start_sec": 0.0,
+      "chapter_end_sec": 2.4,
+      "frames": 72,
+      "why_kept": "[hook_flash_forward] This depressed ram was literally about to quit."
+    },
+    {
+      "segment_index": 1,
+      "src_start_sec": 34.45,
+      "src_end_sec": 45.25,
+      "chapter_start_sec": 2.4,
+      "chapter_end_sec": 13.2,
+      "frames": 324,
+      "why_kept": "[rising_action] Franck attempts to scale a small rock, loses his balance, and tumbles down the grassy slope shouting in panic."
+    },
+    {
+      "segment_index": 2,
+      "src_start_sec": 83.85,
+      "src_end_sec": 93.35,
+      "chapter_start_sec": 13.2,
+      "chapter_end_sec": 22.7,
+      "frames": 285,
+      "why_kept": "[rising_action] Franck miserably drags a long heavy rope connected to a tree trunk across the grass, panting and bleating."
+    },
+    {
+      "segment_index": 3,
+      "src_start_sec": 94.7,
+      "src_end_sec": 108.3,
+      "chapter_start_sec": 22.7,
+      "chapter_end_sec": 36.3,
+      "frames": 408,
+      "why_kept": "[turning_point_cliffhanger] Franck reaches the edge of the towering ocean cliff at sunset, standing near the ledge ready to end it all."
+    },
+    {
+      "segment_index": 4,
+      "src_start_sec": 129.85,
+      "src_end_sec": 139.35,
+      "chapter_start_sec": 36.3,
+      "chapter_end_sec": 45.8,
+      "frames": 285,
+      "why_kept": "[rising_action] Frank uses his mouth and head to awkwardly tie a heavy rope onto a gnarled tree branch near the cliff edge."
+    },
+    {
+      "segment_index": 5,
+      "src_start_sec": 148.4,
+      "src_end_sec": 160.4,
+      "chapter_start_sec": 45.8,
+      "chapter_end_sec": 57.8,
+      "frames": 360,
+      "why_kept": "[inciting_incident] Victor arrives at the cliff and politely asks for Frank's attention, forcing Frank to stop tying his hanging noose."
+    },
+    {
+      "segment_index": 6,
+      "src_start_sec": 180.33,
+      "src_end_sec": 191.063,
+      "chapter_start_sec": 57.8,
+      "chapter_end_sec": 68.533,
+      "frames": 322,
+      "why_kept": "[rising_action] Victor flatters Frank by telling him he is much more than a sheep and calling him an adventurer."
+    },
+    {
+      "segment_index": 7,
+      "src_start_sec": 240.68,
+      "src_end_sec": 251.547,
+      "chapter_start_sec": 68.533,
+      "chapter_end_sec": 79.4,
+      "frames": 326,
+      "why_kept": "[rising_action] Frank rejects Victor and walks away, causing Victor to frantically beg for just one minute of his time, then discount it to thirty seconds."
+    },
+    {
+      "segment_index": 8,
+      "src_start_sec": 255.3,
+      "src_end_sec": 266.8,
+      "chapter_start_sec": 79.4,
+      "chapter_end_sec": 90.9,
+      "frames": 345,
+      "why_kept": "[rising_action] Frank stares out over the sunset-lit sea, reflects on his life, sighs with exhaustion, and turns back around to give Victor half a minute."
+    },
+    {
+      "segment_index": 9,
+      "src_start_sec": 296.3,
+      "src_end_sec": 307.8,
+      "chapter_start_sec": 90.9,
+      "chapter_end_sec": 102.4,
+      "frames": 345,
+      "why_kept": "[rising_action] The salesman straps a square electronic device onto the black sheep's ear while talking about its features."
+    }
+  ],
+  "scene_cuts": [
+    2.4,
+    13.2,
+    15.667,
+    22.7,
+    26.967,
+    36.3,
+    38.533,
+    45.8,
+    54.5,
+    57.8,
+    59.5,
+    63.4,
+    66.833,
+    68.533,
+    74.6,
+    79.4,
+    82.067,
+    84.033,
+    90.9,
+    98.567,
+    100.067,
+    102.133
+  ],
+  "dialogue": [
+    {
+      "start_sec": 47.43,
+      "end_sec": 48.47,
+      "text": "You have a moment, sir."
+    },
+    {
+      "start_sec": 48.81,
+      "end_sec": 53.7,
+      "text": "It'll have something here. Yes, thank you."
+    },
+    {
+      "start_sec": 54.02,
+      "end_sec": 55.28,
+      "text": "I've come a long way for you, Frank."
+    },
+    {
+      "start_sec": 57.85,
+      "end_sec": 61.03,
+      "text": "You're so much more than just a sheep, aren't you?"
+    },
+    {
+      "start_sec": 61.79,
+      "end_sec": 62.57,
+      "text": "Oh, yeah."
+    },
+    {
+      "start_sec": 63.93,
+      "end_sec": 65.29,
+      "text": "How would you know?"
+    },
+    {
+      "start_sec": 67.91,
+      "end_sec": 68.533,
+      "text": "Look at you, you're an adventurer, Frank."
+    },
+    {
+      "start_sec": 69.443,
+      "end_sec": 71.323,
+      "text": "Yeah, just give me one minute."
+    },
+    {
+      "start_sec": 71.563,
+      "end_sec": 73.763,
+      "text": "You would have one more minute, wouldn't you?"
+    },
+    {
+      "start_sec": 76.043,
+      "end_sec": 78.363,
+      "text": "Okay, half. Half of me."
+    },
+    {
+      "start_sec": 91.39,
+      "end_sec": 94.41,
+      "text": "Well, this better be good."
+    },
+    {
+      "start_sec": 95.99,
+      "end_sec": 101.17,
+      "text": "It took me ages to tie that rope with my fucking hoofs."
+    },
+    {
+      "start_sec": 101.79,
+      "end_sec": 102.4,
+      "text": "No more need for us."
+    }
+  ],
+  "busy_intervals": [
+    [
+      47.38,
+      49.14
+    ],
+    [
+      51.09,
+      55.33
+    ],
+    [
+      57.8,
+      61.08
+    ],
+    [
+      61.74,
+      62.36
+    ],
+    [
+      63.88,
+      65.34
+    ],
+    [
+      67.86,
+      68.583
+    ],
+    [
+      69.393,
+      73.813
+    ],
+    [
+      75.993,
+      76.653
+    ],
+    [
+      77.453,
+      78.413
+    ],
+    [
+      91.34,
+      94.46
+    ],
+    [
+      95.94,
+      101.22
+    ],
+    [
+      101.74,
+      102.4
+    ]
+  ],
+  "chapter_words": [
+    {
+      "word": "You",
+      "start": 47.43,
+      "end": 47.87
+    },
+    {
+      "word": "have",
+      "start": 47.87,
+      "end": 47.97
+    },
+    {
+      "word": "a",
+      "start": 47.97,
+      "end": 48.01
+    },
+    {
+      "word": "moment,",
+      "start": 48.01,
+      "end": 48.23
+    },
+    {
+      "word": "sir.",
+      "start": 48.23,
+      "end": 48.47
+    },
+    {
+      "word": "It'll",
+      "start": 48.81,
+      "end": 49.09
+    },
+    {
+      "word": "have",
+      "start": 51.14,
+      "end": 51.22
+    },
+    {
+      "word": "something",
+      "start": 51.22,
+      "end": 51.54
+    },
+    {
+      "word": "here.",
+      "start": 51.54,
+      "end": 52.0
+    },
+    {
+      "word": "Yes,",
+      "start": 52.54,
+      "end": 52.88
+    },
+    {
+      "word": "thank",
+      "start": 53.2,
+      "end": 53.32
+    },
+    {
+      "word": "you.",
+      "start": 53.32,
+      "end": 53.7
+    },
+    {
+      "word": "I've",
+      "start": 54.02,
+      "end": 54.38
+    },
+    {
+      "word": "come",
+      "start": 54.38,
+      "end": 54.48
+    },
+    {
+      "word": "long",
+      "start": 54.5,
+      "end": 54.7
+    },
+    {
+      "word": "way",
+      "start": 54.7,
+      "end": 54.86
+    },
+    {
+      "word": "for",
+      "start": 54.86,
+      "end": 55.0
+    },
+    {
+      "word": "you,",
+      "start": 55.0,
+      "end": 55.12
+    },
+    {
+      "word": "Frank.",
+      "start": 55.14,
+      "end": 55.28
+    },
+    {
+      "word": "You're",
+      "start": 57.85,
+      "end": 58.37
+    },
+    {
+      "word": "so",
+      "start": 58.37,
+      "end": 58.89
+    },
+    {
+      "word": "much",
+      "start": 58.89,
+      "end": 59.13
+    },
+    {
+      "word": "more",
+      "start": 59.13,
+      "end": 59.43
+    },
+    {
+      "word": "than",
+      "start": 59.43,
+      "end": 59.65
+    },
+    {
+      "word": "just",
+      "start": 59.65,
+      "end": 59.85
+    },
+    {
+      "word": "a",
+      "start": 59.85,
+      "end": 59.99
+    },
+    {
+      "word": "sheep,",
+      "start": 59.99,
+      "end": 60.29
+    },
+    {
+      "word": "aren't",
+      "start": 60.61,
+      "end": 60.89
+    },
+    {
+      "word": "you?",
+      "start": 60.89,
+      "end": 61.03
+    },
+    {
+      "word": "Oh,",
+      "start": 61.79,
+      "end": 62.31
+    },
+    {
+      "word": "How",
+      "start": 63.93,
+      "end": 64.45
+    },
+    {
+      "word": "would",
+      "start": 64.45,
+      "end": 64.67
+    },
+    {
+      "word": "you",
+      "start": 64.67,
+      "end": 64.97
+    },
+    {
+      "word": "know?",
+      "start": 64.97,
+      "end": 65.29
+    },
+    {
+      "word": "Look",
+      "start": 67.91,
+      "end": 68.01
+    },
+    {
+      "word": "at",
+      "start": 68.01,
+      "end": 68.13
+    },
+    {
+      "word": "you,",
+      "start": 68.13,
+      "end": 68.35
+    },
+    {
+      "word": "you're",
+      "start": 68.49,
+      "end": 68.533
+    },
+    {
+      "word": "Yeah,",
+      "start": 69.443,
+      "end": 70.043
+    },
+    {
+      "word": "just",
+      "start": 70.103,
+      "end": 70.163
+    },
+    {
+      "word": "give",
+      "start": 70.163,
+      "end": 70.323
+    },
+    {
+      "word": "me",
+      "start": 70.323,
+      "end": 70.443
+    },
+    {
+      "word": "one",
+      "start": 70.443,
+      "end": 70.683
+    },
+    {
+      "word": "minute.",
+      "start": 70.683,
+      "end": 71.323
+    },
+    {
+      "word": "You",
+      "start": 71.563,
+      "end": 72.163
+    },
+    {
+      "word": "would",
+      "start": 72.163,
+      "end": 72.283
+    },
+    {
+      "word": "have",
+      "start": 72.283,
+      "end": 72.463
+    },
+    {
+      "word": "one",
+      "start": 72.463,
+      "end": 72.803
+    },
+    {
+      "word": "more",
+      "start": 72.803,
+      "end": 73.063
+    },
+    {
+      "word": "minute,",
+      "start": 73.063,
+      "end": 73.323
+    },
+    {
+      "word": "wouldn't",
+      "start": 73.423,
+      "end": 73.643
+    },
+    {
+      "word": "you?",
+      "start": 73.643,
+      "end": 73.763
+    },
+    {
+      "word": "Okay,",
+      "start": 76.043,
+      "end": 76.403
+    },
+    {
+      "word": "half.",
+      "start": 76.523,
+      "end": 76.603
+    },
+    {
+      "word": "Half",
+      "start": 77.503,
+      "end": 78.103
+    },
+    {
+      "word": "of",
+      "start": 78.103,
+      "end": 78.223
+    },
+    {
+      "word": "me.",
+      "start": 78.223,
+      "end": 78.363
+    },
+    {
+      "word": "Well,",
+      "start": 91.39,
+      "end": 91.93
+    },
+    {
+      "word": "this",
+      "start": 92.23,
+      "end": 92.37
+    },
+    {
+      "word": "better",
+      "start": 92.37,
+      "end": 93.95
+    },
+    {
+      "word": "be",
+      "start": 93.95,
+      "end": 94.19
+    },
+    {
+      "word": "good.",
+      "start": 94.19,
+      "end": 94.41
+    },
+    {
+      "word": "It",
+      "start": 95.99,
+      "end": 96.19
+    },
+    {
+      "word": "took",
+      "start": 96.19,
+      "end": 96.45
+    },
+    {
+      "word": "me",
+      "start": 96.45,
+      "end": 96.65
+    },
+    {
+      "word": "ages",
+      "start": 96.65,
+      "end": 96.97
+    },
+    {
+      "word": "to",
+      "start": 96.97,
+      "end": 97.23
+    },
+    {
+      "word": "tie",
+      "start": 97.23,
+      "end": 97.47
+    },
+    {
+      "word": "that",
+      "start": 97.47,
+      "end": 97.77
+    },
+    {
+      "word": "rope",
+      "start": 97.77,
+      "end": 98.19
+    },
+    {
+      "word": "with",
+      "start": 98.19,
+      "end": 99.61
+    },
+    {
+      "word": "my",
+      "start": 99.61,
+      "end": 99.83
+    },
+    {
+      "word": "fucking",
+      "start": 99.83,
+      "end": 100.53
+    },
+    {
+      "word": "hoofs.",
+      "start": 100.53,
+      "end": 101.17
+    },
+    {
+      "word": "No",
+      "start": 101.79,
+      "end": 102.07
+    },
+    {
+      "word": "more",
+      "start": 102.07,
+      "end": 102.23
+    },
+    {
+      "word": "need",
+      "start": 102.23,
+      "end": 102.37
+    },
+    {
+      "word": "for",
+      "start": 102.37,
+      "end": 102.4
+    }
+  ],
+  "open_gaps": [
+    {
+      "start_sec": 0.0,
+      "end_sec": 47.38,
+      "duration_sec": 47.38
+    },
+    {
+      "start_sec": 49.14,
+      "end_sec": 51.09,
+      "duration_sec": 1.95
+    },
+    {
+      "start_sec": 55.33,
+      "end_sec": 57.8,
+      "duration_sec": 2.47
+    },
+    {
+      "start_sec": 62.36,
+      "end_sec": 63.88,
+      "duration_sec": 1.52
+    },
+    {
+      "start_sec": 65.34,
+      "end_sec": 67.86,
+      "duration_sec": 2.52
+    },
+    {
+      "start_sec": 68.58,
+      "end_sec": 69.39,
+      "duration_sec": 0.81
+    },
+    {
+      "start_sec": 73.81,
+      "end_sec": 75.99,
+      "duration_sec": 2.18
+    },
+    {
+      "start_sec": 76.65,
+      "end_sec": 77.45,
+      "duration_sec": 0.8
+    },
+    {
+      "start_sec": 78.41,
+      "end_sec": 91.34,
+      "duration_sec": 12.93
+    },
+    {
+      "start_sec": 94.46,
+      "end_sec": 95.94,
+      "duration_sec": 1.48
+    }
+  ],
+  "dialogue_timeline_text": "[000.0s-047.4s] OPEN_GAP (47.4s \u2014 ideal for normal commentary)\n[002.4s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[013.2s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[015.7s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[022.7s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[027.0s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[036.3s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[038.5s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[045.8s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[047.4s-048.5s] BUSY_DIALOGUE: \"You have a moment, sir.\"\n[048.8s-053.7s] BUSY_DIALOGUE: \"It'll have something here. Yes, thank you.\"\n[049.1s-051.1s] OPEN_GAP (1.9s \u2014 ideal for normal commentary)\n[054.0s-055.3s] BUSY_DIALOGUE: \"I've come a long way for you, Frank.\"\n[054.5s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[055.3s-057.8s] OPEN_GAP (2.5s \u2014 ideal for normal commentary)\n[057.8s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[057.9s-061.0s] BUSY_DIALOGUE: \"You're so much more than just a sheep, aren't you?\"\n[059.5s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[061.8s-062.6s] BUSY_DIALOGUE: \"Oh, yeah.\"\n[062.4s-063.9s] OPEN_GAP (1.5s \u2014 ideal for normal commentary)\n[063.4s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[063.9s-065.3s] BUSY_DIALOGUE: \"How would you know?\"\n[065.3s-067.9s] OPEN_GAP (2.5s \u2014 ideal for normal commentary)\n[066.8s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[067.9s-068.5s] BUSY_DIALOGUE: \"Look at you, you're an adventurer, Frank.\"\n[068.5s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[068.6s-069.4s] OPEN_GAP (0.8s \u2014 ideal for normal commentary)\n[069.4s-071.3s] BUSY_DIALOGUE: \"Yeah, just give me one minute.\"\n[071.6s-073.8s] BUSY_DIALOGUE: \"You would have one more minute, wouldn't you?\"\n[073.8s-076.0s] OPEN_GAP (2.2s \u2014 ideal for normal commentary)\n[074.6s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[076.0s-078.4s] BUSY_DIALOGUE: \"Okay, half. Half of me.\"\n[076.7s-077.5s] OPEN_GAP (0.8s \u2014 ideal for normal commentary)\n[078.4s-091.3s] OPEN_GAP (12.9s \u2014 ideal for normal commentary)\n[079.4s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[082.1s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[084.0s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[090.9s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[091.4s-094.4s] BUSY_DIALOGUE: \"Well, this better be good.\"\n[094.5s-095.9s] OPEN_GAP (1.5s \u2014 ideal for normal commentary)\n[096.0s-101.2s] BUSY_DIALOGUE: \"It took me ages to tie that rope with my fucking hoofs.\"\n[098.6s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[100.1s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[101.8s-102.4s] BUSY_DIALOGUE: \"No more need for us.\"\n[102.1s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)",
+  "ordered_clips": [
+    {
+      "segment_index": 0,
+      "src_start_sec": 31.4,
+      "src_end_sec": 33.8,
+      "chapter_start_sec": 0.0,
+      "chapter_end_sec": 2.4,
+      "frames": 72,
+      "why_kept": "[hook_flash_forward] This depressed ram was literally about to quit.",
+      "clip_id": 0,
+      "role": "hook_flash_forward",
+      "visual_description": "High-impact flash-forward opening hook clip (31.4s-33.8s)",
+      "story_purpose": "0.0s instant viral hook visual while Kiko speaks hook line",
+      "allow_impact_pause": false,
+      "crux_ids": [],
+      "peak_moment_sec": null,
+      "peak_chapter_sec": null,
+      "funny_score": 0.0,
+      "action_score": 0.0
+    },
+    {
+      "segment_index": 1,
+      "src_start_sec": 34.45,
+      "src_end_sec": 45.25,
+      "chapter_start_sec": 2.4,
+      "chapter_end_sec": 13.2,
+      "frames": 324,
+      "why_kept": "[rising_action] Franck attempts to scale a small rock, loses his balance, and tumbles down the grassy slope shouting in panic.",
+      "clip_id": 1,
+      "role": "rising_action",
+      "visual_description": "Franck attempts to scale a small rock, loses his balance, and tumbles down the grassy slope shouting in panic.",
+      "story_purpose": "Establish Franck's clumsy misery and daily frustrations.",
+      "allow_impact_pause": true,
+      "crux_ids": [
+        1
+      ],
+      "peak_moment_sec": 41.75,
+      "peak_chapter_sec": 9.7,
+      "funny_score": 7.0,
+      "action_score": 4.0
+    },
+    {
+      "segment_index": 2,
+      "src_start_sec": 83.85,
+      "src_end_sec": 93.35,
+      "chapter_start_sec": 13.2,
+      "chapter_end_sec": 22.7,
+      "frames": 285,
+      "why_kept": "[rising_action] Franck miserably drags a long heavy rope connected to a tree trunk across the grass, panting and bleating.",
+      "clip_id": 2,
+      "role": "rising_action",
+      "visual_description": "Franck miserably drags a long heavy rope connected to a tree trunk across the grass, panting and bleating.",
+      "story_purpose": "Show Franck preparing his grim task with maximum misery.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        2
+      ],
+      "peak_moment_sec": 87.6,
+      "peak_chapter_sec": 16.95,
+      "funny_score": 2.0,
+      "action_score": 2.0
+    },
+    {
+      "segment_index": 3,
+      "src_start_sec": 94.7,
+      "src_end_sec": 108.3,
+      "chapter_start_sec": 22.7,
+      "chapter_end_sec": 36.3,
+      "frames": 408,
+      "why_kept": "[turning_point_cliffhanger] Franck reaches the edge of the towering ocean cliff at sunset, standing near the ledge ready to end it all.",
+      "clip_id": 3,
+      "role": "turning_point_cliffhanger",
+      "visual_description": "Franck reaches the edge of the towering ocean cliff at sunset, standing near the ledge ready to end it all.",
+      "story_purpose": "Heighten the stakes right before the interruption.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        3
+      ],
+      "peak_moment_sec": 101.4,
+      "peak_chapter_sec": 29.4,
+      "funny_score": 1.0,
+      "action_score": 2.0
+    },
+    {
+      "segment_index": 4,
+      "src_start_sec": 129.85,
+      "src_end_sec": 139.35,
+      "chapter_start_sec": 36.3,
+      "chapter_end_sec": 45.8,
+      "frames": 285,
+      "why_kept": "[rising_action] Frank uses his mouth and head to awkwardly tie a heavy rope onto a gnarled tree branch near the cliff edge.",
+      "clip_id": 4,
+      "role": "rising_action",
+      "visual_description": "Frank uses his mouth and head to awkwardly tie a heavy rope onto a gnarled tree branch near the cliff edge.",
+      "story_purpose": "Demonstrate the clumsy setup for his suicide attempt.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        4
+      ],
+      "peak_moment_sec": 133.6,
+      "peak_chapter_sec": 40.05,
+      "funny_score": 3.0,
+      "action_score": 3.0
+    },
+    {
+      "segment_index": 5,
+      "src_start_sec": 148.4,
+      "src_end_sec": 160.4,
+      "chapter_start_sec": 45.8,
+      "chapter_end_sec": 57.8,
+      "frames": 360,
+      "why_kept": "[inciting_incident] Victor arrives at the cliff and politely asks for Frank's attention, forcing Frank to stop tying his hanging noose.",
+      "clip_id": 5,
+      "role": "inciting_incident",
+      "visual_description": "Victor arrives at the cliff and politely asks for Frank's attention, forcing Frank to stop tying his hanging noose.",
+      "story_purpose": "Mandatory inciting incident triggering the main conflict",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        5
+      ],
+      "peak_moment_sec": 154.4,
+      "peak_chapter_sec": 51.8,
+      "funny_score": 5.0,
+      "action_score": 2.0
+    },
+    {
+      "segment_index": 6,
+      "src_start_sec": 180.33,
+      "src_end_sec": 191.063,
+      "chapter_start_sec": 57.8,
+      "chapter_end_sec": 68.533,
+      "frames": 322,
+      "why_kept": "[rising_action] Victor flatters Frank by telling him he is much more than a sheep and calling him an adventurer.",
+      "clip_id": 6,
+      "role": "rising_action",
+      "visual_description": "Victor flatters Frank by telling him he is much more than a sheep and calling him an adventurer.",
+      "story_purpose": "Break Franck's suicidal train of thought with flattery.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        6
+      ],
+      "peak_moment_sec": 185.0,
+      "peak_chapter_sec": 62.47,
+      "funny_score": 3.0,
+      "action_score": 1.0
+    },
+    {
+      "segment_index": 7,
+      "src_start_sec": 240.68,
+      "src_end_sec": 251.547,
+      "chapter_start_sec": 68.533,
+      "chapter_end_sec": 79.4,
+      "frames": 326,
+      "why_kept": "[rising_action] Frank rejects Victor and walks away, causing Victor to frantically beg for just one minute of his time, then discount it to thirty seconds.",
+      "clip_id": 7,
+      "role": "rising_action",
+      "visual_description": "Frank rejects Victor and walks away, causing Victor to frantically beg for just one minute of his time, then discount it to thirty seconds.",
+      "story_purpose": "Add comedic negotiation banter between salesman and ram.",
+      "allow_impact_pause": true,
+      "crux_ids": [
+        7
+      ],
+      "peak_moment_sec": 248.75,
+      "peak_chapter_sec": 76.6,
+      "funny_score": 6.0,
+      "action_score": 3.0
+    },
+    {
+      "segment_index": 8,
+      "src_start_sec": 255.3,
+      "src_end_sec": 266.8,
+      "chapter_start_sec": 79.4,
+      "chapter_end_sec": 90.9,
+      "frames": 345,
+      "why_kept": "[rising_action] Frank stares out over the sunset-lit sea, reflects on his life, sighs with exhaustion, and turns back around to give Victor half a minute.",
+      "clip_id": 8,
+      "role": "rising_action",
+      "visual_description": "Frank stares out over the sunset-lit sea, reflects on his life, sighs with exhaustion, and turns back around to give Victor half a minute.",
+      "story_purpose": "Mark the turning point where Franck accepts the sales pitch.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        8
+      ],
+      "peak_moment_sec": 260.4,
+      "peak_chapter_sec": 84.5,
+      "funny_score": 3.0,
+      "action_score": 2.0
+    },
+    {
+      "segment_index": 9,
+      "src_start_sec": 296.3,
+      "src_end_sec": 307.8,
+      "chapter_start_sec": 90.9,
+      "chapter_end_sec": 102.4,
+      "frames": 345,
+      "why_kept": "[rising_action] The salesman straps a square electronic device onto the black sheep's ear while talking about its features.",
+      "clip_id": 9,
+      "role": "rising_action",
+      "visual_description": "The salesman straps a square electronic device onto the black sheep's ear while talking about its features.",
+      "story_purpose": "Equip the protagonist with the mysterious device.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        9
+      ],
+      "peak_moment_sec": 301.4,
+      "peak_chapter_sec": 96.0,
+      "funny_score": 3.0,
+      "action_score": 2.0
+    }
+  ],
+  "hook_visual_duration_sec": 2.4,
+  "verified_callout_badge": "WOULD YOU LISTEN TO THIS SALESMAN?",
+  "callout_trigger_role": "rising_action",
+  "callout_start_sec": 8.34
+}

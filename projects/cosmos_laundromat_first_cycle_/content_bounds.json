@@ -1,0 +1,21 @@
+{
+  "video_duration_sec": 730.62,
+  "story_start_sec": 18.0,
+  "story_end_sec": 602.26,
+  "credits_start_sec": 602.76,
+  "has_post_credits_scene": false,
+  "post_credits_range": null,
+  "detection_method": "visual_plus_vlm",
+  "signals": {
+    "head_samples_checked": 46,
+    "tail_samples_checked": 52,
+    "tail_credit_hits": 26,
+    "tail_scroll_hits": 14,
+    "visual_story_start_sec": 18.0,
+    "visual_credits_start_sec": 602.76,
+    "vlm_story_start_sec": 18.0,
+    "vlm_story_end_sec": 602.26,
+    "vlm_credits_start_sec": 602.76,
+    "vlm_reason": "The story officially begins at 18.0s after the Blender opening production cards. The narrative finishes and fades out to black before credits at 602.76s, where credits text follows through the end of the video."
+  }
+}

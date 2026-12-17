@@ -1,0 +1,275 @@
+{
+  "part_number": 2,
+  "total_parts": 2,
+  "top_headline": "VORTEX SKY MADNESS",
+  "assembled_duration_sec": 61.867,
+  "last_movie_word_end_sec": 8.56,
+  "ending_coverage_pct": 99.92,
+  "segments": [
+    {
+      "segment_index": 0,
+      "src_start_sec": 424.3,
+      "src_end_sec": 426.7,
+      "chapter_start_sec": 0.0,
+      "chapter_end_sec": 2.4,
+      "frames": 72,
+      "why_kept": "[hook_flash_forward] He turned the stormy sky into a giant washing machine."
+    },
+    {
+      "segment_index": 1,
+      "src_start_sec": 343.75,
+      "src_end_sec": 357.25,
+      "chapter_start_sec": 2.4,
+      "chapter_end_sec": 15.9,
+      "frames": 405,
+      "why_kept": "[rising_action] The salesman tells the sheep to stay put and walks away, abandoning it on the cliffside as the sheep calls out to him in confusion."
+    },
+    {
+      "segment_index": 2,
+      "src_start_sec": 427.8,
+      "src_end_sec": 440.3,
+      "chapter_start_sec": 15.9,
+      "chapter_end_sec": 28.4,
+      "frames": 375,
+      "why_kept": "[rising_action] Franck interacts with his wristwatch controls, causing storm clouds in the sky to twist into a massive, swirling vortex."
+    },
+    {
+      "segment_index": 3,
+      "src_start_sec": 503.5,
+      "src_end_sec": 521.5,
+      "chapter_start_sec": 28.4,
+      "chapter_end_sec": 46.4,
+      "frames": 540,
+      "why_kept": "[rising_action] Franck uses his control to suck a black sheep into the swirling vortex, and it drops back down with completely changed wool colors and wide eyes."
+    },
+    {
+      "segment_index": 4,
+      "src_start_sec": 586.33,
+      "src_end_sec": 601.797,
+      "chapter_start_sec": 46.4,
+      "chapter_end_sec": 61.867,
+      "frames": 464,
+      "why_kept": "[resolution_payoff] Fran tumbles out of a washing machine onto the tiled floor of a laundromat, stands up in human form, fixes his suit, and casually smokes a cigarette."
+    }
+  ],
+  "scene_cuts": [
+    2.4,
+    4.267,
+    7.533,
+    15.9,
+    22.533,
+    25.3,
+    28.4,
+    31.167,
+    39.333,
+    41.833,
+    43.367,
+    44.667,
+    46.4
+  ],
+  "dialogue": [
+    {
+      "start_sec": 2.84,
+      "end_sec": 3.12,
+      "text": "Wait!"
+    },
+    {
+      "start_sec": 3.8,
+      "end_sec": 3.88,
+      "text": "Mr."
+    },
+    {
+      "start_sec": 5.1,
+      "end_sec": 6.44,
+      "text": "Oh, Casper."
+    },
+    {
+      "start_sec": 6.96,
+      "end_sec": 8.56,
+      "text": "I have to, whatever."
+    }
+  ],
+  "busy_intervals": [
+    [
+      2.79,
+      3.17
+    ],
+    [
+      3.75,
+      3.91
+    ],
+    [
+      5.05,
+      8.61
+    ]
+  ],
+  "chapter_words": [
+    {
+      "word": "Wait!",
+      "start": 2.84,
+      "end": 3.12
+    },
+    {
+      "word": "Mr.",
+      "start": 3.8,
+      "end": 3.86
+    },
+    {
+      "word": "Oh,",
+      "start": 5.1,
+      "end": 5.58
+    },
+    {
+      "word": "Casper.",
+      "start": 6.1,
+      "end": 6.44
+    },
+    {
+      "word": "I",
+      "start": 6.96,
+      "end": 7.04
+    },
+    {
+      "word": "have",
+      "start": 6.96,
+      "end": 8.14
+    },
+    {
+      "word": "to,",
+      "start": 8.14,
+      "end": 8.3
+    },
+    {
+      "word": "whatever.",
+      "start": 8.44,
+      "end": 8.56
+    }
+  ],
+  "open_gaps": [
+    {
+      "start_sec": 0.0,
+      "end_sec": 2.79,
+      "duration_sec": 2.79
+    },
+    {
+      "start_sec": 3.91,
+      "end_sec": 5.05,
+      "duration_sec": 1.14
+    },
+    {
+      "start_sec": 8.61,
+      "end_sec": 61.87,
+      "duration_sec": 53.26
+    }
+  ],
+  "dialogue_timeline_text": "[000.0s-002.8s] OPEN_GAP (2.8s \u2014 ideal for normal commentary)\n[002.4s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[002.8s-003.1s] BUSY_DIALOGUE: \"Wait!\"\n[003.8s-003.9s] BUSY_DIALOGUE: \"Mr.\"\n[003.9s-005.0s] OPEN_GAP (1.1s \u2014 ideal for normal commentary)\n[004.3s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[005.1s-006.4s] BUSY_DIALOGUE: \"Oh, Casper.\"\n[007.0s-008.6s] BUSY_DIALOGUE: \"I have to, whatever.\"\n[007.5s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[008.6s-061.9s] OPEN_GAP (53.3s \u2014 ideal for normal commentary)\n[015.9s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[022.5s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[025.3s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[028.4s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[031.2s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[039.3s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[041.8s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[043.4s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[044.7s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[046.4s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)",
+  "ordered_clips": [
+    {
+      "segment_index": 0,
+      "src_start_sec": 424.3,
+      "src_end_sec": 426.7,
+      "chapter_start_sec": 0.0,
+      "chapter_end_sec": 2.4,
+      "frames": 72,
+      "why_kept": "[hook_flash_forward] He turned the stormy sky into a giant washing machine.",
+      "clip_id": 0,
+      "role": "hook_flash_forward",
+      "visual_description": "High-impact flash-forward opening hook clip (424.3s-426.7s)",
+      "story_purpose": "0.0s instant viral hook visual while Kiko speaks hook line",
+      "allow_impact_pause": false,
+      "crux_ids": [],
+      "peak_moment_sec": null,
+      "peak_chapter_sec": null,
+      "funny_score": 0.0,
+      "action_score": 0.0
+    },
+    {
+      "segment_index": 1,
+      "src_start_sec": 343.75,
+      "src_end_sec": 357.25,
+      "chapter_start_sec": 2.4,
+      "chapter_end_sec": 15.9,
+      "frames": 405,
+      "why_kept": "[rising_action] The salesman tells the sheep to stay put and walks away, abandoning it on the cliffside as the sheep calls out to him in confusion.",
+      "clip_id": 1,
+      "role": "rising_action",
+      "visual_description": "The salesman tells the sheep to stay put and walks away, abandoning it on the cliffside as the sheep calls out to him in confusion.",
+      "story_purpose": "Leave Franck stranded alone before the cosmic event.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        10
+      ],
+      "peak_moment_sec": 350.5,
+      "peak_chapter_sec": 9.15,
+      "funny_score": 3.0,
+      "action_score": 2.0
+    },
+    {
+      "segment_index": 2,
+      "src_start_sec": 427.8,
+      "src_end_sec": 440.3,
+      "chapter_start_sec": 15.9,
+      "chapter_end_sec": 28.4,
+      "frames": 375,
+      "why_kept": "[rising_action] Franck interacts with his wristwatch controls, causing storm clouds in the sky to twist into a massive, swirling vortex.",
+      "clip_id": 2,
+      "role": "rising_action",
+      "visual_description": "Franck interacts with his wristwatch controls, causing storm clouds in the sky to twist into a massive, swirling vortex.",
+      "story_purpose": "Initiate the sci-fi spectacle and atmospheric control.",
+      "allow_impact_pause": true,
+      "crux_ids": [
+        11
+      ],
+      "peak_moment_sec": 434.2,
+      "peak_chapter_sec": 22.3,
+      "funny_score": 2.0,
+      "action_score": 7.0
+    },
+    {
+      "segment_index": 3,
+      "src_start_sec": 503.5,
+      "src_end_sec": 521.5,
+      "chapter_start_sec": 28.4,
+      "chapter_end_sec": 46.4,
+      "frames": 540,
+      "why_kept": "[rising_action] Franck uses his control to suck a black sheep into the swirling vortex, and it drops back down with completely changed wool colors and wide eyes.",
+      "clip_id": 3,
+      "role": "rising_action",
+      "visual_description": "Franck uses his control to suck a black sheep into the swirling vortex, and it drops back down with completely changed wool colors and wide eyes.",
+      "story_purpose": "Execute the main chaotic transformation sequence.",
+      "allow_impact_pause": true,
+      "crux_ids": [
+        12
+      ],
+      "peak_moment_sec": 518.7,
+      "peak_chapter_sec": 43.6,
+      "funny_score": 9.0,
+      "action_score": 8.0
+    },
+    {
+      "segment_index": 4,
+      "src_start_sec": 586.33,
+      "src_end_sec": 601.797,
+      "chapter_start_sec": 46.4,
+      "chapter_end_sec": 61.867,
+      "frames": 464,
+      "why_kept": "[resolution_payoff] Fran tumbles out of a washing machine onto the tiled floor of a laundromat, stands up in human form, fixes his suit, and casually smokes a cigarette.",
+      "clip_id": 4,
+      "role": "resolution_payoff",
+      "visual_description": "Fran tumbles out of a washing machine onto the tiled floor of a laundromat, stands up in human form, fixes his suit, and casually smokes a cigarette.",
+      "story_purpose": "Deliver the final hilarious twist ending and return to human form.",
+      "allow_impact_pause": true,
+      "crux_ids": [
+        13
+      ],
+      "peak_moment_sec": 599.0,
+      "peak_chapter_sec": 59.07,
+      "funny_score": 8.0,
+      "action_score": 6.0
+    }
+  ],
+  "hook_visual_duration_sec": 2.4,
+  "verified_callout_badge": "RATE THAT LAUNDROMAT EXIT 1-10",
+  "callout_trigger_role": "resolution_payoff",
+  "callout_start_sec": 54.91
+}

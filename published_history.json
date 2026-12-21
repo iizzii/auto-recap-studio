@@ -425,6 +425,31 @@
       },
       "created_at": "2026-12-20T17:35:02+00:00",
       "updated_at": "2026-12-20T17:35:02+00:00"
+    },
+    {
+      "slug": "sintel_third_open_movie_by_ble_p2",
+      "work_title": "Sintel - Third Open Movie by Blender Foundation (Part 2/2)",
+      "normalized_title": "sintel third open movie by blender foundation part 2 2",
+      "source_id": "",
+      "source_url": "https://video.blender.org/w/0eb052d0-fd51-43e6-aa33-ecdbf77a5d40",
+      "source_sha256": "",
+      "status": "published_all",
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "url": "https://www.youtube.com/shorts/2foLt1WEjL8",
+          "published_at": "2026-12-21T21:23:46+00:00",
+          "privacy": null
+        },
+        "instagram": {
+          "published": true,
+          "url": "https://www.instagram.com/reel/DhObnxSue8d/",
+          "published_at": "2026-12-21T21:23:46+00:00",
+          "privacy": null
+        }
+      },
+      "created_at": "2026-12-21T21:23:46+00:00",
+      "updated_at": "2026-12-21T21:23:46+00:00"
     }
   ]
 }

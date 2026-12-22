@@ -1,0 +1,345 @@
+{
+  "part_number": 1,
+  "total_parts": 1,
+  "top_headline": "SHE RACES ACROSS THE ENTIRE CITY",
+  "assembled_duration_sec": 97.167,
+  "last_movie_word_end_sec": 0.0,
+  "ending_coverage_pct": 100.0,
+  "segments": [
+    {
+      "segment_index": 0,
+      "src_start_sec": 38.5,
+      "src_end_sec": 41.0,
+      "chapter_start_sec": 0.0,
+      "chapter_end_sec": 2.5,
+      "frames": 75,
+      "why_kept": "[hook_flash_forward] Bro sprinted across town just to watch someone else get engaged."
+    },
+    {
+      "segment_index": 1,
+      "src_start_sec": 8.0,
+      "src_end_sec": 14.0,
+      "chapter_start_sec": 2.5,
+      "chapter_end_sec": 8.5,
+      "frames": 180,
+      "why_kept": "[setup] The protagonist sprints across city rooftops and bursts through a hospital hallway at high speed."
+    },
+    {
+      "segment_index": 2,
+      "src_start_sec": 14.0,
+      "src_end_sec": 28.0,
+      "chapter_start_sec": 8.5,
+      "chapter_end_sec": 22.5,
+      "frames": 420,
+      "why_kept": "[rising_action] The protagonist leaps from a restaurant patio edge, grabs a white banner attached to a ferris wheel, and glides gracefully through the air toward a church window."
+    },
+    {
+      "segment_index": 3,
+      "src_start_sec": 28.0,
+      "src_end_sec": 36.8,
+      "chapter_start_sec": 22.5,
+      "chapter_end_sec": 31.3,
+      "frames": 264,
+      "why_kept": "[rising_action] The protagonist jumps onto an empty baby stroller, rides it down a massive flight of park stairs, and gets launched off the edge into mid-air."
+    },
+    {
+      "segment_index": 4,
+      "src_start_sec": 44.8,
+      "src_end_sec": 53.8,
+      "chapter_start_sec": 31.3,
+      "chapter_end_sec": 40.3,
+      "frames": 270,
+      "why_kept": "[inciting_incident] The protagonist arrives at a coffee shop counter just as a man nearby proposes on one knee to another woman."
+    },
+    {
+      "segment_index": 5,
+      "src_start_sec": 59.8,
+      "src_end_sec": 73.3,
+      "chapter_start_sec": 40.3,
+      "chapter_end_sec": 53.8,
+      "frames": 405,
+      "why_kept": "[rising_action] A sudden rewind sound effect triggers, and the entire video instantly reverses, playing back every single action, jump, and crash in fast-motion reverse."
+    },
+    {
+      "segment_index": 6,
+      "src_start_sec": 75.4,
+      "src_end_sec": 93.2,
+      "chapter_start_sec": 53.8,
+      "chapter_end_sec": 71.6,
+      "frames": 534,
+      "why_kept": "[rising_action] The blue-haired protagonist runs backward through a church wedding and across rooftops in reverse."
+    },
+    {
+      "segment_index": 7,
+      "src_start_sec": 98.5,
+      "src_end_sec": 111.5,
+      "chapter_start_sec": 71.6,
+      "chapter_end_sec": 84.6,
+      "frames": 390,
+      "why_kept": "[rising_action] The protagonist passes through the cafe during her backward journey as a man proposes to a woman."
+    },
+    {
+      "segment_index": 8,
+      "src_start_sec": 150.45,
+      "src_end_sec": 157.017,
+      "chapter_start_sec": 84.6,
+      "chapter_end_sec": 91.167,
+      "frames": 197,
+      "why_kept": "[turning_point_cliffhanger] The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black."
+    },
+    {
+      "segment_index": 9,
+      "src_start_sec": 158.0,
+      "src_end_sec": 164.0,
+      "chapter_start_sec": 91.167,
+      "chapter_end_sec": 97.167,
+      "frames": 180,
+      "why_kept": "[resolution_payoff] The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black."
+    }
+  ],
+  "scene_cuts": [
+    2.5,
+    5.167,
+    8.5,
+    16.2,
+    22.5,
+    31.3,
+    40.3,
+    41.367,
+    52.433,
+    53.8,
+    56.667,
+    66.167,
+    71.6,
+    79.767,
+    84.6,
+    91.167,
+    94.167
+  ],
+  "dialogue": [],
+  "busy_intervals": [],
+  "chapter_words": [],
+  "open_gaps": [
+    {
+      "start_sec": 0.0,
+      "end_sec": 97.17,
+      "duration_sec": 97.17
+    }
+  ],
+  "dialogue_timeline_text": "[000.0s-097.2s] OPEN_GAP (97.2s \u2014 ideal for normal commentary)\n[002.5s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[005.2s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[008.5s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[016.2s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[022.5s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[031.3s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[040.3s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[052.4s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[053.8s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[056.7s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[066.2s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[071.6s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[079.8s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[084.6s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[091.2s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[094.2s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)",
+  "ordered_clips": [
+    {
+      "segment_index": 0,
+      "src_start_sec": 38.5,
+      "src_end_sec": 41.0,
+      "chapter_start_sec": 0.0,
+      "chapter_end_sec": 2.5,
+      "frames": 75,
+      "why_kept": "[hook_flash_forward] Bro sprinted across town just to watch someone else get engaged.",
+      "clip_id": 0,
+      "role": "hook_flash_forward",
+      "visual_description": "High-impact flash-forward opening hook clip (38.5s-41.0s)",
+      "story_purpose": "0.0s instant viral hook visual while Kiko speaks hook line",
+      "allow_impact_pause": false,
+      "crux_ids": [],
+      "peak_moment_sec": null,
+      "peak_chapter_sec": null,
+      "funny_score": 0.0,
+      "action_score": 0.0
+    },
+    {
+      "segment_index": 1,
+      "src_start_sec": 8.0,
+      "src_end_sec": 14.0,
+      "chapter_start_sec": 2.5,
+      "chapter_end_sec": 8.5,
+      "frames": 180,
+      "why_kept": "[setup] The protagonist sprints across city rooftops and bursts through a hospital hallway at high speed.",
+      "clip_id": 1,
+      "role": "setup",
+      "visual_description": "The protagonist sprints across city rooftops and bursts through a hospital hallway at high speed.",
+      "story_purpose": "Establishes the frantic running pace and urban setting.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        1
+      ],
+      "peak_moment_sec": 11.0,
+      "peak_chapter_sec": 5.5,
+      "funny_score": 6.0,
+      "action_score": 8.0
+    },
+    {
+      "segment_index": 2,
+      "src_start_sec": 14.0,
+      "src_end_sec": 28.0,
+      "chapter_start_sec": 8.5,
+      "chapter_end_sec": 22.5,
+      "frames": 420,
+      "why_kept": "[rising_action] The protagonist leaps from a restaurant patio edge, grabs a white banner attached to a ferris wheel, and glides gracefully through the air toward a church window.",
+      "clip_id": 2,
+      "role": "rising_action",
+      "visual_description": "The protagonist leaps from a restaurant patio edge, grabs a white banner attached to a ferris wheel, and glides gracefully through the air toward a church window.",
+      "story_purpose": "Shows her acrobatic transit across the cityscape.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        2
+      ],
+      "peak_moment_sec": 19.0,
+      "peak_chapter_sec": 13.5,
+      "funny_score": 6.0,
+      "action_score": 9.0
+    },
+    {
+      "segment_index": 3,
+      "src_start_sec": 28.0,
+      "src_end_sec": 36.8,
+      "chapter_start_sec": 22.5,
+      "chapter_end_sec": 31.3,
+      "frames": 264,
+      "why_kept": "[rising_action] The protagonist jumps onto an empty baby stroller, rides it down a massive flight of park stairs, and gets launched off the edge into mid-air.",
+      "clip_id": 3,
+      "role": "rising_action",
+      "visual_description": "The protagonist jumps onto an empty baby stroller, rides it down a massive flight of park stairs, and gets launched off the edge into mid-air.",
+      "story_purpose": "Delivers peak slapstick physical comedy and chaotic momentum.",
+      "allow_impact_pause": true,
+      "crux_ids": [
+        3
+      ],
+      "peak_moment_sec": 34.0,
+      "peak_chapter_sec": 28.5,
+      "funny_score": 9.0,
+      "action_score": 9.0
+    },
+    {
+      "segment_index": 4,
+      "src_start_sec": 44.8,
+      "src_end_sec": 53.8,
+      "chapter_start_sec": 31.3,
+      "chapter_end_sec": 40.3,
+      "frames": 270,
+      "why_kept": "[inciting_incident] The protagonist arrives at a coffee shop counter just as a man nearby proposes on one knee to another woman.",
+      "clip_id": 4,
+      "role": "inciting_incident",
+      "visual_description": "The protagonist arrives at a coffee shop counter just as a man nearby proposes on one knee to another woman.",
+      "story_purpose": "Mandatory inciting incident triggering the main conflict",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        4
+      ],
+      "peak_moment_sec": 48.9,
+      "peak_chapter_sec": 35.4,
+      "funny_score": 8.0,
+      "action_score": 9.0
+    },
+    {
+      "segment_index": 5,
+      "src_start_sec": 59.8,
+      "src_end_sec": 73.3,
+      "chapter_start_sec": 40.3,
+      "chapter_end_sec": 53.8,
+      "frames": 405,
+      "why_kept": "[rising_action] A sudden rewind sound effect triggers, and the entire video instantly reverses, playing back every single action, jump, and crash in fast-motion reverse.",
+      "clip_id": 5,
+      "role": "rising_action",
+      "visual_description": "A sudden rewind sound effect triggers, and the entire video instantly reverses, playing back every single action, jump, and crash in fast-motion reverse.",
+      "story_purpose": "Flips the narrative on its head with an unexpected time reversal.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        5
+      ],
+      "peak_moment_sec": 66.4,
+      "peak_chapter_sec": 46.9,
+      "funny_score": 8.0,
+      "action_score": 10.0
+    },
+    {
+      "segment_index": 6,
+      "src_start_sec": 75.4,
+      "src_end_sec": 93.2,
+      "chapter_start_sec": 53.8,
+      "chapter_end_sec": 71.6,
+      "frames": 534,
+      "why_kept": "[rising_action] The blue-haired protagonist runs backward through a church wedding and across rooftops in reverse.",
+      "clip_id": 6,
+      "role": "rising_action",
+      "visual_description": "The blue-haired protagonist runs backward through a church wedding and across rooftops in reverse.",
+      "story_purpose": "Retraces her chaotic path in reverse chronological order.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        6,
+        9
+      ],
+      "peak_moment_sec": 84.3,
+      "peak_chapter_sec": 62.7,
+      "funny_score": 3.0,
+      "action_score": 7.0
+    },
+    {
+      "segment_index": 7,
+      "src_start_sec": 98.5,
+      "src_end_sec": 111.5,
+      "chapter_start_sec": 71.6,
+      "chapter_end_sec": 84.6,
+      "frames": 390,
+      "why_kept": "[rising_action] The protagonist passes through the cafe during her backward journey as a man proposes to a woman.",
+      "clip_id": 7,
+      "role": "rising_action",
+      "visual_description": "The protagonist passes through the cafe during her backward journey as a man proposes to a woman.",
+      "story_purpose": "Presents the proposal scene in reverse context.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        7
+      ],
+      "peak_moment_sec": 105.0,
+      "peak_chapter_sec": 78.1,
+      "funny_score": 1.0,
+      "action_score": 3.0
+    },
+    {
+      "segment_index": 8,
+      "src_start_sec": 150.45,
+      "src_end_sec": 157.017,
+      "chapter_start_sec": 84.6,
+      "chapter_end_sec": 91.167,
+      "frames": 197,
+      "why_kept": "[turning_point_cliffhanger] The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black.",
+      "clip_id": 8,
+      "role": "turning_point_cliffhanger",
+      "visual_description": "The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black.",
+      "story_purpose": "Concludes the journey back where she started, alone with her thoughts.",
+      "allow_impact_pause": true,
+      "crux_ids": [
+        8
+      ],
+      "peak_moment_sec": 155.2,
+      "peak_chapter_sec": 89.35,
+      "funny_score": 1.0,
+      "action_score": 1.0
+    },
+    {
+      "segment_index": 9,
+      "src_start_sec": 158.0,
+      "src_end_sec": 164.0,
+      "chapter_start_sec": 91.167,
+      "chapter_end_sec": 97.167,
+      "frames": 180,
+      "why_kept": "[resolution_payoff] The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black.",
+      "clip_id": 9,
+      "role": "resolution_payoff",
+      "visual_description": "The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black.",
+      "story_purpose": "Mandatory final twist/resolution payoff strictly before credits",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        8
+      ],
+      "peak_moment_sec": 158.0,
+      "peak_chapter_sec": 91.17,
+      "funny_score": 1.0,
+      "action_score": 1.0
+    }
+  ],
+  "hook_visual_duration_sec": 2.5,
+  "verified_callout_badge": "RATE THAT REVERSE STROLLER CRASH",
+  "callout_trigger_role": "rising_action",
+  "callout_start_sec": 16.2
+}

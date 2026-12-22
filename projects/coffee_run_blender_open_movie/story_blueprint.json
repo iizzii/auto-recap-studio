@@ -1,0 +1,894 @@
+{
+  "base_slug": "coffee_run_blender_open_movie",
+  "work_title": "Coffee Run - Blender Open Movie",
+  "genre": "action_scifi",
+  "content_bounds": {
+    "video_duration_sec": 184.67,
+    "story_start_sec": 8.0,
+    "story_end_sec": 164.0,
+    "credits_start_sec": 164.5,
+    "has_post_credits_scene": false,
+    "post_credits_range": null,
+    "detection_method": "visual_plus_vlm",
+    "signals": {
+      "head_samples_checked": 15,
+      "tail_samples_checked": 33,
+      "tail_credit_hits": 5,
+      "tail_scroll_hits": 0,
+      "visual_story_start_sec": 8.0,
+      "visual_credits_start_sec": 180.03,
+      "vlm_story_start_sec": 8.0,
+      "vlm_story_end_sec": 164.0,
+      "vlm_credits_start_sec": 164.5,
+      "vlm_reason": "The narrative begins at 8.0s after the studio logos and title cards. Closing credits start appearing at 164.5s (02:44.5), and the movie ends at 184.7s with no post-credits scene."
+    }
+  },
+  "logline": "A green-haired woman frantically sprints across city rooftops, hospitals, and churches on a chaotic coffee run, only for the entire timeline to reverse backward in time until she is left alone in her apartment.",
+  "complete_plot_summary": "A green-haired woman in blue overalls sprints at high speed across rooftops, bursts through a hospital, slides down a hallway, and disrupts a wedding inside a church. She continues her frantic run through a cemetery, leaps through a park, commandeers a baby stroller to ride down grand stairs, and arrives at a coffee shop where a man is proposing to another woman. Suddenly, the entire sequence rewinds and plays backward at a fast, chaotic pace, retracing all her jumps, dashes, and obstacles in reverse. The protagonist journeys backward through the church, graveyard, and park, eventually returning to her dark, empty apartment surrounded by coffee cans, where she sits alone drinking from her cup as the scene fades to black.",
+  "characters": [
+    "Green-haired protagonist",
+    "Man proposing at cafe",
+    "Second woman at cafe"
+  ],
+  "scene_log": [
+    {
+      "scene_id": 1,
+      "start_sec": 8.0,
+      "end_sec": 14.0,
+      "summary": "[SETUP: Rooftop Sprint and Hospital Burst] The protagonist sprints across city rooftops and bursts through a hospital hallway at high speed.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "action_intensity": 8.0,
+      "funny_score": 6.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 105.3,
+      "motion_score": 53.46,
+      "is_filler": false,
+      "matched_crux_ids": [
+        1
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 2,
+      "start_sec": 14.0,
+      "end_sec": 21.71,
+      "summary": "[ACTION_SETPIECE: Ferris Wheel Glide] The protagonist leaps from a restaurant patio edge, grabs a white banner attached to a ferris wheel, and glides gracefully through the air toward a church window.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 6.0,
+      "audio_energy_score": 4.64,
+      "mean_luma": 77.1,
+      "motion_score": 41.82,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 3,
+      "start_sec": 21.71,
+      "end_sec": 28.04,
+      "summary": "[ACTION_SETPIECE: Ferris Wheel Glide] The protagonist leaps from a restaurant patio edge, grabs a white banner attached to a ferris wheel, and glides gracefully through the air toward a church window.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 6.0,
+      "audio_energy_score": 3.97,
+      "mean_luma": 87.0,
+      "motion_score": 30.42,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 4,
+      "start_sec": 28.04,
+      "end_sec": 36.8,
+      "summary": "[COMEDY_GAG: Stroller Stair Ride and Launch] The protagonist jumps onto an empty baby stroller, rides it down a massive flight of park stairs, and gets launched off the edge into mid-air.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 9.0,
+      "audio_energy_score": 4.34,
+      "mean_luma": 131.0,
+      "motion_score": 58.61,
+      "is_filler": false,
+      "matched_crux_ids": [
+        3
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 5,
+      "start_sec": 36.8,
+      "end_sec": 44.62,
+      "summary": "[TWIST_REVEAL: Coffee Shop Proposal Witness] The protagonist arrives at a coffee shop counter just as a man nearby proposes on one knee to another woman, causing the protagonist to take a calm sip of her coffee while watching.",
+      "characters": [
+        "Green-haired protagonist",
+        "Man proposing at cafe",
+        "Second woman at cafe"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 8.0,
+      "audio_energy_score": 4.84,
+      "mean_luma": 164.9,
+      "motion_score": 34.6,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 6,
+      "start_sec": 44.62,
+      "end_sec": 49.0,
+      "summary": "[TWIST_REVEAL: Coffee Shop Proposal Witness] The protagonist arrives at a coffee shop counter just as a man nearby proposes on one knee to another woman, causing the protagonist to take a calm sip of her coffee while watching.",
+      "characters": [
+        "Green-haired protagonist",
+        "Man proposing at cafe",
+        "Second woman at cafe"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 8.0,
+      "audio_energy_score": 4.59,
+      "mean_luma": 118.1,
+      "motion_score": 15.78,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 7,
+      "start_sec": 49.0,
+      "end_sec": 56.62,
+      "summary": "The entire sequence instantly reverses and plays backward at a fast rewind speed, showing her retracing all her jumps, dashes, and interactions in reverse order all the way back to the opening rooftop slide.",
+      "characters": [
+        "Green-haired woman in blue overalls holding a coffee cup"
+      ],
+      "action_intensity": 10.0,
+      "funny_score": 9.0,
+      "audio_energy_score": 3.96,
+      "mean_luma": 119.0,
+      "motion_score": 16.87,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 8,
+      "start_sec": 56.62,
+      "end_sec": 60.88,
+      "summary": "The entire sequence instantly reverses and plays backward at a fast rewind speed, showing her retracing all her jumps, dashes, and interactions in reverse order all the way back to the opening rooftop slide.",
+      "characters": [
+        "Green-haired woman in blue overalls holding a coffee cup"
+      ],
+      "action_intensity": 10.0,
+      "funny_score": 9.0,
+      "audio_energy_score": 5.77,
+      "mean_luma": 165.8,
+      "motion_score": 30.52,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 9,
+      "start_sec": 60.88,
+      "end_sec": 66.33,
+      "summary": "The entire sequence instantly reverses and plays backward at a fast rewind speed, showing her retracing all her jumps, dashes, and interactions in reverse order all the way back to the opening rooftop slide.",
+      "characters": [
+        "Green-haired woman in blue overalls holding a coffee cup"
+      ],
+      "action_intensity": 10.0,
+      "funny_score": 9.0,
+      "audio_energy_score": 4.82,
+      "mean_luma": 80.7,
+      "motion_score": 52.33,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 10,
+      "start_sec": 66.33,
+      "end_sec": 71.92,
+      "summary": "[TWIST_REVEAL: Time Rewind Sequence] A sudden rewind sound effect triggers, and the entire video instantly reverses, playing back every single action, jump, and crash in fast-motion reverse.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "action_intensity": 10.0,
+      "funny_score": 8.0,
+      "audio_energy_score": 4.11,
+      "mean_luma": 63.1,
+      "motion_score": 32.59,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 11,
+      "start_sec": 71.92,
+      "end_sec": 76.83,
+      "summary": "[TWIST_REVEAL: Time Rewind Sequence] A sudden rewind sound effect triggers, and the entire video instantly reverses, playing back every single action, jump, and crash in fast-motion reverse.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "action_intensity": 10.0,
+      "funny_score": 8.0,
+      "audio_energy_score": 4.32,
+      "mean_luma": 81.5,
+      "motion_score": 31.02,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 12,
+      "start_sec": 76.83,
+      "end_sec": 87.75,
+      "summary": "[INCITING_OFFENSE: The blue-haired protagonist runs backward through a church w] The blue-haired protagonist runs backward through a church wedding and across rooftops in reverse.",
+      "characters": [
+        "Green-haired protagonist",
+        "blue-haired protagonist",
+        "blonde groom",
+        "white-dress bride"
+      ],
+      "action_intensity": 7.1,
+      "funny_score": 3.0,
+      "audio_energy_score": 4.86,
+      "mean_luma": 130.6,
+      "motion_score": 59.15,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6,
+        9
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 13,
+      "start_sec": 87.75,
+      "end_sec": 94.83,
+      "summary": "[INCITING_OFFENSE: The blue-haired protagonist runs backward through a church w] The blue-haired protagonist runs backward through a church wedding and across rooftops in reverse.",
+      "characters": [
+        "Green-haired protagonist",
+        "blue-haired protagonist",
+        "blonde groom",
+        "white-dress bride"
+      ],
+      "action_intensity": 7.2,
+      "funny_score": 3.0,
+      "audio_energy_score": 5.03,
+      "mean_luma": 170.8,
+      "motion_score": 28.0,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6,
+        9
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 14,
+      "start_sec": 94.83,
+      "end_sec": 105.0,
+      "summary": "She continues running backward through a graveyard, a park with a stroller, and enters a cafe just as a man proposes to a woman.",
+      "characters": [
+        "blue-haired protagonist",
+        "man proposing",
+        "second blue-haired woman"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 4.0,
+      "audio_energy_score": 4.32,
+      "mean_luma": 117.1,
+      "motion_score": 17.26,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 15,
+      "start_sec": 105.0,
+      "end_sec": 111.08,
+      "summary": "[EMOTIONAL_TURN: Witnessing the Proposal in Reverse] The protagonist passes through the cafe during her backward journey as a man proposes to a woman.",
+      "characters": [
+        "Green-haired protagonist",
+        "Man proposing at cafe",
+        "Second woman at cafe"
+      ],
+      "action_intensity": 5.3,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.64,
+      "mean_luma": 154.5,
+      "motion_score": 48.07,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 16,
+      "start_sec": 111.08,
+      "end_sec": 115.0,
+      "summary": "[EMOTIONAL_TURN: Witnessing the Proposal in Reverse] The protagonist passes through the cafe during her backward journey as a man proposes to a woman.",
+      "characters": [
+        "Green-haired protagonist",
+        "Man proposing at cafe",
+        "Second woman at cafe"
+      ],
+      "action_intensity": 5.3,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.13,
+      "mean_luma": 68.7,
+      "motion_score": 43.64,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 17,
+      "start_sec": 115.0,
+      "end_sec": 122.12,
+      "summary": "The protagonist sits down alone in her dark apartment, drinking from a cup amidst empty coffee cans.",
+      "characters": [
+        "blue-haired protagonist"
+      ],
+      "action_intensity": 2.3,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.75,
+      "mean_luma": 75.3,
+      "motion_score": 36.8,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 18,
+      "start_sec": 122.12,
+      "end_sec": 128.46,
+      "summary": "The protagonist sits down alone in her dark apartment, drinking from a cup amidst empty coffee cans.",
+      "characters": [
+        "blue-haired protagonist"
+      ],
+      "action_intensity": 2.3,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.55,
+      "mean_luma": 87.0,
+      "motion_score": 30.33,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 19,
+      "start_sec": 128.46,
+      "end_sec": 137.96,
+      "summary": "The protagonist sits down alone in her dark apartment, drinking from a cup amidst empty coffee cans.",
+      "characters": [
+        "blue-haired protagonist"
+      ],
+      "action_intensity": 2.3,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.33,
+      "mean_luma": 128.6,
+      "motion_score": 53.81,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 20,
+      "start_sec": 137.96,
+      "end_sec": 145.04,
+      "summary": "The scene fades to black as she remains seated alone in her apartment.",
+      "characters": [
+        "blue-haired protagonist"
+      ],
+      "action_intensity": 2.3,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.8,
+      "mean_luma": 170.8,
+      "motion_score": 28.05,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 21,
+      "start_sec": 145.04,
+      "end_sec": 153.5,
+      "summary": "The scene fades to black as she remains seated alone in her apartment.",
+      "characters": [
+        "blue-haired protagonist"
+      ],
+      "action_intensity": 1.9,
+      "funny_score": 1.0,
+      "audio_energy_score": 3.44,
+      "mean_luma": 115.0,
+      "motion_score": 14.19,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 22,
+      "start_sec": 153.5,
+      "end_sec": 161.0,
+      "summary": "[RESOLUTION_PAYOFF: Returning Home Alone] The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "action_intensity": 4.3,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.48,
+      "mean_luma": 50.0,
+      "motion_score": 20.33,
+      "is_filler": false,
+      "matched_crux_ids": [
+        8
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 23,
+      "start_sec": 161.0,
+      "end_sec": 164.0,
+      "summary": "[RESOLUTION_PAYOFF: Returning Home Alone] The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "action_intensity": 3.5,
+      "funny_score": 1.0,
+      "audio_energy_score": 3.58,
+      "mean_luma": 0.0,
+      "motion_score": 0.0,
+      "is_filler": false,
+      "matched_crux_ids": [
+        8
+      ],
+      "dialogue_excerpt": ""
+    }
+  ],
+  "crux_moments": [
+    {
+      "crux_id": 1,
+      "start_sec": 8.0,
+      "end_sec": 14.0,
+      "category": "setup",
+      "title": "Rooftop Sprint and Hospital Burst",
+      "what_happens": "The protagonist sprints across city rooftops and bursts through a hospital hallway at high speed.",
+      "characters_involved": [
+        "Green-haired protagonist"
+      ],
+      "cause": "She starts her high-speed dash across the city.",
+      "effect": "She covers massive distance through surreal urban environments.",
+      "peak_moment_sec": 11.0,
+      "importance_score": 7,
+      "funny_score": 6,
+      "action_score": 8,
+      "must_include": true,
+      "recommended_min_sec": 5.0
+    },
+    {
+      "crux_id": 2,
+      "start_sec": 14.0,
+      "end_sec": 24.0,
+      "category": "action_setpiece",
+      "title": "Ferris Wheel Glide",
+      "what_happens": "The protagonist leaps from a restaurant patio edge, grabs a white banner attached to a ferris wheel, and glides gracefully through the air toward a church window.",
+      "characters_involved": [
+        "Green-haired protagonist"
+      ],
+      "cause": "She needs to cross a large gap between city blocks during her fast-paced run.",
+      "effect": "She successfully swings across the cityscape and lands inside the church.",
+      "peak_moment_sec": 19.0,
+      "importance_score": 8,
+      "funny_score": 6,
+      "action_score": 9,
+      "must_include": true,
+      "recommended_min_sec": 10.0
+    },
+    {
+      "crux_id": 3,
+      "start_sec": 28.04,
+      "end_sec": 36.8,
+      "category": "comedy_gag",
+      "title": "Stroller Stair Ride and Launch",
+      "what_happens": "The protagonist jumps onto an empty baby stroller, rides it down a massive flight of park stairs, and gets launched off the edge into mid-air.",
+      "characters_involved": [
+        "Green-haired protagonist"
+      ],
+      "cause": "She uses the stroller as a makeshift vehicle to navigate a steep hillside and staircase.",
+      "effect": "She is launched high into the sky over city streets below.",
+      "peak_moment_sec": 34.0,
+      "importance_score": 8,
+      "funny_score": 9,
+      "action_score": 9,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 4,
+      "start_sec": 38.5,
+      "end_sec": 49.0,
+      "category": "twist_reveal",
+      "title": "Coffee Shop Proposal Witness",
+      "what_happens": "The protagonist arrives at a coffee shop counter just as a man nearby proposes on one knee to another woman, causing the protagonist to take a calm sip of her coffee while watching.",
+      "characters_involved": [
+        "Green-haired protagonist",
+        "Man proposing at cafe",
+        "Second woman at cafe"
+      ],
+      "cause": "She completes her hectic dash through the city and reaches the coffee counter.",
+      "effect": "She calmly sips her drink while witnessing a romantic proposal.",
+      "peak_moment_sec": 46.0,
+      "importance_score": 9,
+      "funny_score": 8,
+      "action_score": 9,
+      "must_include": true,
+      "recommended_min_sec": 12.0
+    },
+    {
+      "crux_id": 5,
+      "start_sec": 66.33,
+      "end_sec": 76.83,
+      "category": "twist_reveal",
+      "title": "Time Rewind Sequence",
+      "what_happens": "A sudden rewind sound effect triggers, and the entire video instantly reverses, playing back every single action, jump, and crash in fast-motion reverse.",
+      "characters_involved": [
+        "Green-haired protagonist"
+      ],
+      "cause": "The film's timeline abruptly reverses after the coffee shop scene.",
+      "effect": "All events play backward all the way to the starting rooftop.",
+      "peak_moment_sec": 70.0,
+      "importance_score": 10,
+      "funny_score": 8,
+      "action_score": 10,
+      "must_include": true,
+      "recommended_min_sec": 10.0
+    },
+    {
+      "crux_id": 6,
+      "start_sec": 80.0,
+      "end_sec": 94.83,
+      "category": "action_setpiece",
+      "title": "Running Backward Through Church",
+      "what_happens": "The protagonist sprints backward past a wedding ceremony and jumps through windows in reverse order.",
+      "characters_involved": [
+        "Green-haired protagonist"
+      ],
+      "cause": "Rewinding the events of her journey.",
+      "effect": "She traverses various locations in reverse order.",
+      "peak_moment_sec": 89.0,
+      "importance_score": 7,
+      "funny_score": 3,
+      "action_score": 7,
+      "must_include": true,
+      "recommended_min_sec": 8.0
+    },
+    {
+      "crux_id": 9,
+      "start_sec": 80.0,
+      "end_sec": 94.83,
+      "category": "inciting_offense",
+      "title": "The blue-haired protagonist runs backward through a church w",
+      "what_happens": "The blue-haired protagonist runs backward through a church wedding and across rooftops in reverse.",
+      "characters_involved": [
+        "blue-haired protagonist",
+        "blonde groom",
+        "white-dress bride"
+      ],
+      "cause": "",
+      "effect": "",
+      "peak_moment_sec": 89.0,
+      "importance_score": 10,
+      "funny_score": 3,
+      "action_score": 7,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 7,
+      "start_sec": 105.0,
+      "end_sec": 115.0,
+      "category": "emotional_turn",
+      "title": "Witnessing the Proposal in Reverse",
+      "what_happens": "The protagonist passes through the cafe during her backward journey as a man proposes to a woman.",
+      "characters_involved": [
+        "Green-haired protagonist",
+        "Man proposing at cafe",
+        "Second woman at cafe"
+      ],
+      "cause": "She arrives at the cafe during her backward journey.",
+      "effect": "She retraces the romantic context of the coffee run.",
+      "peak_moment_sec": 112.0,
+      "importance_score": 9,
+      "funny_score": 1,
+      "action_score": 3,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 8,
+      "start_sec": 153.5,
+      "end_sec": 164.0,
+      "category": "resolution_payoff",
+      "title": "Returning Home Alone",
+      "what_happens": "The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black.",
+      "characters_involved": [
+        "Green-haired protagonist"
+      ],
+      "cause": "The completion of her backward journey back to where she started.",
+      "effect": "She is left alone with her thoughts and coffee.",
+      "peak_moment_sec": 153.5,
+      "importance_score": 8,
+      "funny_score": 1,
+      "action_score": 1,
+      "must_include": true,
+      "recommended_min_sec": 8.0
+    }
+  ],
+  "causal_chain": [
+    "Green-haired protagonist sprints across rooftops and city locations -> She bursts through a hospital and slides down a hallway.",
+    "She runs through a restaurant patio and grabs a banner -> She glides across the cityscape and disrupts a church wedding.",
+    "She races through a cemetery and leaps through a park -> She rides a baby stroller down massive stairs and gets launched into mid-air.",
+    "She arrives at a coffee shop counter -> She witnesses a man proposing on one knee to another woman while calmly sipping coffee.",
+    "A sudden rewind triggers -> The entire film timeline reverses and plays backward at high speed.",
+    "She retraces all her actions in reverse through the cafe, park, graveyard, and church -> She returns to her dark apartment and sits alone with her coffee."
+  ],
+  "main_twists": [
+    "The entire chaotic action sequence suddenly reverses and plays backward in time.",
+    "The frantic coffee run turns out to be a prelude to witnessing a romantic proposal and sitting alone in a messy apartment."
+  ],
+  "recommended_parts": 3,
+  "must_include_coverage_pct": 100.0,
+  "setup": {
+    "role": "setup",
+    "start_sec": 8.0,
+    "end_sec": 14.0,
+    "description": "The protagonist sprints across city rooftops and bursts through a hospital hallway at high speed.",
+    "emotional_tone": "hyped",
+    "is_mandatory": true
+  },
+  "inciting_incident": {
+    "role": "inciting_incident",
+    "start_sec": 38.5,
+    "end_sec": 49.0,
+    "description": "The protagonist arrives at a coffee shop counter just as a man nearby proposes on one knee to another woman.",
+    "emotional_tone": "shocked",
+    "is_mandatory": true
+  },
+  "rising_action": [
+    {
+      "role": "rising_action",
+      "start_sec": 14.0,
+      "end_sec": 28.0,
+      "description": "The protagonist leaps from a restaurant patio edge, grabs a white banner attached to a ferris wheel, and glides gracefully through the air toward a church window.",
+      "emotional_tone": "hyped",
+      "is_mandatory": true
+    },
+    {
+      "role": "rising_action",
+      "start_sec": 28.0,
+      "end_sec": 36.8,
+      "description": "The protagonist jumps onto an empty baby stroller, rides it down a massive flight of park stairs, and gets launched off the edge into mid-air.",
+      "emotional_tone": "laughing",
+      "is_mandatory": true
+    }
+  ],
+  "turning_point_cliffhanger": {
+    "role": "turning_point_cliffhanger",
+    "start_sec": 66.3,
+    "end_sec": 76.8,
+    "description": "A sudden rewind sound effect triggers, and the entire video instantly reverses, playing back every single action, jump, and crash in fast-motion reverse.",
+    "emotional_tone": "shocked",
+    "is_mandatory": true
+  },
+  "climax": {
+    "role": "climax",
+    "start_sec": 80.0,
+    "end_sec": 94.8,
+    "description": "The protagonist sprints backward past a wedding ceremony and jumps through windows in reverse order.",
+    "emotional_tone": "hyped",
+    "is_mandatory": true
+  },
+  "resolution_payoff": {
+    "role": "resolution_payoff",
+    "start_sec": 153.5,
+    "end_sec": 164.0,
+    "description": "The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black.",
+    "emotional_tone": "suspicious",
+    "is_mandatory": true
+  },
+  "part_plans": [
+    {
+      "part_number": 1,
+      "total_parts": 1,
+      "top_headline": "SHE RACES ACROSS THE ENTIRE CITY",
+      "act_goal": "A frantic city sprint ends in a romantic proposal before the entire timeline rewinds in reverse.",
+      "kiko_viral_hook": {
+        "hook_text": "Bro sprinted across town just to watch someone else get engaged.",
+        "hook_visual_clip_start": 38.5,
+        "hook_visual_clip_end": 41.0,
+        "kiko_emotion_state": "shocked",
+        "hook_duration_sec": 2.5
+      },
+      "ordered_clips": [
+        {
+          "clip_id": 1,
+          "role": "setup",
+          "src_start_sec": 8.0,
+          "src_end_sec": 14.0,
+          "visual_description": "The protagonist sprints across city rooftops and bursts through a hospital hallway at high speed.",
+          "story_purpose": "Establishes the frantic running pace and urban setting.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            1
+          ],
+          "peak_moment_sec": 11.0,
+          "funny_score": 6.0,
+          "action_score": 8.0
+        },
+        {
+          "clip_id": 2,
+          "role": "rising_action",
+          "src_start_sec": 14.0,
+          "src_end_sec": 28.0,
+          "visual_description": "The protagonist leaps from a restaurant patio edge, grabs a white banner attached to a ferris wheel, and glides gracefully through the air toward a church window.",
+          "story_purpose": "Shows her acrobatic transit across the cityscape.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            2
+          ],
+          "peak_moment_sec": 19.0,
+          "funny_score": 6.0,
+          "action_score": 9.0
+        },
+        {
+          "clip_id": 3,
+          "role": "rising_action",
+          "src_start_sec": 28.0,
+          "src_end_sec": 36.8,
+          "visual_description": "The protagonist jumps onto an empty baby stroller, rides it down a massive flight of park stairs, and gets launched off the edge into mid-air.",
+          "story_purpose": "Delivers peak slapstick physical comedy and chaotic momentum.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            3
+          ],
+          "peak_moment_sec": 34.0,
+          "funny_score": 9.0,
+          "action_score": 9.0
+        },
+        {
+          "clip_id": 4,
+          "role": "rising_action",
+          "src_start_sec": 38.5,
+          "src_end_sec": 40.0,
+          "visual_description": "The protagonist arrives at a coffee shop counter just as a man nearby proposes on one knee to another woman, causing the protagonist to take a calm sip of her coffee while watching.",
+          "story_purpose": "Reveals the ultimate destination and motivation for the run.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            4
+          ],
+          "peak_moment_sec": 46.0,
+          "funny_score": 8.0,
+          "action_score": 9.0
+        },
+        {
+          "clip_id": 5,
+          "role": "inciting_incident",
+          "src_start_sec": 40.0,
+          "src_end_sec": 49.0,
+          "visual_description": "The protagonist arrives at a coffee shop counter just as a man nearby proposes on one knee to another woman.",
+          "story_purpose": "Mandatory inciting incident triggering the main conflict",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            4
+          ],
+          "peak_moment_sec": 46.0,
+          "funny_score": 8.0,
+          "action_score": 9.0
+        },
+        {
+          "clip_id": 6,
+          "role": "rising_action",
+          "src_start_sec": 66.3,
+          "src_end_sec": 76.8,
+          "visual_description": "A sudden rewind sound effect triggers, and the entire video instantly reverses, playing back every single action, jump, and crash in fast-motion reverse.",
+          "story_purpose": "Flips the narrative on its head with an unexpected time reversal.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            5
+          ],
+          "peak_moment_sec": 70.0,
+          "funny_score": 8.0,
+          "action_score": 10.0
+        },
+        {
+          "clip_id": 7,
+          "role": "rising_action",
+          "src_start_sec": 80.0,
+          "src_end_sec": 94.8,
+          "visual_description": "The blue-haired protagonist runs backward through a church wedding and across rooftops in reverse.",
+          "story_purpose": "Retraces her chaotic path in reverse chronological order.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            6,
+            9
+          ],
+          "peak_moment_sec": 89.0,
+          "funny_score": 3.0,
+          "action_score": 7.0
+        },
+        {
+          "clip_id": 8,
+          "role": "rising_action",
+          "src_start_sec": 105.0,
+          "src_end_sec": 115.0,
+          "visual_description": "The protagonist passes through the cafe during her backward journey as a man proposes to a woman.",
+          "story_purpose": "Presents the proposal scene in reverse context.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            7
+          ],
+          "peak_moment_sec": 112.0,
+          "funny_score": 1.0,
+          "action_score": 3.0
+        },
+        {
+          "clip_id": 9,
+          "role": "turning_point_cliffhanger",
+          "src_start_sec": 151.5,
+          "src_end_sec": 158.0,
+          "visual_description": "The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black.",
+          "story_purpose": "Concludes the journey back where she started, alone with her thoughts.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            8
+          ],
+          "peak_moment_sec": 153.5,
+          "funny_score": 1.0,
+          "action_score": 1.0
+        },
+        {
+          "clip_id": 10,
+          "role": "resolution_payoff",
+          "src_start_sec": 158.0,
+          "src_end_sec": 164.0,
+          "visual_description": "The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black.",
+          "story_purpose": "Mandatory final twist/resolution payoff strictly before credits",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            8
+          ],
+          "peak_moment_sec": 158.0,
+          "funny_score": 1.0,
+          "action_score": 1.0
+        }
+      ],
+      "cliffhanger_or_payoff_summary": "The frantic race through the city reverses into a lonely night in an apartment with a cup of coffee.",
+      "verified_callout_badge": "RATE THAT REVERSE STROLLER CRASH",
+      "callout_trigger_role": "rising_action"
+    }
+  ]
+}

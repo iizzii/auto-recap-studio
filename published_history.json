@@ -450,6 +450,31 @@
       },
       "created_at": "2026-12-21T21:23:46+00:00",
       "updated_at": "2026-12-21T21:23:46+00:00"
+    },
+    {
+      "slug": "coffee_run_blender_open_movie",
+      "work_title": "Coffee Run - Blender Open Movie",
+      "normalized_title": "coffee run blender open movie",
+      "source_id": "",
+      "source_url": "https://video.blender.org/download/web-videos/ff8fe61b-026f-4f07-b66b-2a790d6f6ab1-804.mp4",
+      "source_sha256": "ae9577a8dac9acea202df72f28999cdbd089fa5cbfbd9d8e9f038e85ce5f56f9",
+      "status": "published_all",
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "url": "https://www.youtube.com/shorts/KXo6XuI5eLE",
+          "published_at": "2026-12-22T20:09:01+00:00",
+          "privacy": null
+        },
+        "instagram": {
+          "published": true,
+          "url": "https://www.instagram.com/reel/DhQ3byJzK5-/",
+          "published_at": "2026-12-22T20:09:01+00:00",
+          "privacy": null
+        }
+      },
+      "created_at": "2026-12-22T20:09:01+00:00",
+      "updated_at": "2026-12-22T20:09:01+00:00"
     }
   ]
 }

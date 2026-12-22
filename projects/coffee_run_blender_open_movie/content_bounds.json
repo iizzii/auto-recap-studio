@@ -1,0 +1,21 @@
+{
+  "video_duration_sec": 184.67,
+  "story_start_sec": 8.0,
+  "story_end_sec": 164.0,
+  "credits_start_sec": 164.5,
+  "has_post_credits_scene": false,
+  "post_credits_range": null,
+  "detection_method": "visual_plus_vlm",
+  "signals": {
+    "head_samples_checked": 15,
+    "tail_samples_checked": 33,
+    "tail_credit_hits": 5,
+    "tail_scroll_hits": 0,
+    "visual_story_start_sec": 8.0,
+    "visual_credits_start_sec": 180.03,
+    "vlm_story_start_sec": 8.0,
+    "vlm_story_end_sec": 164.0,
+    "vlm_credits_start_sec": 164.5,
+    "vlm_reason": "The narrative begins at 8.0s after the studio logos and title cards. Closing credits start appearing at 164.5s (02:44.5), and the movie ends at 184.7s with no post-credits scene."
+  }
+}

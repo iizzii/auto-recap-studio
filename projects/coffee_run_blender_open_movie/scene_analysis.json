@@ -1,0 +1,711 @@
+{
+  "base_slug": "coffee_run_blender_open_movie",
+  "scene_cuts_sec": [
+    10.67,
+    21.71,
+    28.04,
+    37.54,
+    44.62,
+    56.62,
+    60.88,
+    71.92,
+    78.25,
+    87.75,
+    94.83,
+    106.83,
+    111.08,
+    122.12,
+    128.46,
+    137.96,
+    145.04,
+    161.0
+  ],
+  "scenes": [
+    {
+      "scene_id": 1,
+      "start_sec": 8.0,
+      "end_sec": 14.0,
+      "duration_sec": 6.0,
+      "mean_luma": 105.3,
+      "motion_score": 53.46,
+      "peak_motion_sec": 11.0,
+      "audio_peak_db": -8.9,
+      "audio_energy_score": 5.0,
+      "peak_audio_sec": 10.75,
+      "funny_score": 6.0,
+      "action_score": 8.0,
+      "story_importance": 7.0,
+      "composite_score": 7.1,
+      "is_filler": false,
+      "matched_crux_ids": [
+        1
+      ],
+      "best_window_start_sec": 8.0,
+      "best_window_end_sec": 14.0,
+      "summary": "[SETUP: Rooftop Sprint and Hospital Burst] The protagonist sprints across city rooftops and bursts through a hospital hallway at high speed.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 2,
+      "start_sec": 14.0,
+      "end_sec": 21.71,
+      "duration_sec": 7.71,
+      "mean_luma": 77.1,
+      "motion_score": 41.82,
+      "peak_motion_sec": 17.86,
+      "audio_peak_db": -9.8,
+      "audio_energy_score": 4.64,
+      "peak_audio_sec": 19.75,
+      "funny_score": 6.0,
+      "action_score": 9.0,
+      "story_importance": 8.0,
+      "composite_score": 7.67,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "best_window_start_sec": 14.0,
+      "best_window_end_sec": 24.0,
+      "summary": "[ACTION_SETPIECE: Ferris Wheel Glide] The protagonist leaps from a restaurant patio edge, grabs a white banner attached to a ferris wheel, and glides gracefully through the air toward a church window.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 3,
+      "start_sec": 21.71,
+      "end_sec": 28.04,
+      "duration_sec": 6.33,
+      "mean_luma": 87.0,
+      "motion_score": 30.42,
+      "peak_motion_sec": 23.29,
+      "audio_peak_db": -10.5,
+      "audio_energy_score": 3.97,
+      "peak_audio_sec": 21.75,
+      "funny_score": 6.0,
+      "action_score": 9.0,
+      "story_importance": 8.0,
+      "composite_score": 7.63,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "best_window_start_sec": 14.0,
+      "best_window_end_sec": 24.0,
+      "summary": "[ACTION_SETPIECE: Ferris Wheel Glide] The protagonist leaps from a restaurant patio edge, grabs a white banner attached to a ferris wheel, and glides gracefully through the air toward a church window.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 4,
+      "start_sec": 28.04,
+      "end_sec": 36.8,
+      "duration_sec": 8.76,
+      "mean_luma": 131.0,
+      "motion_score": 58.61,
+      "peak_motion_sec": 32.42,
+      "audio_peak_db": -10.2,
+      "audio_energy_score": 4.34,
+      "peak_audio_sec": 31.75,
+      "funny_score": 9.0,
+      "action_score": 9.0,
+      "story_importance": 8.0,
+      "composite_score": 8.4,
+      "is_filler": false,
+      "matched_crux_ids": [
+        3
+      ],
+      "best_window_start_sec": 28.04,
+      "best_window_end_sec": 36.8,
+      "summary": "[COMEDY_GAG: Stroller Stair Ride and Launch] The protagonist jumps onto an empty baby stroller, rides it down a massive flight of park stairs, and gets launched off the edge into mid-air.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 5,
+      "start_sec": 36.8,
+      "end_sec": 44.62,
+      "duration_sec": 7.82,
+      "mean_luma": 164.9,
+      "motion_score": 34.6,
+      "peak_motion_sec": 42.66,
+      "audio_peak_db": -9.3,
+      "audio_energy_score": 4.84,
+      "peak_audio_sec": 42.25,
+      "funny_score": 8.0,
+      "action_score": 9.0,
+      "story_importance": 9.0,
+      "composite_score": 8.54,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "best_window_start_sec": 38.5,
+      "best_window_end_sec": 49.0,
+      "summary": "[TWIST_REVEAL: Coffee Shop Proposal Witness] The protagonist arrives at a coffee shop counter just as a man nearby proposes on one knee to another woman, causing the protagonist to take a calm sip of her coffee while watching.",
+      "characters": [
+        "Green-haired protagonist",
+        "Man proposing at cafe",
+        "Second woman at cafe"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 6,
+      "start_sec": 44.62,
+      "end_sec": 49.0,
+      "duration_sec": 4.38,
+      "mean_luma": 118.1,
+      "motion_score": 15.78,
+      "peak_motion_sec": 46.08,
+      "audio_peak_db": -10.4,
+      "audio_energy_score": 4.59,
+      "peak_audio_sec": 46.25,
+      "funny_score": 8.0,
+      "action_score": 9.0,
+      "story_importance": 9.0,
+      "composite_score": 8.29,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "best_window_start_sec": 38.5,
+      "best_window_end_sec": 49.0,
+      "summary": "[TWIST_REVEAL: Coffee Shop Proposal Witness] The protagonist arrives at a coffee shop counter just as a man nearby proposes on one knee to another woman, causing the protagonist to take a calm sip of her coffee while watching.",
+      "characters": [
+        "Green-haired protagonist",
+        "Man proposing at cafe",
+        "Second woman at cafe"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 7,
+      "start_sec": 49.0,
+      "end_sec": 56.62,
+      "duration_sec": 7.62,
+      "mean_luma": 119.0,
+      "motion_score": 16.87,
+      "peak_motion_sec": 50.91,
+      "audio_peak_db": -11.0,
+      "audio_energy_score": 3.96,
+      "peak_audio_sec": 56.25,
+      "funny_score": 9.0,
+      "action_score": 10.0,
+      "story_importance": 7.0,
+      "composite_score": 8.08,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 49.0,
+      "best_window_end_sec": 56.62,
+      "summary": "The entire sequence instantly reverses and plays backward at a fast rewind speed, showing her retracing all her jumps, dashes, and interactions in reverse order all the way back to the opening rooftop slide.",
+      "characters": [
+        "Green-haired woman in blue overalls holding a coffee cup"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 8,
+      "start_sec": 56.62,
+      "end_sec": 60.88,
+      "duration_sec": 4.26,
+      "mean_luma": 165.8,
+      "motion_score": 30.52,
+      "peak_motion_sec": 58.04,
+      "audio_peak_db": -8.3,
+      "audio_energy_score": 5.77,
+      "peak_audio_sec": 56.75,
+      "funny_score": 9.0,
+      "action_score": 10.0,
+      "story_importance": 7.0,
+      "composite_score": 8.4,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 56.62,
+      "best_window_end_sec": 60.88,
+      "summary": "The entire sequence instantly reverses and plays backward at a fast rewind speed, showing her retracing all her jumps, dashes, and interactions in reverse order all the way back to the opening rooftop slide.",
+      "characters": [
+        "Green-haired woman in blue overalls holding a coffee cup"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 9,
+      "start_sec": 60.88,
+      "end_sec": 66.33,
+      "duration_sec": 5.45,
+      "mean_luma": 80.7,
+      "motion_score": 52.33,
+      "peak_motion_sec": 63.61,
+      "audio_peak_db": -9.5,
+      "audio_energy_score": 4.82,
+      "peak_audio_sec": 61.25,
+      "funny_score": 9.0,
+      "action_score": 10.0,
+      "story_importance": 7.0,
+      "composite_score": 8.34,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 60.88,
+      "best_window_end_sec": 66.33,
+      "summary": "The entire sequence instantly reverses and plays backward at a fast rewind speed, showing her retracing all her jumps, dashes, and interactions in reverse order all the way back to the opening rooftop slide.",
+      "characters": [
+        "Green-haired woman in blue overalls holding a coffee cup"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 10,
+      "start_sec": 66.33,
+      "end_sec": 71.92,
+      "duration_sec": 5.59,
+      "mean_luma": 63.1,
+      "motion_score": 32.59,
+      "peak_motion_sec": 67.73,
+      "audio_peak_db": -10.4,
+      "audio_energy_score": 4.11,
+      "peak_audio_sec": 67.75,
+      "funny_score": 8.0,
+      "action_score": 10.0,
+      "story_importance": 10.0,
+      "composite_score": 9.09,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "best_window_start_sec": 66.33,
+      "best_window_end_sec": 76.83,
+      "summary": "[TWIST_REVEAL: Time Rewind Sequence] A sudden rewind sound effect triggers, and the entire video instantly reverses, playing back every single action, jump, and crash in fast-motion reverse.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 11,
+      "start_sec": 71.92,
+      "end_sec": 76.83,
+      "duration_sec": 4.91,
+      "mean_luma": 81.5,
+      "motion_score": 31.02,
+      "peak_motion_sec": 73.56,
+      "audio_peak_db": -10.1,
+      "audio_energy_score": 4.32,
+      "peak_audio_sec": 74.25,
+      "funny_score": 8.0,
+      "action_score": 10.0,
+      "story_importance": 10.0,
+      "composite_score": 9.1,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "best_window_start_sec": 66.33,
+      "best_window_end_sec": 76.83,
+      "summary": "[TWIST_REVEAL: Time Rewind Sequence] A sudden rewind sound effect triggers, and the entire video instantly reverses, playing back every single action, jump, and crash in fast-motion reverse.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 12,
+      "start_sec": 76.83,
+      "end_sec": 87.75,
+      "duration_sec": 10.92,
+      "mean_luma": 130.6,
+      "motion_score": 59.15,
+      "peak_motion_sec": 83.38,
+      "audio_peak_db": -10.0,
+      "audio_energy_score": 4.86,
+      "peak_audio_sec": 87.75,
+      "funny_score": 3.0,
+      "action_score": 7.0,
+      "story_importance": 10.0,
+      "composite_score": 7.14,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6,
+        9
+      ],
+      "best_window_start_sec": 80.0,
+      "best_window_end_sec": 94.83,
+      "summary": "[INCITING_OFFENSE: The blue-haired protagonist runs backward through a church w] The blue-haired protagonist runs backward through a church wedding and across rooftops in reverse.",
+      "characters": [
+        "Green-haired protagonist",
+        "blue-haired protagonist",
+        "blonde groom",
+        "white-dress bride"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 13,
+      "start_sec": 87.75,
+      "end_sec": 94.83,
+      "duration_sec": 7.08,
+      "mean_luma": 170.8,
+      "motion_score": 28.0,
+      "peak_motion_sec": 93.06,
+      "audio_peak_db": -9.3,
+      "audio_energy_score": 5.03,
+      "peak_audio_sec": 92.25,
+      "funny_score": 3.0,
+      "action_score": 7.0,
+      "story_importance": 10.0,
+      "composite_score": 7.15,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6,
+        9
+      ],
+      "best_window_start_sec": 80.0,
+      "best_window_end_sec": 94.83,
+      "summary": "[INCITING_OFFENSE: The blue-haired protagonist runs backward through a church w] The blue-haired protagonist runs backward through a church wedding and across rooftops in reverse.",
+      "characters": [
+        "Green-haired protagonist",
+        "blue-haired protagonist",
+        "blonde groom",
+        "white-dress bride"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 14,
+      "start_sec": 94.83,
+      "end_sec": 105.0,
+      "duration_sec": 10.17,
+      "mean_luma": 117.1,
+      "motion_score": 17.26,
+      "peak_motion_sec": 102.97,
+      "audio_peak_db": -11.0,
+      "audio_energy_score": 4.32,
+      "peak_audio_sec": 95.75,
+      "funny_score": 4.0,
+      "action_score": 6.0,
+      "story_importance": 5.0,
+      "composite_score": 5.17,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 94.83,
+      "best_window_end_sec": 105.0,
+      "summary": "She continues running backward through a graveyard, a park with a stroller, and enters a cafe just as a man proposes to a woman.",
+      "characters": [
+        "blue-haired protagonist",
+        "man proposing",
+        "second blue-haired woman"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 15,
+      "start_sec": 105.0,
+      "end_sec": 111.08,
+      "duration_sec": 6.08,
+      "mean_luma": 154.5,
+      "motion_score": 48.07,
+      "peak_motion_sec": 106.52,
+      "audio_peak_db": -8.6,
+      "audio_energy_score": 5.64,
+      "peak_audio_sec": 107.25,
+      "funny_score": 1.0,
+      "action_score": 3.0,
+      "story_importance": 9.0,
+      "composite_score": 5.34,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "best_window_start_sec": 105.0,
+      "best_window_end_sec": 115.0,
+      "summary": "[EMOTIONAL_TURN: Witnessing the Proposal in Reverse] The protagonist passes through the cafe during her backward journey as a man proposes to a woman.",
+      "characters": [
+        "Green-haired protagonist",
+        "Man proposing at cafe",
+        "Second woman at cafe"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 16,
+      "start_sec": 111.08,
+      "end_sec": 115.0,
+      "duration_sec": 3.92,
+      "mean_luma": 68.7,
+      "motion_score": 43.64,
+      "peak_motion_sec": 113.69,
+      "audio_peak_db": -9.2,
+      "audio_energy_score": 5.13,
+      "peak_audio_sec": 111.25,
+      "funny_score": 1.0,
+      "action_score": 3.0,
+      "story_importance": 9.0,
+      "composite_score": 5.31,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "best_window_start_sec": 105.0,
+      "best_window_end_sec": 115.0,
+      "summary": "[EMOTIONAL_TURN: Witnessing the Proposal in Reverse] The protagonist passes through the cafe during her backward journey as a man proposes to a woman.",
+      "characters": [
+        "Green-haired protagonist",
+        "Man proposing at cafe",
+        "Second woman at cafe"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 17,
+      "start_sec": 115.0,
+      "end_sec": 122.12,
+      "duration_sec": 7.12,
+      "mean_luma": 75.3,
+      "motion_score": 36.8,
+      "peak_motion_sec": 118.56,
+      "audio_peak_db": -10.4,
+      "audio_energy_score": 4.75,
+      "peak_audio_sec": 120.25,
+      "funny_score": 1.0,
+      "action_score": 1.0,
+      "story_importance": 2.0,
+      "composite_score": 2.33,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 115.0,
+      "best_window_end_sec": 122.12,
+      "summary": "The protagonist sits down alone in her dark apartment, drinking from a cup amidst empty coffee cans.",
+      "characters": [
+        "blue-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 18,
+      "start_sec": 122.12,
+      "end_sec": 128.46,
+      "duration_sec": 6.34,
+      "mean_luma": 87.0,
+      "motion_score": 30.33,
+      "peak_motion_sec": 123.71,
+      "audio_peak_db": -10.7,
+      "audio_energy_score": 4.55,
+      "peak_audio_sec": 122.25,
+      "funny_score": 1.0,
+      "action_score": 1.0,
+      "story_importance": 2.0,
+      "composite_score": 2.32,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 122.12,
+      "best_window_end_sec": 128.46,
+      "summary": "The protagonist sits down alone in her dark apartment, drinking from a cup amidst empty coffee cans.",
+      "characters": [
+        "blue-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 19,
+      "start_sec": 128.46,
+      "end_sec": 137.96,
+      "duration_sec": 9.5,
+      "mean_luma": 128.6,
+      "motion_score": 53.81,
+      "peak_motion_sec": 132.26,
+      "audio_peak_db": -9.9,
+      "audio_energy_score": 4.33,
+      "peak_audio_sec": 131.75,
+      "funny_score": 1.0,
+      "action_score": 1.0,
+      "story_importance": 2.0,
+      "composite_score": 2.3,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 128.46,
+      "best_window_end_sec": 137.96,
+      "summary": "The protagonist sits down alone in her dark apartment, drinking from a cup amidst empty coffee cans.",
+      "characters": [
+        "blue-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 20,
+      "start_sec": 137.96,
+      "end_sec": 145.04,
+      "duration_sec": 7.08,
+      "mean_luma": 170.8,
+      "motion_score": 28.05,
+      "peak_motion_sec": 143.27,
+      "audio_peak_db": -9.8,
+      "audio_energy_score": 4.8,
+      "peak_audio_sec": 142.75,
+      "funny_score": 1.0,
+      "action_score": 1.0,
+      "story_importance": 2.0,
+      "composite_score": 2.34,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 137.96,
+      "best_window_end_sec": 145.04,
+      "summary": "The scene fades to black as she remains seated alone in her apartment.",
+      "characters": [
+        "blue-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 21,
+      "start_sec": 145.04,
+      "end_sec": 153.5,
+      "duration_sec": 8.46,
+      "mean_luma": 115.0,
+      "motion_score": 14.19,
+      "peak_motion_sec": 151.38,
+      "audio_peak_db": -20.9,
+      "audio_energy_score": 3.44,
+      "peak_audio_sec": 151.25,
+      "funny_score": 1.0,
+      "action_score": 1.0,
+      "story_importance": 2.0,
+      "composite_score": 1.95,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 145.04,
+      "best_window_end_sec": 153.5,
+      "summary": "The scene fades to black as she remains seated alone in her apartment.",
+      "characters": [
+        "blue-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 22,
+      "start_sec": 153.5,
+      "end_sec": 161.0,
+      "duration_sec": 7.5,
+      "mean_luma": 50.0,
+      "motion_score": 20.33,
+      "peak_motion_sec": 155.38,
+      "audio_peak_db": -18.1,
+      "audio_energy_score": 4.48,
+      "peak_audio_sec": 156.75,
+      "funny_score": 1.0,
+      "action_score": 1.0,
+      "story_importance": 8.0,
+      "composite_score": 4.35,
+      "is_filler": false,
+      "matched_crux_ids": [
+        8
+      ],
+      "best_window_start_sec": 153.5,
+      "best_window_end_sec": 164.0,
+      "summary": "[RESOLUTION_PAYOFF: Returning Home Alone] The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 23,
+      "start_sec": 161.0,
+      "end_sec": 164.0,
+      "duration_sec": 3.0,
+      "mean_luma": 0.0,
+      "motion_score": 0.0,
+      "peak_motion_sec": 162.0,
+      "audio_peak_db": -21.4,
+      "audio_energy_score": 3.58,
+      "peak_audio_sec": 161.25,
+      "funny_score": 1.0,
+      "action_score": 1.0,
+      "story_importance": 8.0,
+      "composite_score": 3.55,
+      "is_filler": false,
+      "matched_crux_ids": [
+        8
+      ],
+      "best_window_start_sec": 153.5,
+      "best_window_end_sec": 164.0,
+      "summary": "[RESOLUTION_PAYOFF: Returning Home Alone] The protagonist sits alone in her messy apartment surrounded by coffee cans, drinking from her cup as the scene fades to black.",
+      "characters": [
+        "Green-haired protagonist"
+      ],
+      "dialogue_excerpt": ""
+    }
+  ],
+  "top_funny_scene_ids": [
+    4,
+    8,
+    9,
+    7,
+    11,
+    10,
+    5,
+    6
+  ],
+  "top_action_scene_ids": [
+    8,
+    9,
+    11,
+    10,
+    7,
+    5,
+    2,
+    6,
+    4,
+    3,
+    1,
+    13
+  ],
+  "filler_scene_ids": [
+    21
+  ],
+  "crux_refined_windows": {
+    "1": [
+      8.0,
+      14.0
+    ],
+    "2": [
+      14.0,
+      24.0
+    ],
+    "3": [
+      28.04,
+      36.8
+    ],
+    "4": [
+      38.5,
+      49.0
+    ],
+    "5": [
+      66.33,
+      76.83
+    ],
+    "6": [
+      80.0,
+      94.83
+    ],
+    "9": [
+      80.0,
+      94.83
+    ],
+    "7": [
+      105.0,
+      115.0
+    ],
+    "8": [
+      153.5,
+      164.0
+    ]
+  }
+}

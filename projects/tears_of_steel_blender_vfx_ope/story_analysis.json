@@ -1,0 +1,950 @@
+{
+  "base_slug": "tears_of_steel_blender_vfx_ope",
+  "work_title": "Tears of Steel - Blender VFX Open Movie",
+  "genre": "action_scifi",
+  "content_bounds": {
+    "video_duration_sec": 734.22,
+    "story_start_sec": 9.0,
+    "story_end_sec": 591.5,
+    "credits_start_sec": 592.0,
+    "has_post_credits_scene": false,
+    "post_credits_range": null,
+    "detection_method": "visual_plus_vlm",
+    "signals": {
+      "head_samples_checked": 46,
+      "tail_samples_checked": 52,
+      "tail_credit_hits": 15,
+      "tail_scroll_hits": 16,
+      "visual_story_start_sec": 9.0,
+      "visual_credits_start_sec": 620.55,
+      "vlm_story_start_sec": 9.0,
+      "vlm_story_end_sec": 591.5,
+      "vlm_credits_start_sec": 592.0,
+      "vlm_reason": "The narrative story begins at 00:09 (9s) following the opening Blender project cards. Main story ends at 09:52 (592s) when the closing credits begin with 'Written and Directed by IAN HUBERT'. There are no post-credits narrative scenes."
+    }
+  },
+  "is_dialogue_free": false,
+  "complete_plot_summary": "The film opens with a rocket launch into a futuristic Amsterdam skyline before flashing back 40 years to young Tom and Celia discussing their futures and cybernetic implants. Decades later, snipers and operatives coordinate a high-tech operation inside a bell tower and industrial warehouse, pulling an older man down via a cable slide to join the command team. The crew initiates a volumetric simulation and memory overwrite sequence to control a massive robotic mech threatening the city. Celia confronts young Paul in a tense square, holding him at gunpoint and gripping his face with her robotic hand as she vents her heartbreak over being left behind. After Paul sincerely apologizes and the control room stabilizes the simulation, the giant robot lowers its stance. Meanwhile, scientists and fighters battle invading combat robots in a greenhouse and cathedral as the memory overwrite hits completion. Finally, a companion walks away while a massive robot suddenly crashes through the wall, ending in chaos as credits roll.",
+  "logline": "In a futuristic Amsterdam, operatives in a simulation control center attempt to rewrite the memories of a colossal robotic threat by reliving a painful past encounter between young lovers.",
+  "characters": [
+    {
+      "name": "Paul",
+      "role": "protagonist",
+      "visual_traits": "Young man with dark hair, wearing a patterned shirt and blue leather jacket with a lion graphic",
+      "arc_summary": "Confronted by Celia about his past ambition and abandonment, Paul ultimately apologizes and helps resolve the crisis.",
+      "must_show_fate": false
+    },
+    {
+      "name": "Celia",
+      "role": "protagonist",
+      "visual_traits": "Young woman with brown hair in a ponytail, dark hooded vest, and a functional cybernetic hand",
+      "arc_summary": "Holds onto deep resentment and grief over being forgotten on Earth, confronting Paul before reconciliation.",
+      "must_show_fate": false
+    },
+    {
+      "name": "David",
+      "role": "supporting",
+      "visual_traits": "Cyborg man with an optical eye-piece implant, wearing a red jacket",
+      "arc_summary": "Coordinates the simulation countdown and oversees the memory overwrite sequence.",
+      "must_show_fate": false
+    },
+    {
+      "name": "Older Paul",
+      "role": "supporting",
+      "visual_traits": "Older man with white hair, dark jacket, and cybernetic eye implant",
+      "arc_summary": "Maintains surveillance from the bell tower and participates in the simulation control strategy.",
+      "must_show_fate": false
+    },
+    {
+      "name": "Combat Robots",
+      "role": "antagonist",
+      "visual_traits": "Heavy armored mechanical units and massive robotic mechs",
+      "arc_summary": "Attack the greenhouse and cathedral, eventually breaching the facility walls before the credits roll.",
+      "must_show_fate": true
+    }
+  ],
+  "crux_moments": [
+    {
+      "crux_id": 15,
+      "start_sec": 9.0,
+      "end_sec": 25.0,
+      "category": "inciting_offense",
+      "title": "Rocket engines ignite and lift off from a futuristic city, t",
+      "what_happens": "Rocket engines ignite and lift off from a futuristic city, transitioning to a flashback 40 years earlier where Tom and Celia talk on a bridge about passions and robotic hands.",
+      "characters_involved": [
+        "Young Tom",
+        "Young Celia with a robotic arm"
+      ],
+      "cause": "",
+      "effect": "",
+      "peak_moment_sec": 18.6,
+      "importance_score": 10,
+      "funny_score": 1,
+      "action_score": 5,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 1,
+      "start_sec": 21.0,
+      "end_sec": 31.5,
+      "category": "emotional_turn",
+      "title": "Tom admits his fear of Celia's robot hand",
+      "what_happens": "Tom and Celia argue on a bridge about following passions, leading Tom to reluctantly admit he is freaked out by Celia's robotic hand and has nightmares.",
+      "characters_involved": [
+        "Paul",
+        "Celia"
+      ],
+      "cause": "Celia confronts Tom about being scared of her cybernetic hand.",
+      "effect": "Tom admits his nightmares, revealing deep-seated anxiety about advanced robotics.",
+      "peak_moment_sec": 29.5,
+      "importance_score": 7,
+      "funny_score": 2,
+      "action_score": 1,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 2,
+      "start_sec": 101.55,
+      "end_sec": 119.55,
+      "category": "action_setpiece",
+      "title": "Sniper triggers cable slide",
+      "what_happens": "The sniper pulls a trigger on his weapon, releasing a high-tension cable that yanks the rope attached to the older man, sliding him rapidly down from the rafters.",
+      "characters_involved": [
+        "Older Paul",
+        "Older grey-haired man"
+      ],
+      "cause": "The sniper activates the tether mechanism to abruptly wake and move the older man.",
+      "effect": "The older man slides down the rope through the grand hall, interrupting his rest.",
+      "peak_moment_sec": 116.75,
+      "importance_score": 7,
+      "funny_score": 4,
+      "action_score": 8,
+      "must_include": true,
+      "recommended_min_sec": 19.0
+    },
+    {
+      "crux_id": 3,
+      "start_sec": 122.33,
+      "end_sec": 132.82,
+      "category": "emotional_turn",
+      "title": "Confrontation in the study",
+      "what_happens": "The older man enters the study room where a young woman is standing, and they have a tense conversation regarding who is at fault for past events.",
+      "characters_involved": [
+        "Older grey-haired man",
+        "Celia"
+      ],
+      "cause": "The older man arrives in the study after being pulled down by the rope.",
+      "effect": "A dramatic conversation ensues regarding responsibility and past mistakes.",
+      "peak_moment_sec": 126.0,
+      "importance_score": 8,
+      "funny_score": 1,
+      "action_score": 2,
+      "must_include": true,
+      "recommended_min_sec": 8.0
+    },
+    {
+      "crux_id": 4,
+      "start_sec": 220.82,
+      "end_sec": 231.32,
+      "category": "preparation_setup",
+      "title": "System Activation Sequence",
+      "what_happens": "The cyborg man initiates the main systems countdown and operators at the console trigger the holographic machinery.",
+      "characters_involved": [
+        "David",
+        "Older Paul",
+        "Celia"
+      ],
+      "cause": "The team prepares to execute the projection simulation.",
+      "effect": "All system networks activate and energy grids fire up across the robot.",
+      "peak_moment_sec": 224.5,
+      "importance_score": 4,
+      "funny_score": 1,
+      "action_score": 3,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 5,
+      "start_sec": 246.32,
+      "end_sec": 256.82,
+      "category": "twist_reveal",
+      "title": "Materialization of the Subject",
+      "what_happens": "Energy waves and digital grid formations sweep across the square, successfully materializing a young man standing near the street lamp.",
+      "characters_involved": [
+        "Older Paul",
+        "David",
+        "Materialized young man"
+      ],
+      "cause": "The activation of the simulation and projection systems.",
+      "effect": "A digital construct of a person materializes in the physical environment.",
+      "peak_moment_sec": 250.0,
+      "importance_score": 5,
+      "funny_score": 1,
+      "action_score": 4,
+      "must_include": true,
+      "recommended_min_sec": 8.0
+    },
+    {
+      "crux_id": 6,
+      "start_sec": 290.38,
+      "end_sec": 300.88,
+      "category": "preparation_setup",
+      "title": "Memory Overwrite Synchronization",
+      "what_happens": "David and his technical team execute a memory overwrite sequence to control the robotic unit.",
+      "characters_involved": [
+        "David",
+        "Programmer"
+      ],
+      "cause": "David gives the command to initiate the sequence.",
+      "effect": "The robot's systems synchronize with the remote programming.",
+      "peak_moment_sec": 298.0,
+      "importance_score": 8,
+      "funny_score": 1,
+      "action_score": 4,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 7,
+      "start_sec": 314.3,
+      "end_sec": 324.8,
+      "category": "emotional_turn",
+      "title": "Paul Explains His Passion",
+      "what_happens": "Paul looks earnestly at Celia on the bridge and tells her they must follow their passions, explaining he wants to be awesome in space.",
+      "characters_involved": [
+        "Paul",
+        "Celia"
+      ],
+      "cause": "Paul feels the need to justify his ambitions to Celia.",
+      "effect": "Celia listens with a serious and conflicted expression.",
+      "peak_moment_sec": 323.0,
+      "importance_score": 7,
+      "funny_score": 2,
+      "action_score": 1,
+      "must_include": true,
+      "recommended_min_sec": 10.0
+    },
+    {
+      "crux_id": 8,
+      "start_sec": 354.0,
+      "end_sec": 364.5,
+      "category": "emotional_turn",
+      "title": "Celia Confronts Paul",
+      "what_happens": "Celia holds young Paul at gunpoint with her robotic hand and demands to know why he wants to destroy the world.",
+      "characters_involved": [
+        "Paul",
+        "Celia"
+      ],
+      "cause": "Celia's lingering resentment and grief over Paul's past actions.",
+      "effect": "Paul attempts to defend himself and reason with her.",
+      "peak_moment_sec": 361.0,
+      "importance_score": 7,
+      "funny_score": 1,
+      "action_score": 4,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 9,
+      "start_sec": 381.32,
+      "end_sec": 391.82,
+      "category": "emotional_turn",
+      "title": "Celia Grips Paul's Face",
+      "what_happens": "Celia clamps her robotic fingers around Paul's face, angrily accusing him of breaking her heart and forgetting her on Earth.",
+      "characters_involved": [
+        "Paul",
+        "Celia"
+      ],
+      "cause": "Celia's emotional trauma of being abandoned.",
+      "effect": "The goggled technician in the control room panics and tries to alter the simulation playback.",
+      "peak_moment_sec": 385.0,
+      "importance_score": 9,
+      "funny_score": 1,
+      "action_score": 6,
+      "must_include": true,
+      "recommended_min_sec": 8.0
+    },
+    {
+      "crux_id": 10,
+      "start_sec": 417.29,
+      "end_sec": 427.79,
+      "category": "resolution_payoff",
+      "title": "Paul Apologizes and Robot Lowers",
+      "what_happens": "Paul apologizes to Celia, causing her to release him and allowing the giant robot to lower its weapon as the simulation succeeds.",
+      "characters_involved": [
+        "Paul",
+        "Celia",
+        "Older Paul"
+      ],
+      "cause": "Paul's sincere apology and the successful memory alteration in the control room.",
+      "effect": "The immediate confrontation ends peacefully and the giant robot stands down.",
+      "peak_moment_sec": 422.0,
+      "importance_score": 8,
+      "funny_score": 1,
+      "action_score": 5,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 11,
+      "start_sec": 465.6,
+      "end_sec": 483.6,
+      "category": "action_setpiece",
+      "title": "Robot Greenhouse Breach",
+      "what_happens": "Heavy combat robots smash into the greenhouse where scientists are working, forcing them into defensive positions.",
+      "characters_involved": [
+        "Combat Robots",
+        "Scientists"
+      ],
+      "cause": "Robots breach the compound.",
+      "effect": "Scientists are forced to pick up weapons to defend themselves.",
+      "peak_moment_sec": 469.0,
+      "importance_score": 8,
+      "funny_score": 1,
+      "action_score": 9,
+      "must_include": true,
+      "recommended_min_sec": 20.0
+    },
+    {
+      "crux_id": 12,
+      "start_sec": 496.95,
+      "end_sec": 514.95,
+      "category": "climax",
+      "title": "Rope Swing Tower Attack",
+      "what_happens": "The male fighter swings on a thick rope from the upper timber beams, firing an assault rifle downwards at attacking combat robots inside the church/tower structure.",
+      "characters_involved": [
+        "Male fighter",
+        "Combat Robots"
+      ],
+      "cause": "Fighter uses high vantage point and ropes to ambush combat robots.",
+      "effect": "Robots take heavy gunfire and fall apart as the embryo reaches 90 percent progress.",
+      "peak_moment_sec": 505.0,
+      "importance_score": 9,
+      "funny_score": 1,
+      "action_score": 10,
+      "must_include": true,
+      "recommended_min_sec": 8.0
+    },
+    {
+      "crux_id": 13,
+      "start_sec": 539.0,
+      "end_sec": 545.0,
+      "category": "twist_reveal",
+      "title": "Memory Overwrite Complete",
+      "what_happens": "The holographic progress bar hits 100 percent, and the nerd in the laboratory reacts and removes his neural interface apparatus.",
+      "characters_involved": [
+        "Programmer"
+      ],
+      "cause": "The computer processing finishes the memory overwrite sequence.",
+      "effect": "The operation finishes, causing the nerd to disconnect from the system.",
+      "peak_moment_sec": 541.0,
+      "importance_score": 8,
+      "funny_score": 1,
+      "action_score": 3,
+      "must_include": true,
+      "recommended_min_sec": 5.0
+    },
+    {
+      "crux_id": 14,
+      "start_sec": 566.0,
+      "end_sec": 577.0,
+      "category": "action_setpiece",
+      "title": "Robot Wall Crash",
+      "what_happens": "As the woman walks away from the conversation, a large mechanical robot bursts through the wooden wall, causing a massive collapse of debris.",
+      "characters_involved": [
+        "Combat Robots",
+        "Older Paul"
+      ],
+      "cause": "The robot breaches the room where the characters are talking.",
+      "effect": "Debris falls and the structure is heavily damaged, forcing a sudden disruption.",
+      "peak_moment_sec": 571.75,
+      "importance_score": 9,
+      "funny_score": 1,
+      "action_score": 9,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    }
+  ],
+  "causal_chain": [
+    "Tom and Celia argue on a bridge about passions and cybernetic hands -> Tom admits his nightmares and fear of advanced robotics.",
+    "A suspicious flying warship approaches the city -> An older sniper maintains surveillance from the bell tower.",
+    "The sniper triggers a cable mechanism -> The sleeping older man slides rapidly down the rope into the industrial hall.",
+    "The older man enters the study room -> He engages in a tense conversation with companions regarding past responsibilities.",
+    "David initiates the system countdown -> Holographic energy grids and projection systems activate across the city square.",
+    "The projection completes -> A digital construct of a young man materializes by a lamppost.",
+    "David and his technical team execute a memory overwrite sequence -> The robot's systems synchronize with the remote programming.",
+    "Celia confronts young Paul by the canal -> She holds him at gunpoint and grips his face with her robotic hand in anger.",
+    "Paul offers a sincere apology -> Celia releases him and the giant robot lowers its weapon as the simulation stabilizes.",
+    "Combat robots breach the greenhouse and cathedral -> Scientists and fighters take up arms and battle the invading machines.",
+    "The holographic memory overwrite hits 100 percent -> The technician disconnects his neural interface gear.",
+    "A companion walks away from the conversation -> A massive robot suddenly crashes through the wall, causing a destructive collapse."
+  ],
+  "main_twists": [
+    "The giant robot threat is controlled through a high-tech volumetric memory overwrite simulation rather than physical artillery.",
+    "The emotional confrontation between Celia and young Paul directly alters the success of the remote digital simulation.",
+    "A companion attempting to leave is abruptly interrupted when a massive robot smashes through the wall at the film's climax."
+  ],
+  "antagonist_count": 1,
+  "recommended_parts": 4,
+  "recommended_part_target_sec": 76.0,
+  "raw_beat_log": [
+    {
+      "scene_id": 1,
+      "start_sec": 9.0,
+      "end_sec": 32.0,
+      "summary": "Rocket engines ignite and lift off from a futuristic city, transitioning to a flashback 40 years earlier where Tom and Celia talk on a bridge about passions and robotic hands.",
+      "characters": [
+        "Young Tom",
+        "Young Celia with a robotic arm"
+      ],
+      "action_intensity": 5.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 2,
+      "start_sec": 32.0,
+      "end_sec": 55.0,
+      "summary": "In a laboratory setting, scientists sync a memory simulation to a physical human brain model on a plate while scientists examine it.",
+      "characters": [
+        "Laboratory scientist with dreadlocks",
+        "Laboratory scientist in glasses and purple lab coat"
+      ],
+      "action_intensity": 2.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 3,
+      "start_sec": 55.0,
+      "end_sec": 80.0,
+      "summary": "The title card 'TEARS OF STEEL' appears against a dark background, followed by a panoramic view of a futuristic city with flying vessels and a decaying church tower.",
+      "characters": [],
+      "action_intensity": 1.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 4,
+      "start_sec": 80.0,
+      "end_sec": 102.5,
+      "summary": "Inside a bell tower, an older sniper named Paul looks through a rifle scope at a large flying warship while an elderly man sleeps nearby under a newspaper.",
+      "characters": [
+        "Older Paul with white hair acting as a sniper",
+        "Elderly man sleeping under a newspaper"
+      ],
+      "action_intensity": 3.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 5,
+      "start_sec": 90.5,
+      "end_sec": 102.0,
+      "summary": "A tactical sniper looks through the scope of a large rifle aiming at a hovering airship above a city, while the older man rests nearby.",
+      "characters": [
+        "young male sniper in dark tactical gear",
+        "older grey-haired man with beard"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 6,
+      "start_sec": 102.0,
+      "end_sec": 121.0,
+      "summary": "The sniper fires a cable mechanism, suddenly pulling the rope line and making the sleeping older man slide rapidly down from the upper rafters.",
+      "characters": [
+        "young male sniper in dark tactical gear",
+        "older grey-haired man with beard"
+      ],
+      "action_intensity": 8.0,
+      "funny_score": 4.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 7,
+      "start_sec": 121.0,
+      "end_sec": 150.0,
+      "summary": "The older man walks through a grand industrial hall filled with mechanical equipment and enters a study room to talk with a young woman.",
+      "characters": [
+        "older grey-haired man with beard",
+        "young Asian woman in military vest"
+      ],
+      "action_intensity": 2.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 8,
+      "start_sec": 150.0,
+      "end_sec": 184.0,
+      "summary": "The older man and the young woman converse inside the study room about past discussions and whether certain events were someone's fault.",
+      "characters": [
+        "older grey-haired man with beard",
+        "young Asian woman in military vest"
+      ],
+      "action_intensity": 2.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 9,
+      "start_sec": 172.0,
+      "end_sec": 190.0,
+      "summary": "An older man stands looking out over a ruined street toward a large, complex robotic machine while companions watch.",
+      "characters": [
+        "Older man with white hair",
+        "Cyborg man in red jacket",
+        "Young woman in tactical gear"
+      ],
+      "action_intensity": 1.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 10,
+      "start_sec": 190.0,
+      "end_sec": 215.0,
+      "summary": "The cyborg man enthusiastically encourages the older man, calling him a rock star, and initiates the system countdown.",
+      "characters": [
+        "Older man with white hair",
+        "Cyborg man in red jacket",
+        "Young woman in tactical gear"
+      ],
+      "action_intensity": 2.0,
+      "funny_score": 2.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 11,
+      "start_sec": 215.0,
+      "end_sec": 235.0,
+      "summary": "Technicians at a futuristic control board trigger systems, sending laser data projections and glowing energy beams across the massive robot structure.",
+      "characters": [
+        "Man with long hair in white lab coat",
+        "Man in purple hoodie",
+        "Cyborg man in red jacket"
+      ],
+      "action_intensity": 3.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 12,
+      "start_sec": 235.0,
+      "end_sec": 252.0,
+      "summary": "The cyborg man passionately coaches the older man about his feelings and connection, while holographic visual data fields sweep across the city square.",
+      "characters": [
+        "Older man with white hair",
+        "Cyborg man in red jacket",
+        "Young woman in tactical gear"
+      ],
+      "action_intensity": 2.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 13,
+      "start_sec": 252.0,
+      "end_sec": 265.5,
+      "summary": "The projection process completes, and a materialized young man appears standing by a lamppost in the city square as the group looks on.",
+      "characters": [
+        "Older man with white hair",
+        "Cyborg man in red jacket",
+        "Young woman in tactical gear",
+        "Materialized young man"
+      ],
+      "action_intensity": 3.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 14,
+      "start_sec": 265.0,
+      "end_sec": 285.0,
+      "summary": "Paul walks along the canal bridge past buildings and parked cars, turning to face the robot directly.",
+      "characters": [
+        "Paul"
+      ],
+      "action_intensity": 2.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 15,
+      "start_sec": 285.0,
+      "end_sec": 305.0,
+      "summary": "David monitors computer terminals and gives instructions from his desk while the programmer controls the memory overwrite sequence affecting the robot.",
+      "characters": [
+        "David",
+        "Asian female soldier",
+        "Programmer"
+      ],
+      "action_intensity": 4.0,
+      "funny_score": 2.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 16,
+      "start_sec": 305.0,
+      "end_sec": 325.0,
+      "summary": "Paul and Celia stand on the bridge facing each other, and Paul talks about following passions and wanting to be awesome in space.",
+      "characters": [
+        "Paul",
+        "Celia"
+      ],
+      "action_intensity": 1.0,
+      "funny_score": 2.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 17,
+      "start_sec": 325.0,
+      "end_sec": 347.0,
+      "summary": "The robot moves across rooftops while snipers and operators track the countdown, preparing for imminent action.",
+      "characters": [
+        "David",
+        "Black sniper",
+        "Celia"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 18,
+      "start_sec": 335.0,
+      "end_sec": 345.0,
+      "summary": "Control room monitors countdown while guards watch and older Paul speaks into his microphone.",
+      "characters": [
+        "Older Paul",
+        "Asian woman in military jacket"
+      ],
+      "action_intensity": 3.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 19,
+      "start_sec": 345.0,
+      "end_sec": 360.0,
+      "summary": "Celia confronts young Paul by a canal, accusing him of being freaked out by her robotic hand.",
+      "characters": [
+        "Paul",
+        "Celia"
+      ],
+      "action_intensity": 4.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 20,
+      "start_sec": 360.0,
+      "end_sec": 375.0,
+      "summary": "Paul tries to reason with Celia, saying he was young and foolish, while the control room observes and discusses past attempts.",
+      "characters": [
+        "Paul",
+        "Celia",
+        "Older Paul",
+        "Asian woman in military jacket",
+        "Goggled technician"
+      ],
+      "action_intensity": 4.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 21,
+      "start_sec": 375.0,
+      "end_sec": 400.0,
+      "summary": "Celia's robotic hand grips Paul's face tightly as she angrily confesses her heartbreak over being forgotten on Earth, while the goggled technician panics at the simulation console.",
+      "characters": [
+        "Paul",
+        "Celia",
+        "Goggled technician"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 2.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 22,
+      "start_sec": 400.0,
+      "end_sec": 418.0,
+      "summary": "The goggled technician furiously works the playback console, experiencing severe glitching and distress while older Paul watches anxiously.",
+      "characters": [
+        "Goggled technician",
+        "Older Paul",
+        "Asian woman in military jacket"
+      ],
+      "action_intensity": 5.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 23,
+      "start_sec": 418.0,
+      "end_sec": 428.5,
+      "summary": "Paul apologizes, Celia releases him, and the giant robot lowers as the simulation resolves in the control room.",
+      "characters": [
+        "Paul",
+        "Celia",
+        "Older Paul",
+        "Goggled technician"
+      ],
+      "action_intensity": 4.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 24,
+      "start_sec": 435.0,
+      "end_sec": 465.0,
+      "summary": "Scientists in white lab coats inside a greenhouse examine a robotic arm device while robots close in outside.",
+      "characters": [
+        "Young male scientist with blonde hair",
+        "Male scientist with glasses"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 25,
+      "start_sec": 465.0,
+      "end_sec": 490.0,
+      "summary": "Combat robots breach the greenhouse, prompting the scientists to grab weapons and return fire.",
+      "characters": [
+        "Young male scientist with blonde hair",
+        "Male scientist with glasses",
+        "Heavy combat robots"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 26,
+      "start_sec": 490.0,
+      "end_sec": 510.0,
+      "summary": "The male fighter swings on a rope through church rafters firing at a combat robot, while laboratory displays report the embryo progress at 90 percent.",
+      "characters": [
+        "Male fighter with short dark hair",
+        "Heavy combat robots",
+        "Male scientist with glasses"
+      ],
+      "action_intensity": 10.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 27,
+      "start_sec": 498.0,
+      "end_sec": 512.0,
+      "summary": "A soldier slides down a rope inside a cathedral past a large robotic structure, followed by scenes of a nerd monitoring a memory overwrite and a cybernetic-eyed man advising an abort.",
+      "characters": [
+        "Soldier climbing rope",
+        "Nerd with glasses in laboratory",
+        "Older man with cybernetic eye",
+        "Woman companion in jacket"
+      ],
+      "action_intensity": 5.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 28,
+      "start_sec": 512.0,
+      "end_sec": 533.0,
+      "summary": "A young man stands by a canal staring at a colossal damaged robot, followed by robots fighting inside a ruined structure and descending into darkness.",
+      "characters": [
+        "Young man standing on bridge"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 29,
+      "start_sec": 533.0,
+      "end_sec": 559.0,
+      "summary": "An older bearded man speaks to the giant robot while the nerd successfully completes the memory overwrite and takes off his interface gear, and the older man gently touches the robot's face.",
+      "characters": [
+        "Older man with white hair and beard",
+        "Nerd with glasses in laboratory"
+      ],
+      "action_intensity": 1.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 30,
+      "start_sec": 559.0,
+      "end_sec": 591.5,
+      "summary": "The cybernetic-eyed man talks about lessons to be learned as a companion walks away and a massive robot bursts through the wall, followed by the older man standing among robots as credits appear.",
+      "characters": [
+        "Older man with cybernetic eye",
+        "Woman companion in jacket",
+        "Older man with white hair and beard"
+      ],
+      "action_intensity": 7.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.0,
+      "mean_luma": 100.0,
+      "motion_score": 5.0,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    }
+  ],
+  "analysis_method": "native_video_chunks_7x_360p_2fps"
+}

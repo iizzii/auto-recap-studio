@@ -1,0 +1,21 @@
+{
+  "video_duration_sec": 734.22,
+  "story_start_sec": 9.0,
+  "story_end_sec": 591.5,
+  "credits_start_sec": 592.0,
+  "has_post_credits_scene": false,
+  "post_credits_range": null,
+  "detection_method": "visual_plus_vlm",
+  "signals": {
+    "head_samples_checked": 46,
+    "tail_samples_checked": 52,
+    "tail_credit_hits": 15,
+    "tail_scroll_hits": 16,
+    "visual_story_start_sec": 9.0,
+    "visual_credits_start_sec": 620.55,
+    "vlm_story_start_sec": 9.0,
+    "vlm_story_end_sec": 591.5,
+    "vlm_credits_start_sec": 592.0,
+    "vlm_reason": "The narrative story begins at 00:09 (9s) following the opening Blender project cards. Main story ends at 09:52 (592s) when the closing credits begin with 'Written and Directed by IAN HUBERT'. There are no post-credits narrative scenes."
+  }
+}

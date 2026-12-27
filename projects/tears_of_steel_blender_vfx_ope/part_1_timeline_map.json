@@ -1,0 +1,631 @@
+{
+  "part_number": 1,
+  "total_parts": 2,
+  "top_headline": "ROCKET LAUNCH FLASHBACK",
+  "assembled_duration_sec": 96.267,
+  "last_movie_word_end_sec": 96.267,
+  "ending_coverage_pct": 50.42,
+  "segments": [
+    {
+      "segment_index": 0,
+      "src_start_sec": 96.17,
+      "src_end_sec": 98.67,
+      "chapter_start_sec": 0.0,
+      "chapter_end_sec": 2.5,
+      "frames": 75,
+      "why_kept": "[hook_flash_forward] Bro spent forty years mad about a robot hand."
+    },
+    {
+      "segment_index": 1,
+      "src_start_sec": 9.0,
+      "src_end_sec": 25.0,
+      "chapter_start_sec": 2.5,
+      "chapter_end_sec": 18.5,
+      "frames": 480,
+      "why_kept": "[inciting_incident] Rocket engines ignite from a futuristic city, transitioning to a flashback where Tom and Celia talk on a bridge about robotic hands."
+    },
+    {
+      "segment_index": 2,
+      "src_start_sec": 25.0,
+      "src_end_sec": 31.5,
+      "chapter_start_sec": 18.5,
+      "chapter_end_sec": 25.0,
+      "frames": 195,
+      "why_kept": "[turning_point_cliffhanger] Tom and Celia argue on a bridge, leading Tom to reluctantly admit he is freaked out by Celia's robotic hand and has nightmares."
+    },
+    {
+      "segment_index": 3,
+      "src_start_sec": 104.5,
+      "src_end_sec": 121.767,
+      "chapter_start_sec": 25.0,
+      "chapter_end_sec": 42.267,
+      "frames": 518,
+      "why_kept": "[rising_action] The sniper pulls his weapon trigger, releasing a high-tension cable that yanks the rope and slides the older man rapidly down from the rafters."
+    },
+    {
+      "segment_index": 4,
+      "src_start_sec": 121.75,
+      "src_end_sec": 135.25,
+      "chapter_start_sec": 42.267,
+      "chapter_end_sec": 55.767,
+      "frames": 405,
+      "why_kept": "[turning_point_cliffhanger] The older man enters the study room and has a tense conversation with a young woman regarding responsibility for past events."
+    },
+    {
+      "segment_index": 5,
+      "src_start_sec": 216.55,
+      "src_end_sec": 230.05,
+      "chapter_start_sec": 55.767,
+      "chapter_end_sec": 69.267,
+      "frames": 405,
+      "why_kept": "[rising_action] The cyborg man initiates the main systems countdown and operators trigger holographic machinery across the giant robot."
+    },
+    {
+      "segment_index": 6,
+      "src_start_sec": 247.0,
+      "src_end_sec": 260.5,
+      "chapter_start_sec": 69.267,
+      "chapter_end_sec": 82.767,
+      "frames": 405,
+      "why_kept": "[resolution_payoff] Energy waves and digital grid formations sweep across the square, successfully materializing a young man near the street lamp."
+    },
+    {
+      "segment_index": 7,
+      "src_start_sec": 289.2,
+      "src_end_sec": 302.7,
+      "chapter_start_sec": 82.767,
+      "chapter_end_sec": 96.267,
+      "frames": 405,
+      "why_kept": "[rising_action] David and his technical team execute a memory overwrite sequence to control the robotic unit."
+    }
+  ],
+  "scene_cuts": [
+    2.033,
+    2.5,
+    6.967,
+    11.933,
+    18.5,
+    25.0,
+    37.2,
+    40.367,
+    42.267,
+    55.433,
+    55.767,
+    61.633,
+    64.3,
+    69.267,
+    75.7,
+    80.2,
+    82.767,
+    88.7,
+    90.067,
+    91.067,
+    92.533,
+    94.433
+  ],
+  "dialogue": [
+    {
+      "start_sec": 2.5,
+      "end_sec": 3.05,
+      "text": "We have main engine starts four three two one"
+    },
+    {
+      "start_sec": 17.7,
+      "end_sec": 18.5,
+      "text": "Look Celia we have to follow our passions you have your robotics, and I just want to be awesome in space"
+    },
+    {
+      "start_sec": 18.5,
+      "end_sec": 23.38,
+      "text": "Look Celia we have to follow our passions you have your robotics, and I just want to be awesome in space"
+    },
+    {
+      "start_sec": 23.38,
+      "end_sec": 25.0,
+      "text": "Why don't you just admit that you're freaked out by my robot hand? I'm not freaked out, but it's"
+    },
+    {
+      "start_sec": 38.39,
+      "end_sec": 39.01,
+      "text": "you be down there?"
+    },
+    {
+      "start_sec": 51.767,
+      "end_sec": 53.227,
+      "text": "I heard you guys talking last night"
+    },
+    {
+      "start_sec": 53.227,
+      "end_sec": 54.087,
+      "text": "It's"
+    },
+    {
+      "start_sec": 91.007,
+      "end_sec": 91.607,
+      "text": "in progress"
+    },
+    {
+      "start_sec": 92.407,
+      "end_sec": 93.567,
+      "text": "You're a jerk"
+    },
+    {
+      "start_sec": 95.407,
+      "end_sec": 96.267,
+      "text": "I'm sorry"
+    }
+  ],
+  "busy_intervals": [
+    [
+      2.45,
+      3.1
+    ],
+    [
+      17.65,
+      25.05
+    ],
+    [
+      38.34,
+      39.06
+    ],
+    [
+      51.717,
+      54.137
+    ],
+    [
+      90.957,
+      91.657
+    ],
+    [
+      92.357,
+      93.617
+    ],
+    [
+      95.357,
+      96.267
+    ]
+  ],
+  "chapter_words": [
+    {
+      "word": "one",
+      "start": 2.5,
+      "end": 3.05
+    },
+    {
+      "word": "Look",
+      "start": 17.7,
+      "end": 18.22
+    },
+    {
+      "word": "Celia",
+      "start": 18.22,
+      "end": 18.5
+    },
+    {
+      "word": "Celia",
+      "start": 18.5,
+      "end": 18.74
+    },
+    {
+      "word": "we",
+      "start": 18.74,
+      "end": 18.94
+    },
+    {
+      "word": "have",
+      "start": 18.94,
+      "end": 19.1
+    },
+    {
+      "word": "to",
+      "start": 19.1,
+      "end": 19.28
+    },
+    {
+      "word": "follow",
+      "start": 19.28,
+      "end": 19.54
+    },
+    {
+      "word": "our",
+      "start": 19.54,
+      "end": 19.78
+    },
+    {
+      "word": "passions",
+      "start": 19.78,
+      "end": 20.26
+    },
+    {
+      "word": "you",
+      "start": 20.26,
+      "end": 20.92
+    },
+    {
+      "word": "have",
+      "start": 20.92,
+      "end": 21.06
+    },
+    {
+      "word": "your",
+      "start": 21.06,
+      "end": 21.18
+    },
+    {
+      "word": "robotics,",
+      "start": 21.18,
+      "end": 21.58
+    },
+    {
+      "word": "and",
+      "start": 21.58,
+      "end": 21.84
+    },
+    {
+      "word": "I",
+      "start": 21.84,
+      "end": 21.96
+    },
+    {
+      "word": "just",
+      "start": 21.96,
+      "end": 22.08
+    },
+    {
+      "word": "want",
+      "start": 22.08,
+      "end": 22.22
+    },
+    {
+      "word": "to",
+      "start": 22.22,
+      "end": 22.32
+    },
+    {
+      "word": "be",
+      "start": 22.32,
+      "end": 22.46
+    },
+    {
+      "word": "awesome",
+      "start": 22.46,
+      "end": 22.92
+    },
+    {
+      "word": "in",
+      "start": 22.92,
+      "end": 23.08
+    },
+    {
+      "word": "space",
+      "start": 23.08,
+      "end": 23.38
+    },
+    {
+      "word": "Why",
+      "start": 23.38,
+      "end": 24.3
+    },
+    {
+      "word": "don't",
+      "start": 24.3,
+      "end": 24.58
+    },
+    {
+      "word": "you",
+      "start": 24.58,
+      "end": 24.7
+    },
+    {
+      "word": "just",
+      "start": 24.7,
+      "end": 24.94
+    },
+    {
+      "word": "admit",
+      "start": 24.94,
+      "end": 25.0
+    },
+    {
+      "word": "you",
+      "start": 38.39,
+      "end": 38.49
+    },
+    {
+      "word": "be",
+      "start": 38.49,
+      "end": 38.65
+    },
+    {
+      "word": "down",
+      "start": 38.65,
+      "end": 38.83
+    },
+    {
+      "word": "there?",
+      "start": 38.83,
+      "end": 39.01
+    },
+    {
+      "word": "I",
+      "start": 51.767,
+      "end": 51.967
+    },
+    {
+      "word": "heard",
+      "start": 51.967,
+      "end": 52.067
+    },
+    {
+      "word": "you",
+      "start": 52.067,
+      "end": 52.207
+    },
+    {
+      "word": "guys",
+      "start": 52.207,
+      "end": 52.387
+    },
+    {
+      "word": "talking",
+      "start": 52.387,
+      "end": 52.687
+    },
+    {
+      "word": "last",
+      "start": 52.687,
+      "end": 52.967
+    },
+    {
+      "word": "night",
+      "start": 52.967,
+      "end": 53.227
+    },
+    {
+      "word": "It's",
+      "start": 53.227,
+      "end": 54.087
+    },
+    {
+      "word": "in",
+      "start": 91.007,
+      "end": 91.207
+    },
+    {
+      "word": "progress",
+      "start": 91.207,
+      "end": 91.607
+    },
+    {
+      "word": "You're",
+      "start": 92.407,
+      "end": 93.047
+    },
+    {
+      "word": "a",
+      "start": 93.047,
+      "end": 93.167
+    },
+    {
+      "word": "jerk",
+      "start": 93.167,
+      "end": 93.567
+    },
+    {
+      "word": "I'm",
+      "start": 95.407,
+      "end": 96.047
+    },
+    {
+      "word": "sorry",
+      "start": 96.047,
+      "end": 96.267
+    }
+  ],
+  "open_gaps": [
+    {
+      "start_sec": 0.0,
+      "end_sec": 2.45,
+      "duration_sec": 2.45
+    },
+    {
+      "start_sec": 3.1,
+      "end_sec": 17.65,
+      "duration_sec": 14.55
+    },
+    {
+      "start_sec": 25.05,
+      "end_sec": 38.34,
+      "duration_sec": 13.29
+    },
+    {
+      "start_sec": 39.06,
+      "end_sec": 51.72,
+      "duration_sec": 12.66
+    },
+    {
+      "start_sec": 54.14,
+      "end_sec": 90.96,
+      "duration_sec": 36.82
+    },
+    {
+      "start_sec": 93.62,
+      "end_sec": 95.36,
+      "duration_sec": 1.74
+    }
+  ],
+  "dialogue_timeline_text": "[000.0s-002.5s] OPEN_GAP (2.5s \u2014 ideal for normal commentary)\n[002.0s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[002.5s-003.0s] BUSY_DIALOGUE: \"We have main engine starts four three two one\"\n[003.1s-017.6s] OPEN_GAP (14.6s \u2014 ideal for normal commentary)\n[007.0s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[011.9s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[017.7s-018.5s] BUSY_DIALOGUE: \"Look Celia we have to follow our passions you have your robotics, and I just want to be awesome in space\"\n[018.5s-023.4s] BUSY_DIALOGUE: \"Look Celia we have to follow our passions you have your robotics, and I just want to be awesome in space\"\n[018.5s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[023.4s-025.0s] BUSY_DIALOGUE: \"Why don't you just admit that you're freaked out by my robot hand? I'm not freaked out, but it's\"\n[025.0s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[025.1s-038.3s] OPEN_GAP (13.3s \u2014 ideal for normal commentary)\n[037.2s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[038.4s-039.0s] BUSY_DIALOGUE: \"you be down there?\"\n[039.1s-051.7s] OPEN_GAP (12.7s \u2014 ideal for normal commentary)\n[040.4s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[042.3s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[051.8s-053.2s] BUSY_DIALOGUE: \"I heard you guys talking last night\"\n[053.2s-054.1s] BUSY_DIALOGUE: \"It's\"\n[054.1s-091.0s] OPEN_GAP (36.8s \u2014 ideal for normal commentary)\n[055.4s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[061.6s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[064.3s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[069.3s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[075.7s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[080.2s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[082.8s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[088.7s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[090.1s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[091.0s-091.6s] BUSY_DIALOGUE: \"in progress\"\n[092.4s-093.6s] BUSY_DIALOGUE: \"You're a jerk\"\n[092.5s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[093.6s-095.4s] OPEN_GAP (1.7s \u2014 ideal for normal commentary)\n[094.4s] SCENE_CUT (new shot starts \u2014 react >= 0.5s AFTER this cut, NEVER before!)\n[095.4s-096.3s] BUSY_DIALOGUE: \"I'm sorry\"",
+  "ordered_clips": [
+    {
+      "segment_index": 0,
+      "src_start_sec": 96.17,
+      "src_end_sec": 98.67,
+      "chapter_start_sec": 0.0,
+      "chapter_end_sec": 2.5,
+      "frames": 75,
+      "why_kept": "[hook_flash_forward] Bro spent forty years mad about a robot hand.",
+      "clip_id": 0,
+      "role": "hook_flash_forward",
+      "visual_description": "High-impact flash-forward opening hook clip (96.2s-98.7s)",
+      "story_purpose": "0.0s instant viral hook visual while Kiko speaks hook line",
+      "allow_impact_pause": false,
+      "crux_ids": [],
+      "peak_moment_sec": null,
+      "peak_chapter_sec": null,
+      "funny_score": 0.0,
+      "action_score": 0.0
+    },
+    {
+      "segment_index": 1,
+      "src_start_sec": 9.0,
+      "src_end_sec": 25.0,
+      "chapter_start_sec": 2.5,
+      "chapter_end_sec": 18.5,
+      "frames": 480,
+      "why_kept": "[inciting_incident] Rocket engines ignite from a futuristic city, transitioning to a flashback where Tom and Celia talk on a bridge about robotic hands.",
+      "clip_id": 1,
+      "role": "inciting_incident",
+      "visual_description": "Rocket engines ignite from a futuristic city, transitioning to a flashback where Tom and Celia talk on a bridge about robotic hands.",
+      "story_purpose": "Introduce the sci-fi setting and the core past conflict between Tom and Celia.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        1,
+        15
+      ],
+      "peak_moment_sec": 18.6,
+      "peak_chapter_sec": 12.1,
+      "funny_score": 2.0,
+      "action_score": 6.0
+    },
+    {
+      "segment_index": 2,
+      "src_start_sec": 25.0,
+      "src_end_sec": 31.5,
+      "chapter_start_sec": 18.5,
+      "chapter_end_sec": 25.0,
+      "frames": 195,
+      "why_kept": "[turning_point_cliffhanger] Tom and Celia argue on a bridge, leading Tom to reluctantly admit he is freaked out by Celia's robotic hand and has nightmares.",
+      "clip_id": 2,
+      "role": "turning_point_cliffhanger",
+      "visual_description": "Tom and Celia argue on a bridge, leading Tom to reluctantly admit he is freaked out by Celia's robotic hand and has nightmares.",
+      "story_purpose": "Establish Tom's deep-seated anxiety regarding advanced cybernetics.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        1
+      ],
+      "peak_moment_sec": 29.5,
+      "peak_chapter_sec": 23.0,
+      "funny_score": 2.0,
+      "action_score": 1.0
+    },
+    {
+      "segment_index": 3,
+      "src_start_sec": 104.5,
+      "src_end_sec": 121.767,
+      "chapter_start_sec": 25.0,
+      "chapter_end_sec": 42.267,
+      "frames": 518,
+      "why_kept": "[rising_action] The sniper pulls his weapon trigger, releasing a high-tension cable that yanks the rope and slides the older man rapidly down from the rafters.",
+      "clip_id": 3,
+      "role": "rising_action",
+      "visual_description": "The sniper pulls his weapon trigger, releasing a high-tension cable that yanks the rope and slides the older man rapidly down from the rafters.",
+      "story_purpose": "Abruptly pull the older man into the main operational command area.",
+      "allow_impact_pause": true,
+      "crux_ids": [
+        2
+      ],
+      "peak_moment_sec": 114.3,
+      "peak_chapter_sec": 34.8,
+      "funny_score": 4.0,
+      "action_score": 8.0
+    },
+    {
+      "segment_index": 4,
+      "src_start_sec": 121.75,
+      "src_end_sec": 135.25,
+      "chapter_start_sec": 42.267,
+      "chapter_end_sec": 55.767,
+      "frames": 405,
+      "why_kept": "[turning_point_cliffhanger] The older man enters the study room and has a tense conversation with a young woman regarding responsibility for past events.",
+      "clip_id": 4,
+      "role": "turning_point_cliffhanger",
+      "visual_description": "The older man enters the study room and has a tense conversation with a young woman regarding responsibility for past events.",
+      "story_purpose": "Escalate interpersonal tension among the command team.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        3
+      ],
+      "peak_moment_sec": 128.5,
+      "peak_chapter_sec": 49.02,
+      "funny_score": 1.0,
+      "action_score": 2.0
+    },
+    {
+      "segment_index": 5,
+      "src_start_sec": 216.55,
+      "src_end_sec": 230.05,
+      "chapter_start_sec": 55.767,
+      "chapter_end_sec": 69.267,
+      "frames": 405,
+      "why_kept": "[rising_action] The cyborg man initiates the main systems countdown and operators trigger holographic machinery across the giant robot.",
+      "clip_id": 5,
+      "role": "rising_action",
+      "visual_description": "The cyborg man initiates the main systems countdown and operators trigger holographic machinery across the giant robot.",
+      "story_purpose": "Kick off the core technological simulation sequence.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        4
+      ],
+      "peak_moment_sec": 223.3,
+      "peak_chapter_sec": 62.52,
+      "funny_score": 1.0,
+      "action_score": 3.0
+    },
+    {
+      "segment_index": 6,
+      "src_start_sec": 247.0,
+      "src_end_sec": 260.5,
+      "chapter_start_sec": 69.267,
+      "chapter_end_sec": 82.767,
+      "frames": 405,
+      "why_kept": "[resolution_payoff] Energy waves and digital grid formations sweep across the square, successfully materializing a young man near the street lamp.",
+      "clip_id": 6,
+      "role": "resolution_payoff",
+      "visual_description": "Energy waves and digital grid formations sweep across the square, successfully materializing a young man near the street lamp.",
+      "story_purpose": "Demonstrate the successful volumetric projection of the digital subject.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        5
+      ],
+      "peak_moment_sec": 254.4,
+      "peak_chapter_sec": 76.67,
+      "funny_score": 1.0,
+      "action_score": 4.0
+    },
+    {
+      "segment_index": 7,
+      "src_start_sec": 289.2,
+      "src_end_sec": 302.7,
+      "chapter_start_sec": 82.767,
+      "chapter_end_sec": 96.267,
+      "frames": 405,
+      "why_kept": "[rising_action] David and his technical team execute a memory overwrite sequence to control the robotic unit.",
+      "clip_id": 7,
+      "role": "rising_action",
+      "visual_description": "David and his technical team execute a memory overwrite sequence to control the robotic unit.",
+      "story_purpose": "Synchronize the remote computer programming with the robotic mech.",
+      "allow_impact_pause": false,
+      "crux_ids": [
+        6
+      ],
+      "peak_moment_sec": 296.6,
+      "peak_chapter_sec": 90.17,
+      "funny_score": 1.0,
+      "action_score": 4.0
+    }
+  ],
+  "hook_visual_duration_sec": 2.5,
+  "verified_callout_badge": "WHOSE FAULT? TOM OR CELIA?",
+  "callout_trigger_role": "turning_point_cliffhanger",
+  "callout_start_sec": 22.07
+}

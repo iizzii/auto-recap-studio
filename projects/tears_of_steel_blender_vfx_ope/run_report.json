@@ -11,24 +11,24 @@
   ],
   "warnings": [],
   "errors": [],
-  "duration_sec": 2146.24,
+  "duration_sec": 2118.22,
   "source_sha256": "727f3af5a80ae9763426eb8ae9b5559b0a266cf5dc20b9442dd1973f90e26193",
   "output_files": [
     "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/content_bounds.json",
     "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/final_short.mp4",
     "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/metadata.json",
-    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part1_beats.json",
-    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part1_clip_localization.json",
-    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part1_cue_relevance.json",
-    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part1_cue_timings.json",
-    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part1_final_short.mp4",
-    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part1_qa_report.json",
-    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part1_qa_validator.json",
-    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part1_restore_before_after.jpg",
-    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part1_restore_report.json",
-    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part1_script.json",
-    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part1_verified_clips.json",
-    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part1_viral_package.json",
+    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part2_beats.json",
+    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part2_clip_localization.json",
+    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part2_cue_relevance.json",
+    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part2_cue_timings.json",
+    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part2_final_short.mp4",
+    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part2_qa_report.json",
+    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part2_qa_validator.json",
+    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part2_restore_before_after.jpg",
+    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part2_restore_report.json",
+    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part2_script.json",
+    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part2_verified_clips.json",
+    "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/part2_viral_package.json",
     "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/qa_report.json",
     "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/scene_analysis.json",
     "/tmp/recap_work/tears_of_steel_blender_vfx_ope/output/story_analysis.json",
@@ -39,38 +39,44 @@
   "publish_results": {
     "youtube": {
       "status": "uploaded",
-      "video_id": "zBK_hsrJG74",
+      "video_id": "1rFRJT82BIg",
       "privacy": "public",
       "requested_privacy": "public",
       "first_comment_status": "posted",
-      "uploaded_at": "2026-12-27T18:44:58.571877+00:00"
+      "uploaded_at": "2026-12-30T20:29:02.300067+00:00"
     },
     "instagram": {
       "status": "published",
-      "media_id": "18106661369556573",
-      "container_id": "17930411088482187",
-      "permalink": "https://www.instagram.com/reel/DhdmkGANDar/",
+      "media_id": "18104217977105927",
+      "container_id": "17930783292482187",
+      "permalink": "https://www.instagram.com/reel/Dhlg5c_PFl2/",
       "upload_mode": "github_release_url",
-      "thumb_offset_ms": 23775,
+      "thumb_offset_ms": 74214,
       "first_comment_status": "posted",
       "token_refreshed": false,
-      "published_at": "2026-12-27T18:48:23.070081+00:00",
-      "first_comment_id": "18145682680727479"
+      "published_at": "2026-12-30T20:31:16.112481+00:00",
+      "first_comment_id": "18063050354573932"
     },
     "telegram": {
-      "status": "notice_sent",
-      "video_mb": 76.98,
-      "github_url": "https://github.com/iizzii/auto-recap-studio/actions/runs/52150933527"
+      "status": "sent",
+      "video_mb": 42.44,
+      "github_url": "https://github.com/iizzii/auto-recap-studio/actions/runs/52828246395"
     }
   },
   "deinterlace_applied": false,
   "bgm_mood": null,
-  "bleeped_words": [],
+  "bleeped_words": [
+    {
+      "word": "dick",
+      "start_sec": 25.3,
+      "end_sec": 25.56
+    }
+  ],
   "max_raw_drift_sec": 0.0,
-  "max_silent_gap_sec": 10.286,
+  "max_silent_gap_sec": 10.495,
   "freeze_sfx_timestamps": [
-    23.65,
-    93.28,
-    101.13
+    0.0,
+    12.83,
+    28.45
   ]
 }

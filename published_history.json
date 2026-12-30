@@ -525,6 +525,31 @@
       },
       "created_at": "2026-12-27T18:52:25+00:00",
       "updated_at": "2026-12-27T18:52:25+00:00"
+    },
+    {
+      "slug": "tears_of_steel_blender_vfx_ope_p2",
+      "work_title": "Tears of Steel - Blender VFX Open Movie (Part 2/2)",
+      "normalized_title": "tears of steel blender vfx open movie part 2 2",
+      "source_id": "",
+      "source_url": "https://video.blender.org/download/web-videos/8533ea43-4271-4a57-9694-e9d0b35e1aa1-800.mp4",
+      "source_sha256": "727f3af5a80ae9763426eb8ae9b5559b0a266cf5dc20b9442dd1973f90e26193",
+      "status": "published_all",
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "url": "https://www.youtube.com/shorts/1rFRJT82BIg",
+          "published_at": "2026-12-30T20:32:28+00:00",
+          "privacy": null
+        },
+        "instagram": {
+          "published": true,
+          "url": "https://www.instagram.com/reel/Dhlg5c_PFl2/",
+          "published_at": "2026-12-30T20:32:28+00:00",
+          "privacy": null
+        }
+      },
+      "created_at": "2026-12-30T20:32:28+00:00",
+      "updated_at": "2026-12-30T20:32:28+00:00"
     }
   ]
 }

@@ -1,0 +1,942 @@
+{
+  "base_slug": "hero_blender_grease_pencil_sho",
+  "work_title": "HERO – Blender Grease Pencil Showcase",
+  "genre": "action_scifi",
+  "content_bounds": {
+    "video_duration_sec": 236.66,
+    "story_start_sec": 8.0,
+    "story_end_sec": 153.5,
+    "credits_start_sec": 154.0,
+    "has_post_credits_scene": false,
+    "post_credits_range": null,
+    "detection_method": "visual_plus_vlm",
+    "signals": {
+      "head_samples_checked": 19,
+      "tail_samples_checked": 42,
+      "tail_credit_hits": 6,
+      "tail_scroll_hits": 0,
+      "visual_story_start_sec": 8.0,
+      "visual_credits_start_sec": 225.83,
+      "vlm_story_start_sec": 8.0,
+      "vlm_story_end_sec": 153.5,
+      "vlm_credits_start_sec": 154.0,
+      "vlm_reason": "The narrative story begins at 00:08 (8.0s) after the title card 'HERO'. The story ends and the closing credits roll (featuring side-by-side production process footage and scrolling crew credits) begins at 02:34 (154.0s). There is no post-credits narrative scene."
+    }
+  },
+  "logline": "When a hooded rogue steals a metropolis's vital energy core, a heroic pilot pursues the thief through stormy skies to retrieve the artifact and revive his dying desert homeland.",
+  "complete_plot_summary": "During a grand ceremony in a futuristic metropolis, a commander activates the central spire with a glowing energy core, bringing power to the city. However, a hooded rogue ambushes the gathering under cover of smoke and steals the core. The hero launches a fighter jet into the stormy skies to pursue the thief and infiltrates a massive enemy airship deck. Following a intense confrontation where his comrade is lost, the hero retrieves the glowing core and escapes. He journeys back across the desolate desert to his home village. Reunited with the village elder, he inserts the core into an ancient colossal tree mechanism, triggering an extraordinary restoration that transforms the barren wasteland into a lush, green paradise with flowing waterfalls.",
+  "characters": [
+    "Hero",
+    "Hooded Thief",
+    "Red-Haired Villain",
+    "Fallen Comrade",
+    "Village Elder"
+  ],
+  "scene_log": [
+    {
+      "scene_id": 1,
+      "start_sec": 8.0,
+      "end_sec": 13.36,
+      "summary": "The red-haired commander walks up the steps and inserts the glowing energy core into the city's power spire, activating a light beam that powers up the entire city.",
+      "characters": [
+        "Red-Haired Commander",
+        "City Official",
+        "Crowd"
+      ],
+      "action_intensity": 4.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 3.62,
+      "mean_luma": 84.8,
+      "motion_score": 43.6,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 2,
+      "start_sec": 13.36,
+      "end_sec": 19.69,
+      "summary": "[SETUP: Powering the Spire] The commander inserts the glowing energy core into the city reactor, activating the power grid.",
+      "characters": [
+        "Hero",
+        "Crowd"
+      ],
+      "action_intensity": 5.4,
+      "funny_score": 1.0,
+      "audio_energy_score": 3.84,
+      "mean_luma": 143.3,
+      "motion_score": 22.9,
+      "is_filler": false,
+      "matched_crux_ids": [
+        1
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 3,
+      "start_sec": 19.69,
+      "end_sec": 23.86,
+      "summary": "[SETUP: Powering the Spire] The commander inserts the glowing energy core into the city reactor, activating the power grid.",
+      "characters": [
+        "Hero",
+        "Crowd"
+      ],
+      "action_intensity": 5.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.29,
+      "mean_luma": 139.8,
+      "motion_score": 9.12,
+      "is_filler": false,
+      "matched_crux_ids": [
+        1
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 4,
+      "start_sec": 23.86,
+      "end_sec": 31.74,
+      "summary": "The city official pins a hero badge on the commander's jacket as the crowd celebrates the powering of the city.",
+      "characters": [
+        "Red-Haired Commander",
+        "City Official",
+        "Crowd"
+      ],
+      "action_intensity": 2.6,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.5,
+      "mean_luma": 161.3,
+      "motion_score": 52.52,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 5,
+      "start_sec": 31.74,
+      "end_sec": 36.41,
+      "summary": "[ANTAGONIST_MISCHIEF: Rogue Ambush Setup] A hooded rogue and his henchmen arrive on flying vehicles above the plaza to ambush the ceremony.",
+      "characters": [
+        "Hooded Thief"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.06,
+      "mean_luma": 138.0,
+      "motion_score": 29.28,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 6,
+      "start_sec": 36.41,
+      "end_sec": 41.75,
+      "summary": "[ANTAGONIST_MISCHIEF: Rogue Ambush Setup] A hooded rogue and his henchmen arrive on flying vehicles above the plaza to ambush the ceremony.",
+      "characters": [
+        "Hooded Thief"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 3.91,
+      "mean_luma": 132.8,
+      "motion_score": 41.2,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 7,
+      "start_sec": 41.75,
+      "end_sec": 46.59,
+      "summary": "[INCITING_OFFENSE: Theft of the Energy Core] The hooded thief drops smoke canisters, leaps to the reactor spire, and steals the glowing core.",
+      "characters": [
+        "Hooded Thief",
+        "Hero",
+        "Crowd"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.94,
+      "mean_luma": 171.2,
+      "motion_score": 52.75,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2,
+        3
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 8,
+      "start_sec": 46.59,
+      "end_sec": 50.09,
+      "summary": "[INCITING_OFFENSE: Theft of the Energy Core] The hooded thief drops smoke canisters, leaps to the reactor spire, and steals the glowing core.",
+      "characters": [
+        "Hooded Thief",
+        "Hero",
+        "Crowd"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 3.0,
+      "mean_luma": 155.4,
+      "motion_score": 10.16,
+      "is_filler": false,
+      "matched_crux_ids": [
+        3
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 9,
+      "start_sec": 50.09,
+      "end_sec": 57.68,
+      "summary": "[INCITING_OFFENSE: Theft of the Energy Core] The hooded thief drops smoke canisters, leaps to the reactor spire, and steals the glowing core.",
+      "characters": [
+        "Hooded Thief",
+        "Hero",
+        "Crowd"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.14,
+      "mean_luma": 151.1,
+      "motion_score": 56.12,
+      "is_filler": false,
+      "matched_crux_ids": [
+        3
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 10,
+      "start_sec": 57.68,
+      "end_sec": 62.73,
+      "summary": "[INCITING_OFFENSE: Theft of the Energy Core] The hooded thief drops smoke canisters, leaps to the reactor spire, and steals the glowing core.",
+      "characters": [
+        "Hooded Thief",
+        "Hero",
+        "Crowd"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.38,
+      "mean_luma": 141.4,
+      "motion_score": 40.19,
+      "is_filler": false,
+      "matched_crux_ids": [
+        3
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 11,
+      "start_sec": 62.73,
+      "end_sec": 67.07,
+      "summary": "As the smoke clears, the red-haired commander realizes the core has been stolen, while air patrol jets launch to pursue the thief.",
+      "characters": [
+        "Red-Haired Commander",
+        "Hooded Thief"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.03,
+      "mean_luma": 132.7,
+      "motion_score": 64.06,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 12,
+      "start_sec": 67.07,
+      "end_sec": 71.7,
+      "summary": "As the smoke clears, the red-haired commander realizes the core has been stolen, while air patrol jets launch to pursue the thief.",
+      "characters": [
+        "Red-Haired Commander",
+        "Hooded Thief"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.0,
+      "mean_luma": 181.8,
+      "motion_score": 25.29,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 13,
+      "start_sec": 71.7,
+      "end_sec": 77.12,
+      "summary": "[ACTION_SETPIECE: High-Skies Jet Pursuit] The hero launches in a red fighter jet to chase down the fleeing airborne rogue above the clouds.",
+      "characters": [
+        "Hero",
+        "Hooded Thief"
+      ],
+      "action_intensity": 10.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.48,
+      "mean_luma": 147.9,
+      "motion_score": 38.64,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 14,
+      "start_sec": 77.12,
+      "end_sec": 82.25,
+      "summary": "[ACTION_SETPIECE: High-Skies Jet Pursuit] The hero launches in a red fighter jet to chase down the fleeing airborne rogue above the clouds.",
+      "characters": [
+        "Hero",
+        "Hooded Thief"
+      ],
+      "action_intensity": 10.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.42,
+      "mean_luma": 183.4,
+      "motion_score": 35.32,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 15,
+      "start_sec": 82.25,
+      "end_sec": 86.34,
+      "summary": "[ACTION_SETPIECE: High-Skies Jet Pursuit] The hero launches in a red fighter jet to chase down the fleeing airborne rogue above the clouds.",
+      "characters": [
+        "Hero",
+        "Hooded Thief"
+      ],
+      "action_intensity": 10.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 7.17,
+      "mean_luma": 174.3,
+      "motion_score": 30.8,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 16,
+      "start_sec": 86.34,
+      "end_sec": 90.09,
+      "summary": "[ACTION_SETPIECE: Storm Airship Infiltration] The hero drops onto the wet outer hull of a giant enemy airship during lightning bursts.",
+      "characters": [
+        "Hero"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.26,
+      "mean_luma": 75.4,
+      "motion_score": 61.1,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 17,
+      "start_sec": 90.09,
+      "end_sec": 98.89,
+      "summary": "[ACTION_SETPIECE: Storm Airship Infiltration] The hero drops onto the wet outer hull of a giant enemy airship during lightning bursts.",
+      "characters": [
+        "Hero"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.38,
+      "mean_luma": 66.1,
+      "motion_score": 22.95,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 18,
+      "start_sec": 98.89,
+      "end_sec": 102.48,
+      "summary": "[ACTION_SETPIECE: Storm Airship Infiltration] The hero drops onto the wet outer hull of a giant enemy airship during lightning bursts.",
+      "characters": [
+        "Hero",
+        "Fallen Comrade",
+        "Red-Haired Villain"
+      ],
+      "action_intensity": 9.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 6.54,
+      "mean_luma": 37.9,
+      "motion_score": 4.24,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5,
+        6
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 19,
+      "start_sec": 102.48,
+      "end_sec": 108.32,
+      "summary": "[EMOTIONAL_TURN: Mourning the Fallen Comrade] The hero kneels beside his fallen ally on the rainy deck as the red-haired villain watches on.",
+      "characters": [
+        "Hero",
+        "Fallen Comrade",
+        "Red-Haired Villain"
+      ],
+      "action_intensity": 5.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.01,
+      "mean_luma": 89.2,
+      "motion_score": 43.22,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 20,
+      "start_sec": 108.32,
+      "end_sec": 112.0,
+      "summary": "[EMOTIONAL_TURN: Mourning the Fallen Comrade] The hero kneels beside his fallen ally on the rainy deck as the red-haired villain watches on.",
+      "characters": [
+        "Hero",
+        "Fallen Comrade",
+        "Red-Haired Villain"
+      ],
+      "action_intensity": 5.1,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.11,
+      "mean_luma": 86.5,
+      "motion_score": 36.51,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 21,
+      "start_sec": 112.0,
+      "end_sec": 115.58,
+      "summary": "The hero walks across a barren desert carrying a glowing yellow core, returning to a hopeful crowd of villagers and their elder.",
+      "characters": [
+        "Hero",
+        "Elder Woman",
+        "Villagers"
+      ],
+      "action_intensity": 3.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.37,
+      "mean_luma": 152.7,
+      "motion_score": 30.2,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 22,
+      "start_sec": 115.58,
+      "end_sec": 119.83,
+      "summary": "[PREPARATION_SETUP: Return to the Barren Village] The hero walks across a vast desert carrying the yellow core back to his elder and villagers.",
+      "characters": [
+        "Hero",
+        "Village Elder"
+      ],
+      "action_intensity": 4.5,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.11,
+      "mean_luma": 118.4,
+      "motion_score": 44.27,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 23,
+      "start_sec": 119.83,
+      "end_sec": 126.08,
+      "summary": "[PREPARATION_SETUP: Return to the Barren Village] The hero walks across a vast desert carrying the yellow core back to his elder and villagers.",
+      "characters": [
+        "Hero",
+        "Village Elder"
+      ],
+      "action_intensity": 4.5,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.25,
+      "mean_luma": 138.4,
+      "motion_score": 18.47,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 24,
+      "start_sec": 126.08,
+      "end_sec": 129.84,
+      "summary": "The hero and elder place the glowing core into the ancient stone tree, triggering a massive restoration of water, greenery, and plant life.",
+      "characters": [
+        "Hero",
+        "Elder Woman"
+      ],
+      "action_intensity": 6.0,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.06,
+      "mean_luma": 121.0,
+      "motion_score": 49.97,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 25,
+      "start_sec": 129.84,
+      "end_sec": 136.47,
+      "summary": "[RESOLUTION_PAYOFF: Restoring the Sacred Tree] The hero and elder place the core into the colossal stone tree, turning the desert into a lush green oasis.",
+      "characters": [
+        "Hero",
+        "Village Elder"
+      ],
+      "action_intensity": 6.1,
+      "funny_score": 1.0,
+      "audio_energy_score": 4.87,
+      "mean_luma": 137.8,
+      "motion_score": 57.72,
+      "is_filler": false,
+      "matched_crux_ids": [
+        8
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 26,
+      "start_sec": 136.47,
+      "end_sec": 143.1,
+      "summary": "[RESOLUTION_PAYOFF: Restoring the Sacred Tree] The hero and elder place the core into the colossal stone tree, turning the desert into a lush green oasis.",
+      "characters": [
+        "Hero",
+        "Village Elder"
+      ],
+      "action_intensity": 6.1,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.59,
+      "mean_luma": 130.9,
+      "motion_score": 20.17,
+      "is_filler": false,
+      "matched_crux_ids": [
+        8
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 27,
+      "start_sec": 143.1,
+      "end_sec": 153.5,
+      "summary": "The title card HERO displays, leading into end credits featuring animated Grease Pencil artwork silhouettes.",
+      "characters": [],
+      "action_intensity": 1.8,
+      "funny_score": 1.0,
+      "audio_energy_score": 5.01,
+      "mean_luma": 4.3,
+      "motion_score": 7.46,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "dialogue_excerpt": ""
+    }
+  ],
+  "crux_moments": [
+    {
+      "crux_id": 1,
+      "start_sec": 13.36,
+      "end_sec": 23.86,
+      "category": "setup",
+      "title": "Powering the Spire",
+      "what_happens": "The commander inserts the glowing energy core into the city reactor, activating the power grid.",
+      "characters_involved": [
+        "Hero",
+        "Crowd"
+      ],
+      "cause": "The city needed its central core inserted to initiate main power systems.",
+      "effect": "The metropolis lights up and the crowd celebrates.",
+      "peak_moment_sec": 20.0,
+      "importance_score": 8,
+      "funny_score": 1,
+      "action_score": 5,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 2,
+      "start_sec": 34.09,
+      "end_sec": 44.59,
+      "category": "antagonist_mischief",
+      "title": "Rogue Ambush Setup",
+      "what_happens": "A hooded rogue and his henchmen arrive on flying vehicles above the plaza to ambush the ceremony.",
+      "characters_involved": [
+        "Hooded Thief"
+      ],
+      "cause": "The rogue targets the glowing energy core during the public celebration.",
+      "effect": "The villains position themselves to drop smoke bombs onto the crowd below.",
+      "peak_moment_sec": 40.0,
+      "importance_score": 7,
+      "funny_score": 1,
+      "action_score": 6,
+      "must_include": true,
+      "recommended_min_sec": 5.0
+    },
+    {
+      "crux_id": 3,
+      "start_sec": 44.59,
+      "end_sec": 60.35,
+      "category": "inciting_offense",
+      "title": "Theft of the Energy Core",
+      "what_happens": "The hooded thief drops smoke canisters, leaps to the reactor spire, and steals the glowing core.",
+      "characters_involved": [
+        "Hooded Thief",
+        "Hero",
+        "Crowd"
+      ],
+      "cause": "The rogue creates chaotic cover with smoke bombs to reach the core undetected.",
+      "effect": "The central spire powers down and the city plunges into crisis.",
+      "peak_moment_sec": 56.0,
+      "importance_score": 10,
+      "funny_score": 1,
+      "action_score": 9,
+      "must_include": true,
+      "recommended_min_sec": 8.0
+    },
+    {
+      "crux_id": 4,
+      "start_sec": 71.7,
+      "end_sec": 86.34,
+      "category": "action_setpiece",
+      "title": "High-Skies Jet Pursuit",
+      "what_happens": "The hero launches in a red fighter jet to chase down the fleeing airborne rogue above the clouds.",
+      "characters_involved": [
+        "Hero",
+        "Hooded Thief"
+      ],
+      "cause": "The hero must catch the rogue before he escapes with the energy core.",
+      "effect": "The dogfight shifts into a dark, stormy airspace over enemy territory.",
+      "peak_moment_sec": 80.0,
+      "importance_score": 9,
+      "funny_score": 1,
+      "action_score": 10,
+      "must_include": true,
+      "recommended_min_sec": 8.0
+    },
+    {
+      "crux_id": 5,
+      "start_sec": 86.34,
+      "end_sec": 99.85,
+      "category": "action_setpiece",
+      "title": "Storm Airship Infiltration",
+      "what_happens": "The hero drops onto the wet outer hull of a giant enemy airship during lightning bursts.",
+      "characters_involved": [
+        "Hero"
+      ],
+      "cause": "The hero pursues the thief onto the main enemy fortress platform.",
+      "effect": "He breaches the outer deck to reclaim the core.",
+      "peak_moment_sec": 94.0,
+      "importance_score": 8,
+      "funny_score": 1,
+      "action_score": 9,
+      "must_include": true,
+      "recommended_min_sec": 7.0
+    },
+    {
+      "crux_id": 6,
+      "start_sec": 101.5,
+      "end_sec": 112.0,
+      "category": "emotional_turn",
+      "title": "Mourning the Fallen Comrade",
+      "what_happens": "The hero kneels beside his fallen ally on the rainy deck as the red-haired villain watches on.",
+      "characters_involved": [
+        "Hero",
+        "Fallen Comrade",
+        "Red-Haired Villain"
+      ],
+      "cause": "Fierce combat on the airship cost the life of the hero's partner.",
+      "effect": "The hero secures the core and vows to complete the mission to honor the loss.",
+      "peak_moment_sec": 107.0,
+      "importance_score": 9,
+      "funny_score": 1,
+      "action_score": 2,
+      "must_include": true,
+      "recommended_min_sec": 6.0
+    },
+    {
+      "crux_id": 7,
+      "start_sec": 115.58,
+      "end_sec": 126.08,
+      "category": "preparation_setup",
+      "title": "Return to the Barren Village",
+      "what_happens": "The hero walks across a vast desert carrying the yellow core back to his elder and villagers.",
+      "characters_involved": [
+        "Hero",
+        "Village Elder"
+      ],
+      "cause": "The hero escaped the airship battle with the core intact.",
+      "effect": "The hopeful villagers gather around the ancient sacred tree structure.",
+      "peak_moment_sec": 120.0,
+      "importance_score": 7,
+      "funny_score": 1,
+      "action_score": 3,
+      "must_include": true,
+      "recommended_min_sec": 5.0
+    },
+    {
+      "crux_id": 8,
+      "start_sec": 132.6,
+      "end_sec": 143.1,
+      "category": "resolution_payoff",
+      "title": "Restoring the Sacred Tree",
+      "what_happens": "The hero and elder place the core into the colossal stone tree, turning the desert into a lush green oasis.",
+      "characters_involved": [
+        "Hero",
+        "Village Elder"
+      ],
+      "cause": "The glowing core energy is integrated into the ancient environmental mechanism.",
+      "effect": "Waterfalls burst forth and vibrant plant life instantly restores the wasteland.",
+      "peak_moment_sec": 135.0,
+      "importance_score": 10,
+      "funny_score": 1,
+      "action_score": 5,
+      "must_include": true,
+      "recommended_min_sec": 10.0
+    }
+  ],
+  "causal_chain": [
+    "The energy core is inserted into the city spire -> The futuristic metropolis powers up during a grand public ceremony.",
+    "A hooded rogue drops smoke grenades into the crowd -> The rogue plucks the energy core from the reactor spire.",
+    "The energy core is stolen -> The hero launches in a fighter jet to pursue the thief into the storm clouds.",
+    "The chase reaches high altitudes -> The hero infiltrates the enemy airship amidst a dangerous lightning storm.",
+    "A battle ensues on the rainy airship deck -> The hero's comrade falls, but the hero secures the energy core.",
+    "The hero retrieves the glowing core -> He returns across the desert to his desperate home village.",
+    "The hero and elder insert the core into the ancient tree mechanism -> The barren desert transforms into a flourishing lush sanctuary with waterfalls."
+  ],
+  "main_twists": [
+    "The stolen city power core was actually the missing life-force needed to revive the hero's dying desert homeland."
+  ],
+  "recommended_parts": 2,
+  "must_include_coverage_pct": 100.0,
+  "setup": {
+    "role": "setup",
+    "start_sec": 13.4,
+    "end_sec": 23.9,
+    "description": "The commander inserts the glowing energy core into the city reactor, powering up the futuristic metropolis.",
+    "emotional_tone": "triumphant",
+    "is_mandatory": true
+  },
+  "inciting_incident": {
+    "role": "inciting_incident",
+    "start_sec": 44.6,
+    "end_sec": 60.4,
+    "description": "A hooded rogue drops smoke canisters onto the celebration and steals the glowing energy core from the spire.",
+    "emotional_tone": "shocking",
+    "is_mandatory": true
+  },
+  "rising_action": [
+    {
+      "role": "rising_action",
+      "start_sec": 71.7,
+      "end_sec": 86.3,
+      "description": "The hero launches in a red fighter jet to chase down the fleeing rogue through stormy clouds.",
+      "emotional_tone": "intense",
+      "is_mandatory": true
+    },
+    {
+      "role": "rising_action",
+      "start_sec": 86.3,
+      "end_sec": 101.5,
+      "description": "The hero drops onto the rainy hull of a giant enemy airship during lightning bursts to recover the core.",
+      "emotional_tone": "thrilling",
+      "is_mandatory": true
+    }
+  ],
+  "turning_point_cliffhanger": {
+    "role": "turning_point_cliffhanger",
+    "start_sec": 101.5,
+    "end_sec": 112.0,
+    "description": "The hero kneels beside his fallen comrade on the airship deck before securing the glowing core.",
+    "emotional_tone": "somber",
+    "is_mandatory": true
+  },
+  "climax": {
+    "role": "climax",
+    "start_sec": 112.0,
+    "end_sec": 126.1,
+    "description": "The hero journeys across the desolate desert carrying the energy core back to his ancient village.",
+    "emotional_tone": "hopeful",
+    "is_mandatory": true
+  },
+  "resolution_payoff": {
+    "role": "resolution_payoff",
+    "start_sec": 126.1,
+    "end_sec": 143.1,
+    "description": "The hero and elder place the energy core into the sacred tree, transforming the desert into a lush paradise with waterfalls.",
+    "emotional_tone": "awe-inspiring",
+    "is_mandatory": true
+  },
+  "part_plans": [
+    {
+      "part_number": 1,
+      "total_parts": 1,
+      "top_headline": "RESTORING THE SACRED CORE",
+      "act_goal": "Retrieve the stolen power core from airborne rogues and use it to revive a dying desert homeland.",
+      "kiko_viral_hook": {
+        "hook_text": "He stole the city core to save his home",
+        "hook_visual_clip_start": 77.1,
+        "hook_visual_clip_end": 79.5,
+        "kiko_emotion_state": "hyped",
+        "hook_duration_sec": 2.4
+      },
+      "ordered_clips": [
+        {
+          "clip_id": 1,
+          "role": "setup",
+          "src_start_sec": 13.4,
+          "src_end_sec": 21.9,
+          "visual_description": "The commander inserts the glowing core into the reactor spire, illuminating the grand city.",
+          "story_purpose": "Establish the vital importance and activation of the glowing energy core.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            1
+          ],
+          "peak_moment_sec": 20.0,
+          "funny_score": 1.0,
+          "action_score": 5.0
+        },
+        {
+          "clip_id": 2,
+          "role": "rising_action",
+          "src_start_sec": 31.7,
+          "src_end_sec": 44.6,
+          "visual_description": "A hooded rogue and his flying henchmen hover over the crowd preparing an ambush.",
+          "story_purpose": "Show the villains positioning themselves right above the ceremony.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            2
+          ],
+          "peak_moment_sec": 40.0,
+          "funny_score": 1.0,
+          "action_score": 6.0
+        },
+        {
+          "clip_id": 3,
+          "role": "inciting_incident",
+          "src_start_sec": 44.6,
+          "src_end_sec": 60.35,
+          "visual_description": "Smoke bombs blind the plaza while the rogue snatches the energy core from the spire.",
+          "story_purpose": "Deliver the inciting incident where the main power core is stolen.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            3
+          ],
+          "peak_moment_sec": 56.0,
+          "funny_score": 1.0,
+          "action_score": 9.0
+        },
+        {
+          "clip_id": 4,
+          "role": "rising_action",
+          "src_start_sec": 71.7,
+          "src_end_sec": 86.3,
+          "visual_description": "The hero pilots a sleek red fighter jet into heavy stormy clouds chasing the rogue.",
+          "story_purpose": "Begin the high-stakes aerial dogfight pursuit.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            4
+          ],
+          "peak_moment_sec": 80.0,
+          "funny_score": 1.0,
+          "action_score": 10.0
+        },
+        {
+          "clip_id": 5,
+          "role": "rising_action",
+          "src_start_sec": 86.3,
+          "src_end_sec": 101.5,
+          "visual_description": "The hero lands on the slick rainy hull of the enemy airship amidst lightning bursts.",
+          "story_purpose": "Infiltrate the enemy floating warship to confront the thief.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            5
+          ],
+          "peak_moment_sec": 94.0,
+          "funny_score": 1.0,
+          "action_score": 9.0
+        },
+        {
+          "clip_id": 6,
+          "role": "turning_point_cliffhanger",
+          "src_start_sec": 101.5,
+          "src_end_sec": 112.0,
+          "visual_description": "The hero mourns his fallen comrade on the deck before successfully reclaiming the core.",
+          "story_purpose": "Provide the emotional sacrifice driving the hero's ultimate resolution.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            6
+          ],
+          "peak_moment_sec": 107.0,
+          "funny_score": 1.0,
+          "action_score": 2.0
+        },
+        {
+          "clip_id": 7,
+          "role": "rising_action",
+          "src_start_sec": 112.0,
+          "src_end_sec": 126.1,
+          "visual_description": "The hero treks across the barren desert bringing the glowing core back to his home village.",
+          "story_purpose": "Show the hero returning the stolen core to his true destination.",
+          "allow_impact_pause": false,
+          "crux_ids": [
+            7
+          ],
+          "peak_moment_sec": 120.0,
+          "funny_score": 1.0,
+          "action_score": 4.0
+        },
+        {
+          "clip_id": 8,
+          "role": "resolution_payoff",
+          "src_start_sec": 126.1,
+          "src_end_sec": 143.1,
+          "visual_description": "The core is slotted into the ancient tree mechanism, instantly turning the desert into a lush green oasis.",
+          "story_purpose": "Deliver the breathtaking final resolution payoff twist.",
+          "allow_impact_pause": true,
+          "crux_ids": [
+            8
+          ],
+          "peak_moment_sec": 135.0,
+          "funny_score": 1.0,
+          "action_score": 6.0
+        }
+      ],
+      "cliffhanger_or_payoff_summary": "The stolen core activates the ancient tree, bringing vibrant greenery and rushing water to restore the barren wasteland.",
+      "verified_callout_badge": "WAS THE STEALING JUSTIFIED?",
+      "callout_trigger_role": "resolution_payoff"
+    }
+  ]
+}

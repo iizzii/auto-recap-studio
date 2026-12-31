@@ -1,0 +1,21 @@
+{
+  "video_duration_sec": 236.66,
+  "story_start_sec": 8.0,
+  "story_end_sec": 153.5,
+  "credits_start_sec": 154.0,
+  "has_post_credits_scene": false,
+  "post_credits_range": null,
+  "detection_method": "visual_plus_vlm",
+  "signals": {
+    "head_samples_checked": 19,
+    "tail_samples_checked": 42,
+    "tail_credit_hits": 6,
+    "tail_scroll_hits": 0,
+    "visual_story_start_sec": 8.0,
+    "visual_credits_start_sec": 225.83,
+    "vlm_story_start_sec": 8.0,
+    "vlm_story_end_sec": 153.5,
+    "vlm_credits_start_sec": 154.0,
+    "vlm_reason": "The narrative story begins at 00:08 (8.0s) after the title card 'HERO'. The story ends and the closing credits roll (featuring side-by-side production process footage and scrolling crew credits) begins at 02:34 (154.0s). There is no post-credits narrative scene."
+  }
+}

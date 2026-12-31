@@ -1,0 +1,846 @@
+{
+  "base_slug": "hero_blender_grease_pencil_sho",
+  "scene_cuts_sec": [
+    13.76,
+    19.69,
+    23.86,
+    31.74,
+    34.66,
+    36.41,
+    41.75,
+    44.59,
+    46.59,
+    50.09,
+    52.39,
+    57.68,
+    60.35,
+    62.73,
+    65.9,
+    67.07,
+    71.7,
+    73.53,
+    74.95,
+    77.12,
+    82.25,
+    84.21,
+    86.34,
+    87.5,
+    88.38,
+    90.09,
+    91.26,
+    98.89,
+    99.85,
+    102.48,
+    103.94,
+    105.23,
+    108.32,
+    114.49,
+    117.41,
+    119.83,
+    126.08,
+    128.79,
+    129.84,
+    131.13,
+    143.1,
+    152.94
+  ],
+  "scenes": [
+    {
+      "scene_id": 1,
+      "start_sec": 8.0,
+      "end_sec": 13.36,
+      "duration_sec": 5.36,
+      "mean_luma": 84.8,
+      "motion_score": 43.6,
+      "peak_motion_sec": 10.68,
+      "audio_peak_db": -35.3,
+      "audio_energy_score": 3.62,
+      "peak_audio_sec": 13.25,
+      "funny_score": 1.0,
+      "action_score": 4.0,
+      "story_importance": 2.5,
+      "composite_score": 3.18,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 8.0,
+      "best_window_end_sec": 13.36,
+      "summary": "The red-haired commander walks up the steps and inserts the glowing energy core into the city's power spire, activating a light beam that powers up the entire city.",
+      "characters": [
+        "Red-Haired Commander",
+        "City Official",
+        "Crowd"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 2,
+      "start_sec": 13.36,
+      "end_sec": 19.69,
+      "duration_sec": 6.33,
+      "mean_luma": 143.3,
+      "motion_score": 22.9,
+      "peak_motion_sec": 18.11,
+      "audio_peak_db": -32.6,
+      "audio_energy_score": 3.84,
+      "peak_audio_sec": 18.25,
+      "funny_score": 1.0,
+      "action_score": 5.0,
+      "story_importance": 8.0,
+      "composite_score": 5.37,
+      "is_filler": false,
+      "matched_crux_ids": [
+        1
+      ],
+      "best_window_start_sec": 13.36,
+      "best_window_end_sec": 23.86,
+      "summary": "[SETUP: Powering the Spire] The commander inserts the glowing energy core into the city reactor, activating the power grid.",
+      "characters": [
+        "Hero",
+        "Crowd"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 3,
+      "start_sec": 19.69,
+      "end_sec": 23.86,
+      "duration_sec": 4.17,
+      "mean_luma": 139.8,
+      "motion_score": 9.12,
+      "peak_motion_sec": 21.08,
+      "audio_peak_db": -31.1,
+      "audio_energy_score": 4.29,
+      "peak_audio_sec": 21.75,
+      "funny_score": 1.0,
+      "action_score": 5.0,
+      "story_importance": 8.0,
+      "composite_score": 4.93,
+      "is_filler": false,
+      "matched_crux_ids": [
+        1
+      ],
+      "best_window_start_sec": 13.36,
+      "best_window_end_sec": 23.86,
+      "summary": "[SETUP: Powering the Spire] The commander inserts the glowing energy core into the city reactor, activating the power grid.",
+      "characters": [
+        "Hero",
+        "Crowd"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 4,
+      "start_sec": 23.86,
+      "end_sec": 31.74,
+      "duration_sec": 7.88,
+      "mean_luma": 161.3,
+      "motion_score": 52.52,
+      "peak_motion_sec": 29.77,
+      "audio_peak_db": -23.8,
+      "audio_energy_score": 5.5,
+      "peak_audio_sec": 27.25,
+      "funny_score": 1.0,
+      "action_score": 2.0,
+      "story_importance": 2.0,
+      "composite_score": 2.63,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 23.86,
+      "best_window_end_sec": 31.74,
+      "summary": "The city official pins a hero badge on the commander's jacket as the crowd celebrates the powering of the city.",
+      "characters": [
+        "Red-Haired Commander",
+        "City Official",
+        "Crowd"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 5,
+      "start_sec": 31.74,
+      "end_sec": 36.41,
+      "duration_sec": 4.67,
+      "mean_luma": 138.0,
+      "motion_score": 29.28,
+      "peak_motion_sec": 34.85,
+      "audio_peak_db": -23.3,
+      "audio_energy_score": 5.06,
+      "peak_audio_sec": 31.75,
+      "funny_score": 1.0,
+      "action_score": 6.0,
+      "story_importance": 7.0,
+      "composite_score": 5.35,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "best_window_start_sec": 34.09,
+      "best_window_end_sec": 44.59,
+      "summary": "[ANTAGONIST_MISCHIEF: Rogue Ambush Setup] A hooded rogue and his henchmen arrive on flying vehicles above the plaza to ambush the ceremony.",
+      "characters": [
+        "Hooded Thief"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 6,
+      "start_sec": 36.41,
+      "end_sec": 41.75,
+      "duration_sec": 5.34,
+      "mean_luma": 132.8,
+      "motion_score": 41.2,
+      "peak_motion_sec": 39.08,
+      "audio_peak_db": -24.8,
+      "audio_energy_score": 3.91,
+      "peak_audio_sec": 40.25,
+      "funny_score": 1.0,
+      "action_score": 6.0,
+      "story_importance": 7.0,
+      "composite_score": 5.27,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2
+      ],
+      "best_window_start_sec": 34.09,
+      "best_window_end_sec": 44.59,
+      "summary": "[ANTAGONIST_MISCHIEF: Rogue Ambush Setup] A hooded rogue and his henchmen arrive on flying vehicles above the plaza to ambush the ceremony.",
+      "characters": [
+        "Hooded Thief"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 7,
+      "start_sec": 41.75,
+      "end_sec": 46.59,
+      "duration_sec": 4.84,
+      "mean_luma": 171.2,
+      "motion_score": 52.75,
+      "peak_motion_sec": 44.98,
+      "audio_peak_db": -20.9,
+      "audio_energy_score": 4.94,
+      "peak_audio_sec": 42.25,
+      "funny_score": 1.0,
+      "action_score": 9.0,
+      "story_importance": 10.0,
+      "composite_score": 7.15,
+      "is_filler": false,
+      "matched_crux_ids": [
+        2,
+        3
+      ],
+      "best_window_start_sec": 44.59,
+      "best_window_end_sec": 60.35,
+      "summary": "[INCITING_OFFENSE: Theft of the Energy Core] The hooded thief drops smoke canisters, leaps to the reactor spire, and steals the glowing core.",
+      "characters": [
+        "Hooded Thief",
+        "Hero",
+        "Crowd"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 8,
+      "start_sec": 46.59,
+      "end_sec": 50.09,
+      "duration_sec": 3.5,
+      "mean_luma": 155.4,
+      "motion_score": 10.16,
+      "peak_motion_sec": 47.76,
+      "audio_peak_db": -23.6,
+      "audio_energy_score": 3.0,
+      "peak_audio_sec": 46.75,
+      "funny_score": 1.0,
+      "action_score": 9.0,
+      "story_importance": 10.0,
+      "composite_score": 6.58,
+      "is_filler": false,
+      "matched_crux_ids": [
+        3
+      ],
+      "best_window_start_sec": 44.59,
+      "best_window_end_sec": 60.35,
+      "summary": "[INCITING_OFFENSE: Theft of the Energy Core] The hooded thief drops smoke canisters, leaps to the reactor spire, and steals the glowing core.",
+      "characters": [
+        "Hooded Thief",
+        "Hero",
+        "Crowd"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 9,
+      "start_sec": 50.09,
+      "end_sec": 57.68,
+      "duration_sec": 7.59,
+      "mean_luma": 151.1,
+      "motion_score": 56.12,
+      "peak_motion_sec": 55.78,
+      "audio_peak_db": -19.8,
+      "audio_energy_score": 5.14,
+      "peak_audio_sec": 52.75,
+      "funny_score": 1.0,
+      "action_score": 9.0,
+      "story_importance": 10.0,
+      "composite_score": 7.16,
+      "is_filler": false,
+      "matched_crux_ids": [
+        3
+      ],
+      "best_window_start_sec": 44.59,
+      "best_window_end_sec": 60.35,
+      "summary": "[INCITING_OFFENSE: Theft of the Energy Core] The hooded thief drops smoke canisters, leaps to the reactor spire, and steals the glowing core.",
+      "characters": [
+        "Hooded Thief",
+        "Hero",
+        "Crowd"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 10,
+      "start_sec": 57.68,
+      "end_sec": 62.73,
+      "duration_sec": 5.05,
+      "mean_luma": 141.4,
+      "motion_score": 40.19,
+      "peak_motion_sec": 60.2,
+      "audio_peak_db": -16.7,
+      "audio_energy_score": 6.38,
+      "peak_audio_sec": 58.75,
+      "funny_score": 1.0,
+      "action_score": 9.0,
+      "story_importance": 10.0,
+      "composite_score": 7.25,
+      "is_filler": false,
+      "matched_crux_ids": [
+        3
+      ],
+      "best_window_start_sec": 44.59,
+      "best_window_end_sec": 60.35,
+      "summary": "[INCITING_OFFENSE: Theft of the Energy Core] The hooded thief drops smoke canisters, leaps to the reactor spire, and steals the glowing core.",
+      "characters": [
+        "Hooded Thief",
+        "Hero",
+        "Crowd"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 11,
+      "start_sec": 62.73,
+      "end_sec": 67.07,
+      "duration_sec": 4.34,
+      "mean_luma": 132.7,
+      "motion_score": 64.06,
+      "peak_motion_sec": 65.62,
+      "audio_peak_db": -18.5,
+      "audio_energy_score": 4.03,
+      "peak_audio_sec": 64.25,
+      "funny_score": 1.0,
+      "action_score": 6.0,
+      "story_importance": 3.5,
+      "composite_score": 4.06,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 62.73,
+      "best_window_end_sec": 67.07,
+      "summary": "As the smoke clears, the red-haired commander realizes the core has been stolen, while air patrol jets launch to pursue the thief.",
+      "characters": [
+        "Red-Haired Commander",
+        "Hooded Thief"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 12,
+      "start_sec": 67.07,
+      "end_sec": 71.7,
+      "duration_sec": 4.63,
+      "mean_luma": 181.8,
+      "motion_score": 25.29,
+      "peak_motion_sec": 68.61,
+      "audio_peak_db": -14.1,
+      "audio_energy_score": 6.0,
+      "peak_audio_sec": 70.25,
+      "funny_score": 1.0,
+      "action_score": 6.0,
+      "story_importance": 3.5,
+      "composite_score": 4.19,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 67.07,
+      "best_window_end_sec": 71.7,
+      "summary": "As the smoke clears, the red-haired commander realizes the core has been stolen, while air patrol jets launch to pursue the thief.",
+      "characters": [
+        "Red-Haired Commander",
+        "Hooded Thief"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 13,
+      "start_sec": 71.7,
+      "end_sec": 77.12,
+      "duration_sec": 5.42,
+      "mean_luma": 147.9,
+      "motion_score": 38.64,
+      "peak_motion_sec": 75.77,
+      "audio_peak_db": -12.5,
+      "audio_energy_score": 6.48,
+      "peak_audio_sec": 75.25,
+      "funny_score": 1.0,
+      "action_score": 10.0,
+      "story_importance": 9.0,
+      "composite_score": 7.15,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "best_window_start_sec": 71.7,
+      "best_window_end_sec": 86.34,
+      "summary": "[ACTION_SETPIECE: High-Skies Jet Pursuit] The hero launches in a red fighter jet to chase down the fleeing airborne rogue above the clouds.",
+      "characters": [
+        "Hero",
+        "Hooded Thief"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 14,
+      "start_sec": 77.12,
+      "end_sec": 82.25,
+      "duration_sec": 5.13,
+      "mean_luma": 183.4,
+      "motion_score": 35.32,
+      "peak_motion_sec": 80.97,
+      "audio_peak_db": -15.7,
+      "audio_energy_score": 4.42,
+      "peak_audio_sec": 79.75,
+      "funny_score": 1.0,
+      "action_score": 10.0,
+      "story_importance": 9.0,
+      "composite_score": 7.01,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "best_window_start_sec": 71.7,
+      "best_window_end_sec": 86.34,
+      "summary": "[ACTION_SETPIECE: High-Skies Jet Pursuit] The hero launches in a red fighter jet to chase down the fleeing airborne rogue above the clouds.",
+      "characters": [
+        "Hero",
+        "Hooded Thief"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 15,
+      "start_sec": 82.25,
+      "end_sec": 86.34,
+      "duration_sec": 4.09,
+      "mean_luma": 174.3,
+      "motion_score": 30.8,
+      "peak_motion_sec": 83.61,
+      "audio_peak_db": -11.0,
+      "audio_energy_score": 7.17,
+      "peak_audio_sec": 86.25,
+      "funny_score": 1.0,
+      "action_score": 10.0,
+      "story_importance": 9.0,
+      "composite_score": 7.2,
+      "is_filler": false,
+      "matched_crux_ids": [
+        4
+      ],
+      "best_window_start_sec": 71.7,
+      "best_window_end_sec": 86.34,
+      "summary": "[ACTION_SETPIECE: High-Skies Jet Pursuit] The hero launches in a red fighter jet to chase down the fleeing airborne rogue above the clouds.",
+      "characters": [
+        "Hero",
+        "Hooded Thief"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 16,
+      "start_sec": 86.34,
+      "end_sec": 90.09,
+      "duration_sec": 3.75,
+      "mean_luma": 75.4,
+      "motion_score": 61.1,
+      "peak_motion_sec": 87.59,
+      "audio_peak_db": -13.6,
+      "audio_energy_score": 5.26,
+      "peak_audio_sec": 86.75,
+      "funny_score": 1.0,
+      "action_score": 9.0,
+      "story_importance": 8.0,
+      "composite_score": 6.47,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "best_window_start_sec": 86.34,
+      "best_window_end_sec": 99.85,
+      "summary": "[ACTION_SETPIECE: Storm Airship Infiltration] The hero drops onto the wet outer hull of a giant enemy airship during lightning bursts.",
+      "characters": [
+        "Hero"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 17,
+      "start_sec": 90.09,
+      "end_sec": 98.89,
+      "duration_sec": 8.8,
+      "mean_luma": 66.1,
+      "motion_score": 22.95,
+      "peak_motion_sec": 92.29,
+      "audio_peak_db": -14.7,
+      "audio_energy_score": 5.38,
+      "peak_audio_sec": 98.75,
+      "funny_score": 1.0,
+      "action_score": 9.0,
+      "story_importance": 8.0,
+      "composite_score": 6.48,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5
+      ],
+      "best_window_start_sec": 86.34,
+      "best_window_end_sec": 99.85,
+      "summary": "[ACTION_SETPIECE: Storm Airship Infiltration] The hero drops onto the wet outer hull of a giant enemy airship during lightning bursts.",
+      "characters": [
+        "Hero"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 18,
+      "start_sec": 98.89,
+      "end_sec": 102.48,
+      "duration_sec": 3.59,
+      "mean_luma": 37.9,
+      "motion_score": 4.24,
+      "peak_motion_sec": 101.28,
+      "audio_peak_db": -12.8,
+      "audio_energy_score": 6.54,
+      "peak_audio_sec": 101.75,
+      "funny_score": 1.0,
+      "action_score": 9.0,
+      "story_importance": 9.0,
+      "composite_score": 6.26,
+      "is_filler": false,
+      "matched_crux_ids": [
+        5,
+        6
+      ],
+      "best_window_start_sec": 86.34,
+      "best_window_end_sec": 99.85,
+      "summary": "[ACTION_SETPIECE: Storm Airship Infiltration] The hero drops onto the wet outer hull of a giant enemy airship during lightning bursts.",
+      "characters": [
+        "Hero",
+        "Fallen Comrade",
+        "Red-Haired Villain"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 19,
+      "start_sec": 102.48,
+      "end_sec": 108.32,
+      "duration_sec": 5.84,
+      "mean_luma": 89.2,
+      "motion_score": 43.22,
+      "peak_motion_sec": 105.4,
+      "audio_peak_db": -15.5,
+      "audio_energy_score": 5.01,
+      "peak_audio_sec": 104.25,
+      "funny_score": 1.0,
+      "action_score": 2.0,
+      "story_importance": 9.0,
+      "composite_score": 5.05,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6
+      ],
+      "best_window_start_sec": 101.5,
+      "best_window_end_sec": 112.0,
+      "summary": "[EMOTIONAL_TURN: Mourning the Fallen Comrade] The hero kneels beside his fallen ally on the rainy deck as the red-haired villain watches on.",
+      "characters": [
+        "Hero",
+        "Fallen Comrade",
+        "Red-Haired Villain"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 20,
+      "start_sec": 108.32,
+      "end_sec": 112.0,
+      "duration_sec": 3.68,
+      "mean_luma": 86.5,
+      "motion_score": 36.51,
+      "peak_motion_sec": 110.77,
+      "audio_peak_db": -16.5,
+      "audio_energy_score": 5.11,
+      "peak_audio_sec": 110.25,
+      "funny_score": 1.0,
+      "action_score": 2.0,
+      "story_importance": 9.0,
+      "composite_score": 5.06,
+      "is_filler": false,
+      "matched_crux_ids": [
+        6
+      ],
+      "best_window_start_sec": 101.5,
+      "best_window_end_sec": 112.0,
+      "summary": "[EMOTIONAL_TURN: Mourning the Fallen Comrade] The hero kneels beside his fallen ally on the rainy deck as the red-haired villain watches on.",
+      "characters": [
+        "Hero",
+        "Fallen Comrade",
+        "Red-Haired Villain"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 21,
+      "start_sec": 112.0,
+      "end_sec": 115.58,
+      "duration_sec": 3.58,
+      "mean_luma": 152.7,
+      "motion_score": 30.2,
+      "peak_motion_sec": 114.39,
+      "audio_peak_db": -17.8,
+      "audio_energy_score": 4.37,
+      "peak_audio_sec": 113.25,
+      "funny_score": 1.0,
+      "action_score": 3.0,
+      "story_importance": 2.0,
+      "composite_score": 2.81,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 112.0,
+      "best_window_end_sec": 115.58,
+      "summary": "The hero walks across a barren desert carrying a glowing yellow core, returning to a hopeful crowd of villagers and their elder.",
+      "characters": [
+        "Hero",
+        "Elder Woman",
+        "Villagers"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 22,
+      "start_sec": 115.58,
+      "end_sec": 119.83,
+      "duration_sec": 4.25,
+      "mean_luma": 118.4,
+      "motion_score": 44.27,
+      "peak_motion_sec": 117.0,
+      "audio_peak_db": -18.5,
+      "audio_energy_score": 4.11,
+      "peak_audio_sec": 115.75,
+      "funny_score": 1.0,
+      "action_score": 3.0,
+      "story_importance": 7.0,
+      "composite_score": 4.54,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "best_window_start_sec": 115.58,
+      "best_window_end_sec": 126.08,
+      "summary": "[PREPARATION_SETUP: Return to the Barren Village] The hero walks across a vast desert carrying the yellow core back to his elder and villagers.",
+      "characters": [
+        "Hero",
+        "Village Elder"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 23,
+      "start_sec": 119.83,
+      "end_sec": 126.08,
+      "duration_sec": 6.25,
+      "mean_luma": 138.4,
+      "motion_score": 18.47,
+      "peak_motion_sec": 124.52,
+      "audio_peak_db": -16.4,
+      "audio_energy_score": 5.25,
+      "peak_audio_sec": 121.75,
+      "funny_score": 1.0,
+      "action_score": 3.0,
+      "story_importance": 7.0,
+      "composite_score": 4.48,
+      "is_filler": false,
+      "matched_crux_ids": [
+        7
+      ],
+      "best_window_start_sec": 115.58,
+      "best_window_end_sec": 126.08,
+      "summary": "[PREPARATION_SETUP: Return to the Barren Village] The hero walks across a vast desert carrying the yellow core back to his elder and villagers.",
+      "characters": [
+        "Hero",
+        "Village Elder"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 24,
+      "start_sec": 126.08,
+      "end_sec": 129.84,
+      "duration_sec": 3.76,
+      "mean_luma": 121.0,
+      "motion_score": 49.97,
+      "peak_motion_sec": 128.59,
+      "audio_peak_db": -16.6,
+      "audio_energy_score": 4.06,
+      "peak_audio_sec": 128.25,
+      "funny_score": 1.0,
+      "action_score": 6.0,
+      "story_importance": 3.5,
+      "composite_score": 4.06,
+      "is_filler": false,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 126.08,
+      "best_window_end_sec": 129.84,
+      "summary": "The hero and elder place the glowing core into the ancient stone tree, triggering a massive restoration of water, greenery, and plant life.",
+      "characters": [
+        "Hero",
+        "Elder Woman"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 25,
+      "start_sec": 129.84,
+      "end_sec": 136.47,
+      "duration_sec": 6.63,
+      "mean_luma": 137.8,
+      "motion_score": 57.72,
+      "peak_motion_sec": 131.5,
+      "audio_peak_db": -14.4,
+      "audio_energy_score": 4.87,
+      "peak_audio_sec": 136.25,
+      "funny_score": 1.0,
+      "action_score": 5.0,
+      "story_importance": 10.0,
+      "composite_score": 6.14,
+      "is_filler": false,
+      "matched_crux_ids": [
+        8
+      ],
+      "best_window_start_sec": 132.6,
+      "best_window_end_sec": 143.1,
+      "summary": "[RESOLUTION_PAYOFF: Restoring the Sacred Tree] The hero and elder place the core into the colossal stone tree, turning the desert into a lush green oasis.",
+      "characters": [
+        "Hero",
+        "Village Elder"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 26,
+      "start_sec": 136.47,
+      "end_sec": 143.1,
+      "duration_sec": 6.63,
+      "mean_luma": 130.9,
+      "motion_score": 20.17,
+      "peak_motion_sec": 138.13,
+      "audio_peak_db": -14.7,
+      "audio_energy_score": 5.59,
+      "peak_audio_sec": 142.75,
+      "funny_score": 1.0,
+      "action_score": 5.0,
+      "story_importance": 10.0,
+      "composite_score": 6.12,
+      "is_filler": false,
+      "matched_crux_ids": [
+        8
+      ],
+      "best_window_start_sec": 132.6,
+      "best_window_end_sec": 143.1,
+      "summary": "[RESOLUTION_PAYOFF: Restoring the Sacred Tree] The hero and elder place the core into the colossal stone tree, turning the desert into a lush green oasis.",
+      "characters": [
+        "Hero",
+        "Village Elder"
+      ],
+      "dialogue_excerpt": ""
+    },
+    {
+      "scene_id": 27,
+      "start_sec": 143.1,
+      "end_sec": 153.5,
+      "duration_sec": 10.4,
+      "mean_luma": 4.3,
+      "motion_score": 7.46,
+      "peak_motion_sec": 151.42,
+      "audio_peak_db": -29.2,
+      "audio_energy_score": 5.01,
+      "peak_audio_sec": 151.75,
+      "funny_score": 1.0,
+      "action_score": 1.0,
+      "story_importance": 2.0,
+      "composite_score": 1.82,
+      "is_filler": true,
+      "matched_crux_ids": [],
+      "best_window_start_sec": 143.1,
+      "best_window_end_sec": 153.5,
+      "summary": "The title card HERO displays, leading into end credits featuring animated Grease Pencil artwork silhouettes.",
+      "characters": [],
+      "dialogue_excerpt": ""
+    }
+  ],
+  "top_funny_scene_ids": [],
+  "top_action_scene_ids": [
+    15,
+    13,
+    14,
+    18,
+    10,
+    17,
+    16,
+    9,
+    7,
+    8
+  ],
+  "filler_scene_ids": [
+    27
+  ],
+  "crux_refined_windows": {
+    "1": [
+      13.36,
+      23.86
+    ],
+    "2": [
+      34.09,
+      44.59
+    ],
+    "3": [
+      44.59,
+      60.35
+    ],
+    "4": [
+      71.7,
+      86.34
+    ],
+    "5": [
+      86.34,
+      99.85
+    ],
+    "6": [
+      101.5,
+      112.0
+    ],
+    "7": [
+      115.58,
+      126.08
+    ],
+    "8": [
+      132.6,
+      143.1
+    ]
+  }
+}

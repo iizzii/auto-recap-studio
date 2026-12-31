@@ -550,6 +550,31 @@
       },
       "created_at": "2026-12-30T20:32:28+00:00",
       "updated_at": "2026-12-30T20:32:28+00:00"
+    },
+    {
+      "slug": "hero_blender_grease_pencil_sho",
+      "work_title": "HERO \u2013 Blender Grease Pencil Showcase",
+      "normalized_title": "hero blender grease pencil showcase",
+      "source_id": "",
+      "source_url": "https://video.blender.org/download/web-videos/3eb93cab-79a2-4fd5-a636-d42e5c59ddea-536.mp4",
+      "source_sha256": "80b5120047b6c42dd82ddfe9115172e2b0498cd119cdec60480b4c42508de485",
+      "status": "published_all",
+      "platforms": {
+        "youtube": {
+          "published": true,
+          "url": "https://www.youtube.com/shorts/h2CJWVDlCAA",
+          "published_at": "2026-12-31T20:45:30+00:00",
+          "privacy": null
+        },
+        "instagram": {
+          "published": true,
+          "url": "https://www.instagram.com/reel/DhoHLHtNMDq/",
+          "published_at": "2026-12-31T20:45:30+00:00",
+          "privacy": null
+        }
+      },
+      "created_at": "2026-12-31T20:45:30+00:00",
+      "updated_at": "2026-12-31T20:45:30+00:00"
     }
   ]
 }

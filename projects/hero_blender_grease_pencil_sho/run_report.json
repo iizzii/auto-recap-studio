@@ -1,0 +1,76 @@
+{
+  "slug": "hero_blender_grease_pencil_sho",
+  "status": "success",
+  "exit_code": 0,
+  "stages_completed": [
+    "rights_guard",
+    "source_fetcher",
+    "chapter_commentary",
+    "qa_gate",
+    "viral_packager"
+  ],
+  "warnings": [],
+  "errors": [],
+  "duration_sec": 1717.84,
+  "source_sha256": "80b5120047b6c42dd82ddfe9115172e2b0498cd119cdec60480b4c42508de485",
+  "output_files": [
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/content_bounds.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/final_short.mp4",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/metadata.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/part1_beats.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/part1_clip_localization.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/part1_cue_relevance.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/part1_cue_timings.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/part1_final_short.mp4",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/part1_qa_report.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/part1_qa_validator.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/part1_restore_before_after.jpg",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/part1_restore_report.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/part1_script.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/part1_verified_clips.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/part1_viral_package.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/qa_report.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/scene_analysis.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/story_analysis.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/story_blueprint.json",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/thumbnail.jpg",
+    "/tmp/recap_work/hero_blender_grease_pencil_sho/output/viral_package.json"
+  ],
+  "publish_results": {
+    "youtube": {
+      "status": "uploaded",
+      "video_id": "h2CJWVDlCAA",
+      "privacy": "public",
+      "requested_privacy": "public",
+      "first_comment_status": "posted",
+      "uploaded_at": "2026-12-31T20:41:55.919179+00:00"
+    },
+    "instagram": {
+      "status": "published",
+      "media_id": "18144217465638060",
+      "container_id": "17930919375482187",
+      "permalink": "https://www.instagram.com/reel/DhoHLHtNMDq/",
+      "upload_mode": "github_release_url",
+      "thumb_offset_ms": 78397,
+      "first_comment_status": "posted",
+      "token_refreshed": false,
+      "published_at": "2026-12-31T20:44:11.868255+00:00",
+      "first_comment_id": "18147075730627618"
+    },
+    "telegram": {
+      "status": "sent",
+      "video_mb": 41.95,
+      "github_url": "https://github.com/iizzii/auto-recap-studio/actions/runs/53031770459"
+    }
+  },
+  "deinterlace_applied": false,
+  "bgm_mood": null,
+  "bleeped_words": [],
+  "max_raw_drift_sec": 1.677,
+  "max_silent_gap_sec": 12.842,
+  "freeze_sfx_timestamps": [
+    72.05,
+    100.45,
+    107.55
+  ]
+}
